@@ -2,9 +2,9 @@ import { Text, View } from "react-native";
 
 import { Check, X } from "lucide-react-native";
 
-import { PressableScale } from "@/shared/components";
+import { PressableDepth } from "@/shared/components";
 import { Illustration } from "@/shared/illustrations";
-import { cn, shadows } from "@/shared/utils";
+import { cn } from "@/shared/utils";
 
 import type { IShoppingItem } from "./shopping-items";
 
@@ -19,14 +19,23 @@ interface IShoppingOptionTileProps {
 }
 
 const TILE_HEIGHT = 132;
+const TILE_RADIUS = 18;
 const ILLUSTRATION_SIZE = 56;
 
-const CONTAINER_CLASSES: Record<TShoppingOptionState, string> = {
-    idle: "border-transparent bg-surface",
+const FACE_CLASSES: Record<TShoppingOptionState, string> = {
+    idle: "border-line bg-surface",
     found: "border-green-300 bg-green-200",
     wrong: "border-red-300 bg-red-200",
     missed: "border-primary-500 bg-surface",
-    dimmed: "border-transparent bg-surface opacity-40",
+    dimmed: "border-line bg-surface",
+};
+
+const EDGE_CLASSES: Record<TShoppingOptionState, string> = {
+    idle: "bg-line",
+    found: "bg-green-300",
+    wrong: "bg-red-300",
+    missed: "bg-primary-500",
+    dimmed: "bg-line",
 };
 
 const CAPTIONS: Partial<Record<TShoppingOptionState, { text: string; className: string }>> = {
@@ -39,17 +48,21 @@ export const ShoppingOptionTile = ({ item, state, width, isDisabled, onPress }: 
     const caption = CAPTIONS[state];
 
     return (
-        <PressableScale
+        <PressableDepth
             onPress={() => onPress(item)}
             isDisabled={isDisabled}
             hasHaptic
             accessibilityLabel={name}
-            style={[{ width, height: TILE_HEIGHT }, state === "idle" ? shadows.card : null]}
-            className={cn("items-center justify-center gap-1 rounded-2xl border-2 px-2", CONTAINER_CLASSES[state])}
+            radius={TILE_RADIUS}
+            faceClassName={cn("items-center justify-center gap-1 border-2 px-2", FACE_CLASSES[state])}
+            faceStyle={{ height: TILE_HEIGHT }}
+            edgeClassName={EDGE_CLASSES[state]}
+            className={cn(state === "dimmed" && "opacity-40")}
+            style={{ width }}
         >
             <Illustration name={illustration} size={ILLUSTRATION_SIZE} />
 
-            <Text className="text-center font-semibold text-base text-ink" numberOfLines={1}>
+            <Text className="text-center font-bold text-base text-ink" numberOfLines={1}>
                 {name}
             </Text>
 
@@ -68,6 +81,6 @@ export const ShoppingOptionTile = ({ item, state, width, isDisabled, onPress }: 
                     <X size={14} color="#FFFFFF" strokeWidth={3} />
                 </View>
             ) : null}
-        </PressableScale>
+        </PressableDepth>
     );
 };

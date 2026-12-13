@@ -8,7 +8,7 @@ const WEEKDAY_NAMES = [
     "sábado",
 ];
 
-const WEEKDAY_INITIALS = ["D", "S", "T", "Q", "Q", "S", "S"];
+const WEEKDAY_SHORT_NAMES = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 const MONTH_NAMES = [
     "janeiro",
@@ -61,10 +61,20 @@ export const formatLongDate = (date: Date): string =>
 export const formatShortDate = (date: Date): string =>
     `${padTwoDigits(date.getDate())}/${padTwoDigits(date.getMonth() + 1)}`;
 
-export const getWeekdayInitial = (date: Date): string => WEEKDAY_INITIALS[date.getDay()];
+export const getWeekdayShortName = (date: Date): string => WEEKDAY_SHORT_NAMES[date.getDay()];
 
-export const getGreetingForHour = (hour: number): string => {
-    if (hour < 12) return "Bom dia";
-    if (hour < 18) return "Boa tarde";
-    return "Boa noite";
+export type TDayPeriod = "morning" | "afternoon" | "night";
+
+const GREETINGS: Record<TDayPeriod, string> = {
+    morning: "Bom dia",
+    afternoon: "Boa tarde",
+    night: "Boa noite",
 };
+
+export const getDayPeriod = (hour: number): TDayPeriod => {
+    if (hour < 12) return "morning";
+    if (hour < 18) return "afternoon";
+    return "night";
+};
+
+export const getGreetingForHour = (hour: number): string => GREETINGS[getDayPeriod(hour)];

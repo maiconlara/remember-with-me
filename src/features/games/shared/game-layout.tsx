@@ -5,11 +5,11 @@ import { ScrollView, Text, View } from "react-native";
 import { ChevronLeft } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { SectionLabel } from "@/shared/components";
-import { Chip, IconButton } from "@/shared/components/ui";
+import { IconButton } from "@/shared/components/ui";
 import { shadows } from "@/shared/utils";
 
 import { GAME_CATALOG } from "./game-catalog";
+import { LevelBadge } from "./level-badge";
 
 interface IGameLayoutProps {
     gameId: TGameId;
@@ -38,14 +38,16 @@ export const GameLayout = ({ gameId, roundLabel, level, onExit, children, footer
             <View className="w-full max-w-[760px] flex-row items-center gap-3 self-center px-5 pb-3">
                 <IconButton icon={ChevronLeft} iconSize={26} onPress={onExit} accessibilityLabel="Sair do jogo" />
 
-                <View className="flex-1 gap-0.5">
-                    <SectionLabel numberOfLines={1}>{GAME_CATALOG[gameId].title}</SectionLabel>
-                    <Text className="font-bold text-lg text-ink" numberOfLines={1}>
+                <View className="flex-1">
+                    <Text className="font-bold text-[17px] leading-6 text-ink" numberOfLines={1}>
+                        {GAME_CATALOG[gameId].title}
+                    </Text>
+                    <Text className="font-medium text-[15px] leading-5 text-ink-soft" numberOfLines={1}>
                         {roundLabel}
                     </Text>
                 </View>
 
-                <Chip label={`Nível ${level}`} tone="primary" />
+                <LevelBadge level={level} />
             </View>
 
             <ScrollView

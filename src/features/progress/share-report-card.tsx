@@ -6,6 +6,7 @@ import { Share2 } from "lucide-react-native";
 
 import { SectionLabel } from "@/shared/components";
 import { Button } from "@/shared/components/ui";
+import { Illustration } from "@/shared/illustrations";
 import { shadows } from "@/shared/utils";
 
 import type { IReportPeriods } from "./progress-metrics";
@@ -31,11 +32,16 @@ export const ShareReportCard = ({ history, gameLevels, periods }: IShareReportCa
     };
 
     return (
-        <View className="gap-3 rounded-2xl bg-surface p-5" style={shadows.card}>
-            <SectionLabel>Resumo para o médico</SectionLabel>
-            <Text className="font-sans text-[15px] leading-5 text-ink-soft">
-                Um texto com os números das duas últimas semanas, pronto para mandar por WhatsApp ou e-mail.
-            </Text>
+        <View className="gap-4 rounded-[28px] bg-surface p-5" style={shadows.card}>
+            <View className="flex-row items-center gap-4">
+                <Illustration name="stethoscope" size={56} />
+                <View className="flex-1 gap-1">
+                    <SectionLabel>Resumo para o médico</SectionLabel>
+                    <Text className="font-medium text-base leading-[22px] text-ink-soft">
+                        Um texto com os números das duas últimas semanas, para mandar por WhatsApp ou e-mail.
+                    </Text>
+                </View>
+            </View>
 
             <Button variant="outline" iconLeft={{ icon: Share2 }} onPress={shareSummary}>
                 Compartilhar resumo

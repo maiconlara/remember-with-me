@@ -2,47 +2,50 @@ import { Text, View } from "react-native";
 
 import { useRouter } from "expo-router";
 
-import { ArrowUpRight } from "lucide-react-native";
+import { PressableDepth } from "@/shared/components";
+import { Illustration } from "@/shared/illustrations";
+import { cn } from "@/shared/utils";
 
-import { PressableScale } from "@/shared/components";
-import { colors, shadows } from "@/shared/utils";
-
-import { GAME_CATALOG } from "@/features/games/shared";
+import { GAME_CATALOG, LevelBadge } from "@/features/games/shared";
 
 interface IGameCardProps {
     gameId: TGameId;
     level: number;
+    width: number;
 }
 
-export const GameCard = ({ gameId, level }: IGameCardProps) => {
+const CARD_RADIUS = 26;
+const ILLUSTRATION_SIZE = 84;
+
+/**
+ * Raised tile in the color of the game, with its picture, name and level,
+ * like a game menu.
+ */
+export const GameCard = ({ gameId, level, width }: IGameCardProps) => {
     const router = useRouter();
-    const { icon: GameIcon, title, description, pathname } = GAME_CATALOG[gameId];
+    const { illustration, title, pathname, faceClassName, edgeClassName } = GAME_CATALOG[gameId];
 
     return (
-        <PressableScale
+        <PressableDepth
             onPress={() => router.push(pathname)}
-            accessibilityLabel={title}
-            className="w-full rounded-2xl bg-surface p-4"
-            style={shadows.card}
+            hasHaptic
+            accessibilityLabel={`${title}, nível ${level}`}
+            radius={CARD_RADIUS}
+            depth={6}
+            faceClassName={cn("items-center gap-2 px-3 pb-4 pt-5", faceClassName)}
+            edgeClassName={edgeClassName}
+            style={{ width }}
             testID={`game-card-${gameId}`}
         >
-            <View className="flex-row items-center gap-4">
-                <View className="h-14 w-14 items-center justify-center rounded-xl bg-primary-50">
-                    <GameIcon size={26} color={colors.accent} strokeWidth={1.8} />
-                </View>
+            <Illustration name={illustration} size={ILLUSTRATION_SIZE} />
 
-                <View className="flex-1 gap-0.5">
-                    <Text className="text-[12px] font-semibold uppercase tracking-[1.5px] text-accent">
-                        Nível {level}
-                    </Text>
-                    <Text className="font-bold text-lg text-ink">{title}</Text>
-                    <Text className="font-sans text-[15px] leading-5 text-ink-soft">{description}</Text>
-                </View>
-
-                <View className="h-10 w-10 items-center justify-center rounded-full bg-cream">
-                    <ArrowUpRight size={18} color={colors.ink.soft} strokeWidth={2} />
-                </View>
+            <View className="h-12 justify-center">
+                <Text className="text-center font-bold text-[19px] leading-6 text-ink" numberOfLines={2}>
+                    {title}
+                </Text>
             </View>
-        </PressableScale>
+
+            <LevelBadge level={level} />
+        </PressableDepth>
     );
 };

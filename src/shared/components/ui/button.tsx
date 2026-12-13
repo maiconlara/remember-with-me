@@ -2,55 +2,17 @@ import { ReactNode } from "react";
 
 import { StyleProp, Text, View, ViewStyle } from "react-native";
 
-import { type VariantProps, cva } from "class-variance-authority";
-
 import { cn, colors } from "@/shared/utils";
 
+import { PressableDepth } from "../pressable-depth";
 import { PressableScale } from "../pressable-scale";
 
-const buttonVariants = cva("h-16 w-full flex-row items-center justify-center gap-2.5 rounded-2xl px-6", {
-    variants: {
-        variant: {
-            default: "bg-primary-500 active:bg-primary-600",
-            outline: "border border-line bg-surface active:bg-cream",
-            ghost: "bg-transparent active:bg-primary-50",
-            danger: "bg-red-200 active:bg-red-200",
-        },
-        isDisabled: {
-            true: "opacity-50",
-            false: "",
-        },
-    },
-    defaultVariants: {
-        variant: "default",
-        isDisabled: false,
-    },
-});
+type TButtonVariant = "default" | "highlight" | "outline" | "ghost" | "danger";
 
-const buttonTextVariants = cva("font-semibold text-lg", {
-    variants: {
-        variant: {
-            default: "text-white",
-            outline: "text-ink",
-            ghost: "text-accent",
-            danger: "text-red-400",
-        },
-    },
-    defaultVariants: {
-        variant: "default",
-    },
-});
-
-const FOREGROUND_BY_VARIANT = {
-    default: "#FFFFFF",
-    outline: colors.ink.DEFAULT,
-    ghost: colors.accent,
-    danger: colors.red[400],
-};
-
-interface IButtonProps extends Omit<VariantProps<typeof buttonVariants>, "isDisabled"> {
+interface IButtonProps {
     children: ReactNode;
     onPress?: () => void;
+    variant?: TButtonVariant;
     className?: string;
     style?: StyleProp<ViewStyle>;
     isDisabled?: boolean;
@@ -59,14 +21,61 @@ interface IButtonProps extends Omit<VariantProps<typeof buttonVariants>, "isDisa
     testID?: string;
 }
 
+interface IRaisedVariantStyle {
+    faceClassName: string;
+    edgeClassName: string;
+    textClassName: string;
+    foreground: string;
+    bubbleClassName: string | null;
+}
+
+const BUTTON_RADIUS = 18;
+const FACE_CLASS_NAME = "h-16 w-full flex-row items-center justify-center gap-2.5 px-6";
+
+const RAISED_VARIANT_STYLES: Record<Exclude<TButtonVariant, "ghost">, IRaisedVariantStyle> = {
+    default: {
+        faceClassName: "bg-primary-500",
+        edgeClassName: "bg-primary-700",
+        textClassName: "text-white",
+        foreground: "#FFFFFF",
+        bubbleClassName: "bg-white/15",
+    },
+    highlight: {
+        faceClassName: "bg-sunny",
+        edgeClassName: "bg-sunny-edge",
+        textClassName: "text-ink",
+        foreground: colors.ink.DEFAULT,
+        bubbleClassName: "bg-white/45",
+    },
+    outline: {
+        faceClassName: "border-2 border-line bg-surface",
+        edgeClassName: "bg-line",
+        textClassName: "text-ink",
+        foreground: colors.ink.DEFAULT,
+        bubbleClassName: null,
+    },
+    danger: {
+        faceClassName: "border-2 border-red-300 bg-surface",
+        edgeClassName: "bg-red-300",
+        textClassName: "text-red-400",
+        foreground: colors.red[400],
+        bubbleClassName: null,
+    },
+};
+
+const renderIcon = ({ icon: Icon, size, color }: TIcon, fallbackColor: string, fallbackSize: number) => (
+    <Icon size={size ?? fallbackSize} color={color ?? fallbackColor} strokeWidth={2.2} />
+);
+
 /**
- * Main action button. In the solid variant the right icon sits in its own
- * bubble against the edge, keeping the label centered.
+ * Main action button. The solid variants stand on a darker edge, like a game
+ * button, and their right icon sits in its own bubble against the edge,
+ * keeping the label centered.
  */
 export const Button = ({
     children,
     onPress,
-    variant,
+    variant = "default",
     className,
     style,
     isDisabled = false,
@@ -74,33 +83,57 @@ export const Button = ({
     iconRight,
     testID,
 }: IButtonProps) => {
-    const resolvedVariant = variant ?? "default";
-    const foreground = FOREGROUND_BY_VARIANT[resolvedVariant];
-    const hasBubbleIcon = Boolean(iconRight) && resolvedVariant === "default";
+    if (variant === "ghost") {
+        return (
+            <PressableScale
+                onPress={onPress}
+                isDisabled={isDisabled}
+                className={cn(
+                    FACE_CLASS_NAME,
+                    "rounded-2xl active:bg-primary-50",
+                    isDisabled && "opacity-50",
+                    className,
+                )}
+                style={style}
+                testID={testID}
+            >
+                {iconLeft ? renderIcon(iconLeft, colors.accent, 20) : null}
+                <Text className="font-semibold text-lg text-accent">{children}</Text>
+                {iconRight ? renderIcon(iconRight, colors.accent, 18) : null}
+            </PressableScale>
+        );
+    }
 
-    const { icon: IconLeft, size: iconLeftSize = 20, color: iconLeftColor = foreground } = iconLeft ?? {};
-    const { icon: IconRight, size: iconRightSize = 18, color: iconRightColor = foreground } = iconRight ?? {};
+    const variantStyle = RAISED_VARIANT_STYLES[variant];
 
     return (
-        <PressableScale
+        <PressableDepth
             onPress={onPress}
             isDisabled={isDisabled}
-            hasHaptic={resolvedVariant === "default"}
-            className={cn(buttonVariants({ variant, isDisabled }), className)}
+            hasHaptic={variant === "default" || variant === "highlight"}
+            radius={BUTTON_RADIUS}
+            faceClassName={cn(FACE_CLASS_NAME, variantStyle.faceClassName)}
+            edgeClassName={variantStyle.edgeClassName}
+            className={cn("w-full", isDisabled && "opacity-50", className)}
             style={style}
             testID={testID}
         >
-            {IconLeft ? <IconLeft size={iconLeftSize} color={iconLeftColor} strokeWidth={2.2} /> : null}
+            {iconLeft ? renderIcon(iconLeft, variantStyle.foreground, 20) : null}
 
-            <Text className={buttonTextVariants({ variant })}>{children}</Text>
+            <Text className={cn("font-bold text-lg", variantStyle.textClassName)}>{children}</Text>
 
-            {IconRight && hasBubbleIcon ? (
-                <View className="absolute right-3 h-10 w-10 items-center justify-center rounded-full bg-white/15">
-                    <IconRight size={iconRightSize} color={iconRightColor} strokeWidth={2.2} />
+            {iconRight && variantStyle.bubbleClassName ? (
+                <View
+                    className={cn(
+                        "absolute right-3 h-10 w-10 items-center justify-center rounded-full",
+                        variantStyle.bubbleClassName,
+                    )}
+                >
+                    {renderIcon(iconRight, variantStyle.foreground, 18)}
                 </View>
-            ) : IconRight ? (
-                <IconRight size={iconRightSize} color={iconRightColor} strokeWidth={2.2} />
+            ) : iconRight ? (
+                renderIcon(iconRight, variantStyle.foreground, 18)
             ) : null}
-        </PressableScale>
+        </PressableDepth>
     );
 };

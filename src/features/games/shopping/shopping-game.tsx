@@ -200,7 +200,7 @@ export const ShoppingGame = ({ savedLevelState }: IShoppingGameProps) => {
                 <View className="gap-4">
                     <View className="gap-1">
                         <SectionLabel>Toque no que estava na lista</SectionLabel>
-                        <Text className="font-bold text-xl text-ink">
+                        <Text className="font-semibold text-[17px] leading-6 text-accent">
                             {foundIds.length} de {listSize} encontrados
                         </Text>
                     </View>

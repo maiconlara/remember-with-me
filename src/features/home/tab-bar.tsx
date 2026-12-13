@@ -2,35 +2,34 @@ import { Text, View } from "react-native";
 
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 
-import { Brain, ChartLine, type LucideIcon } from "lucide-react-native";
-
 import { PressableScale } from "@/shared/components";
-import { cn, colors, shadows } from "@/shared/utils";
+import { Illustration, type TIllustrationName } from "@/shared/illustrations";
+import { cn, shadows } from "@/shared/utils";
 
 interface ITabConfig {
     label: string;
-    icon: LucideIcon;
+    illustration: TIllustrationName;
 }
 
 const TAB_CONFIG: Record<string, ITabConfig> = {
-    index: { label: "Treino", icon: Brain },
-    progress: { label: "Evolução", icon: ChartLine },
+    index: { label: "Jogar", illustration: "puzzlePiece" },
+    progress: { label: "Evolução", illustration: "trophy" },
 };
 
-const DOCK_INACTIVE_COLOR = "#A9A99E";
+const INACTIVE_ILLUSTRATION_OPACITY = 0.55;
 
 /**
- * Floating dark dock with a pill on the active tab, the same navigation of the Eisenfer app.
+ * Floating light bar with a big colored picture on each tab, so the two
+ * places of the app are recognized at a glance.
  */
 export const HomeTabBar = ({ state, emitter, navigateToTab, insets }: BottomTabBarProps) => (
-    <View className="w-full max-w-[760px] self-center px-6 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
-        <View className="flex-row rounded-full border border-white/10 bg-dock p-1.5" style={shadows.floating}>
+    <View className="w-full max-w-[760px] self-center px-5 pt-2" style={{ paddingBottom: insets.bottom + 12 }}>
+        <View className="flex-row gap-2 rounded-[28px] border-2 border-cream bg-surface p-2" style={shadows.card}>
             {state.routes.map((route, index) => {
                 const config = TAB_CONFIG[route.name];
 
                 if (!config) return null;
 
-                const { icon: Icon, label } = config;
                 const isTabActive = state.index === index;
 
                 const handlePress = () => {
@@ -48,20 +47,24 @@ export const HomeTabBar = ({ state, emitter, navigateToTab, insets }: BottomTabB
                         hasHaptic
                         scaleTo={0.95}
                         onPress={handlePress}
-                        accessibilityLabel={label}
+                        accessibilityLabel={config.label}
                         className={cn(
-                            "h-14 flex-1 flex-row items-center justify-center gap-2 rounded-full",
-                            isTabActive && "bg-white/20",
+                            "h-16 flex-1 flex-row items-center justify-center gap-2.5 rounded-[20px]",
+                            isTabActive && "bg-primary-50",
                         )}
                     >
-                        <Icon size={20} color={isTabActive ? colors.surface : DOCK_INACTIVE_COLOR} strokeWidth={2} />
+                        <Illustration
+                            name={config.illustration}
+                            size={32}
+                            style={{ opacity: isTabActive ? 1 : INACTIVE_ILLUSTRATION_OPACITY }}
+                        />
                         <Text
                             className={cn(
-                                "text-base",
-                                isTabActive ? "font-semibold text-white" : "font-medium text-[#A9A99E]",
+                                "text-lg",
+                                isTabActive ? "font-bold text-accent" : "font-semibold text-ink-soft",
                             )}
                         >
-                            {label}
+                            {config.label}
                         </Text>
                     </PressableScale>
                 );

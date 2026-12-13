@@ -7,7 +7,9 @@ export {
     getLastDateKeys,
     formatLongDate,
     formatShortDate,
-    getWeekdayInitial,
+    getWeekdayShortName,
+    getDayPeriod,
     getGreetingForHour,
+    type TDayPeriod,
 } from "./date";
 export { shuffle, pickRandom, pickOne, createId } from "./random";

@@ -2,8 +2,8 @@ import { Text } from "react-native";
 
 import { CircleCheck, CircleX } from "lucide-react-native";
 
-import { PressableScale } from "@/shared/components";
-import { cn, colors, shadows } from "@/shared/utils";
+import { PressableDepth } from "@/shared/components";
+import { cn, colors } from "@/shared/utils";
 
 export type TNameOptionState = "idle" | "correct" | "chosen-wrong" | "dimmed";
 
@@ -15,11 +15,20 @@ interface INameOptionButtonProps {
     onPress: (name: string) => void;
 }
 
-const CONTAINER_CLASSES: Record<TNameOptionState, string> = {
+const OPTION_RADIUS = 18;
+
+const FACE_CLASSES: Record<TNameOptionState, string> = {
     idle: "border-line bg-surface",
     correct: "border-green-300 bg-green-200",
     "chosen-wrong": "border-red-300 bg-red-200",
-    dimmed: "border-line bg-surface opacity-40",
+    dimmed: "border-line bg-surface",
+};
+
+const EDGE_CLASSES: Record<TNameOptionState, string> = {
+    idle: "bg-line",
+    correct: "bg-green-300",
+    "chosen-wrong": "bg-red-300",
+    dimmed: "bg-line",
 };
 
 const TEXT_CLASSES: Record<TNameOptionState, string> = {
@@ -30,21 +39,21 @@ const TEXT_CLASSES: Record<TNameOptionState, string> = {
 };
 
 export const NameOptionButton = ({ name, state, width, isDisabled, onPress }: INameOptionButtonProps) => (
-    <PressableScale
+    <PressableDepth
         onPress={() => onPress(name)}
         isDisabled={isDisabled}
         hasHaptic
         accessibilityLabel={name}
-        style={[{ width }, state === "idle" ? shadows.card : null]}
-        className={cn(
-            "h-16 flex-row items-center justify-center gap-2 rounded-2xl border px-3",
-            CONTAINER_CLASSES[state],
-        )}
+        radius={OPTION_RADIUS}
+        faceClassName={cn("h-16 flex-row items-center justify-center gap-2 border-2 px-3", FACE_CLASSES[state])}
+        edgeClassName={EDGE_CLASSES[state]}
+        className={cn(state === "dimmed" && "opacity-40")}
+        style={{ width }}
     >
         {state === "correct" ? <CircleCheck size={22} color={colors.green[400]} strokeWidth={2.2} /> : null}
         {state === "chosen-wrong" ? <CircleX size={22} color={colors.red[400]} strokeWidth={2.2} /> : null}
-        <Text className={cn("font-semibold text-lg", TEXT_CLASSES[state])} numberOfLines={1}>
+        <Text className={cn("font-bold text-lg", TEXT_CLASSES[state])} numberOfLines={1}>
             {name}
         </Text>
-    </PressableScale>
+    </PressableDepth>
 );

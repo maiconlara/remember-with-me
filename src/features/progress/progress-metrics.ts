@@ -1,13 +1,7 @@
 import { getLastDateKeys, toDateKey } from "@/shared/utils";
 
-const MONTH_DAY_COUNT = 30;
 const WEEK_DAY_COUNT = 7;
 const MS_PER_MINUTE = 60_000;
-
-export interface IDailyValue {
-    dateKey: string;
-    value: number | null;
-}
 
 export interface IGamePeriodSummary {
     rounds: number;
@@ -23,7 +17,6 @@ export interface IOverallPeriodSummary {
 }
 
 export interface IReportPeriods {
-    monthDateKeys: string[];
     currentWeekDateKeys: string[];
     previousWeekDateKeys: string[];
 }
@@ -32,7 +25,6 @@ export const getReportPeriods = (today: Date): IReportPeriods => {
     const lastTwoWeeks = getLastDateKeys(WEEK_DAY_COUNT * 2, today);
 
     return {
-        monthDateKeys: getLastDateKeys(MONTH_DAY_COUNT, today),
         previousWeekDateKeys: lastTwoWeeks.slice(0, WEEK_DAY_COUNT),
         currentWeekDateKeys: lastTwoWeeks.slice(WEEK_DAY_COUNT),
     };
@@ -40,16 +32,6 @@ export const getReportPeriods = (today: Date): IReportPeriods => {
 
 export const hasPlayedOn = (dayLog: TDayLog | undefined): boolean =>
     Object.values(dayLog?.games ?? {}).some((stats) => (stats?.rounds ?? 0) > 0);
-
-/**
- * Daily value plotted for a game: the biggest memory load she got right that
- * day (names, items, digits or pairs), or `null` when she did not play it.
- */
-export const getDailyGameValue = (stats: TGameDayStats | undefined): number | null =>
-    stats && stats.rounds > 0 ? stats.bestCorrectMeasure : null;
-
-export const buildDailyGameSeries = (history: TProgressHistory, gameId: TGameId, dateKeys: string[]): IDailyValue[] =>
-    dateKeys.map((dateKey) => ({ dateKey, value: getDailyGameValue(history[dateKey]?.games[gameId]) }));
 
 export const summarizeGamePeriod = (
     history: TProgressHistory,

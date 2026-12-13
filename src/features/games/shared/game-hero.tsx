@@ -5,6 +5,8 @@ import { View } from "react-native";
 import { Illustration, type TIllustrationName } from "@/shared/illustrations";
 import { cn } from "@/shared/utils";
 
+import { GAME_CATALOG } from "./game-catalog";
+
 interface IGameHeroProps {
     gameId: TGameId;
     children: ReactNode;
@@ -16,29 +18,22 @@ interface IHeroTrioProps {
     right: TIllustrationName;
 }
 
-const HERO_TINT_CLASSES: Record<TGameId, string> = {
-    names: "bg-blue-200",
-    shopping: "bg-green-200",
-    phone: "bg-yellow-200",
-    pairs: "bg-purple-200",
-};
-
 const CENTER_SIZE = 128;
 const SIDE_SIZE = 76;
 
 /**
- * Colored stage at the top of the start screen that shows a small scene of
- * the game, so she recognizes it before reading anything.
+ * Stage in the color of the game at the top of the start screen, showing a
+ * small scene of it, so she recognizes the game before reading anything.
  */
 export const GameHero = ({ gameId, children }: IGameHeroProps) => (
     <View
         className={cn(
             "h-[216px] w-full items-center justify-center overflow-hidden rounded-[28px]",
-            HERO_TINT_CLASSES[gameId],
+            GAME_CATALOG[gameId].faceClassName,
         )}
     >
-        <View className="absolute -left-12 -top-16 h-48 w-48 rounded-full bg-white/60" />
-        <View className="absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-white/50" />
+        <View className="absolute -left-12 -top-16 h-48 w-48 rounded-full bg-white/50" />
+        <View className="absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-white/40" />
         {children}
     </View>
 );

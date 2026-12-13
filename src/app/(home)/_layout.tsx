@@ -18,7 +18,7 @@ export default function HomeLayout() {
                     sceneStyle: { backgroundColor: colors.background },
                 }}
             >
-                <Tabs.Screen name="index" options={{ title: "Treino" }} />
+                <Tabs.Screen name="index" options={{ title: "Jogar" }} />
                 <Tabs.Screen name="progress" options={{ title: "Evolução" }} />
             </Tabs>
         </View>

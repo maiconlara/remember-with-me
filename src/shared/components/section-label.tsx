@@ -9,13 +9,11 @@ interface ISectionLabelProps {
 }
 
 /**
- * Small uppercase overline that names a block, the same typographic voice in every card.
+ * Short bold heading that names a block, written as a plain sentence so it
+ * reads as an instruction rather than a dashboard label.
  */
 export const SectionLabel = ({ children, className, numberOfLines }: ISectionLabelProps) => (
-    <Text
-        numberOfLines={numberOfLines}
-        className={cn("text-[13px] font-semibold uppercase tracking-[1.5px] text-ink-muted", className)}
-    >
+    <Text numberOfLines={numberOfLines} className={cn("font-bold text-[19px] leading-6 text-ink", className)}>
         {children}
     </Text>
 );

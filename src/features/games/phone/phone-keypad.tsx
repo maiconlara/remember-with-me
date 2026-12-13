@@ -4,7 +4,7 @@ import { Text, View, useWindowDimensions } from "react-native";
 
 import { Delete, RotateCcw } from "lucide-react-native";
 
-import { PressableScale } from "@/shared/components";
+import { PressableDepth } from "@/shared/components";
 import { cn, colors } from "@/shared/utils";
 
 interface IPhoneKeypadProps {
@@ -25,7 +25,9 @@ interface IKeypadKeyProps {
     children: ReactNode;
 }
 
-const KEY_GAP = 10;
+const KEY_GAP = 8;
+const KEY_RADIUS = 16;
+const KEY_DEPTH = 4;
 const MIN_KEY_HEIGHT = 56;
 const MAX_KEY_HEIGHT = 76;
 const KEY_HEIGHT_SCREEN_RATIO = 0.08;
@@ -35,27 +37,26 @@ const DIGIT_ROWS = [
     [7, 8, 9],
 ];
 
-const KEY_TONE_CLASSES: Record<TKeypadKeyTone, string> = {
-    digit: "bg-background active:bg-cream",
-    action: "bg-primary-50 active:bg-primary-100",
+const KEY_TONE_CLASSES: Record<TKeypadKeyTone, { face: string; edge: string }> = {
+    digit: { face: "bg-background", edge: "bg-line" },
+    action: { face: "bg-primary-50", edge: "bg-primary-200" },
 };
 
 const KeypadKey = ({ height, tone, isDisabled, accessibilityLabel, onPress, children }: IKeypadKeyProps) => (
-    <PressableScale
+    <PressableDepth
         onPress={onPress}
         isDisabled={isDisabled}
         hasHaptic
-        scaleTo={0.94}
         accessibilityLabel={accessibilityLabel}
-        style={{ height }}
-        className={cn(
-            "flex-1 flex-row items-center justify-center gap-2 rounded-2xl",
-            KEY_TONE_CLASSES[tone],
-            isDisabled && "opacity-50",
-        )}
+        radius={KEY_RADIUS}
+        depth={KEY_DEPTH}
+        faceClassName={cn("flex-row items-center justify-center gap-2", KEY_TONE_CLASSES[tone].face)}
+        faceStyle={{ height }}
+        edgeClassName={KEY_TONE_CLASSES[tone].edge}
+        className={cn("flex-1", isDisabled && "opacity-50")}
     >
         {children}
-    </PressableScale>
+    </PressableDepth>
 );
 
 /**
@@ -98,7 +99,7 @@ export const PhoneKeypad = ({ isDisabled, onDigitPress, onDeletePress, onClearPr
                     onPress={onClearPress}
                 >
                     <RotateCcw size={20} color={colors.accent} strokeWidth={2.2} />
-                    <Text className="font-semibold text-base text-accent">Limpar</Text>
+                    <Text className="font-bold text-base text-accent">Limpar</Text>
                 </KeypadKey>
 
                 {renderDigitKey(0)}
@@ -111,7 +112,7 @@ export const PhoneKeypad = ({ isDisabled, onDigitPress, onDeletePress, onClearPr
                     onPress={onDeletePress}
                 >
                     <Delete size={22} color={colors.accent} strokeWidth={2.2} />
-                    <Text className="font-semibold text-base text-accent">Apagar</Text>
+                    <Text className="font-bold text-base text-accent">Apagar</Text>
                 </KeypadKey>
             </View>
         </View>
