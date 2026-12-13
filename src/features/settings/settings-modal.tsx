@@ -52,7 +52,7 @@ export const SettingsModal = () => {
                 >
                     {CREATOR_NAME}
                 </Text>
-                , para que ninguém seja esquecido
+                , assets por Google Gemini
             </Text>
         </GameModal>
     );
