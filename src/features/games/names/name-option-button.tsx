@@ -42,7 +42,7 @@ export const NameOptionButton = ({ name, state, width, isDisabled, onPress }: IN
     <PressableDepth
         onPress={() => onPress(name)}
         isDisabled={isDisabled}
-        hasHaptic
+        hasTapFeedback
         accessibilityLabel={name}
         radius={OPTION_RADIUS}
         faceClassName={cn("h-16 flex-row items-center justify-center gap-2 border-2 px-3", FACE_CLASSES[state])}

@@ -13,7 +13,7 @@ import {
     PlusJakartaSans_800ExtraBold,
 } from "@expo-google-fonts/plus-jakarta-sans";
 
-import { applyMusicVolume, resumeBackgroundMusicIfStopped } from "@/lib";
+import { applyMusicVolume, applyTapSoundVolume, resumeBackgroundMusicIfStopped } from "@/lib";
 
 import {
     useGetAppSettings,
@@ -45,7 +45,8 @@ const resumeMusicOnTouch = () => {
  * Keeps the native splash screen up until the loading screen art is cached,
  * then shows the painted loading screen until the fonts and the screen art
  * are ready. The game pictures load in the background after that, and the
- * background music starts at the saved volume once the game shows up. Every
+ * background music starts at the saved volume once the game shows up, when
+ * the button sound also gets its saved volume. Every
  * touch also restarts the music if the system stopped it (on the web, sound
  * only starts after the first tap).
  */
@@ -77,6 +78,7 @@ export const AppReadyGate = ({ children }: IAppReadyGateProps) => {
     const showGame = () => {
         hideSplashScreen();
         applyMusicVolume(appSettings.musicVolume);
+        applyTapSoundVolume(appSettings.tapSoundVolume);
     };
 
     return (

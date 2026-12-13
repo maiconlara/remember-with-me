@@ -83,7 +83,9 @@ Na Evolução, o jogador gera uma imagem no tamanho dos Stories e do Status (108
 
 ### Ajustes
 
-O botão de engrenagem na tela inicial abre os **Ajustes**, com um controle deslizante para o volume da música de fundo. A música começa baixa para não atrapalhar, toca mesmo com o celular no silencioso e pode ser desligada levando o controle até o fim.
+O botão de engrenagem na tela inicial abre os **Ajustes**, com dois controles deslizantes: um para o volume da música de fundo e outro para o som dos botões. A música começa baixa para não atrapalhar, toca mesmo com o celular no silencioso e pode ser desligada levando o controle até o fim.
+
+Cada toque num botão ou numa peça dos jogos faz um "bloop" curto e macio, com uma leve vibração no celular. O som começa no meio do controle, e ao soltar o controle ele toca uma vez no volume escolhido. Com o controle todo para a esquerda, os toques ficam em silêncio.
 
 ### Privacidade
 
@@ -160,4 +162,4 @@ A pasta `store/` tem as imagens nos tamanhos que cada loja pede:
 
 Jogo desenvolvido por [Maicon Lara](https://www.instagram.com/maiconlara1/), assets por Google Gemini.
 
-A música de fundo é uma faixa gratuita (`src/assets/audio/cyberwave-orchestra-puzzle-game-loop.mp3`).
+A música de fundo é uma faixa gratuita (`src/assets/audio/cyberwave-orchestra-puzzle-game-loop.mp3`). O som dos botões (`src/assets/audio/tap-bloop.wav`) foi criado para o jogo.

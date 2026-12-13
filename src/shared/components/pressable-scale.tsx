@@ -2,7 +2,7 @@ import { ReactNode, useState } from "react";
 
 import { Pressable, StyleProp, ViewStyle } from "react-native";
 
-import { playTapHaptic } from "@/lib";
+import { playTapFeedback } from "@/lib";
 
 interface IPressableScaleProps {
     children: ReactNode;
@@ -11,7 +11,7 @@ interface IPressableScaleProps {
     style?: StyleProp<ViewStyle>;
     isDisabled?: boolean;
     scaleTo?: number;
-    hasHaptic?: boolean;
+    hasTapFeedback?: boolean;
     accessibilityLabel?: string;
     testID?: string;
 }
@@ -19,6 +19,9 @@ interface IPressableScaleProps {
 /**
  * Pressable with a subtle shrink while pressed, the default touch feedback of
  * cards, tiles and buttons.
+ *
+ * @param hasTapFeedback - Plays the tap sound and a light vibration as soon as
+ *                         the finger touches, together with the press animation.
  */
 export const PressableScale = ({
     children,
@@ -27,15 +30,15 @@ export const PressableScale = ({
     style,
     isDisabled = false,
     scaleTo = 0.97,
-    hasHaptic = false,
+    hasTapFeedback = false,
     accessibilityLabel,
     testID,
 }: IPressableScaleProps) => {
     const [isPressed, setIsPressed] = useState(false);
 
-    const handlePress = () => {
-        if (hasHaptic) playTapHaptic();
-        onPress?.();
+    const pressIn = () => {
+        setIsPressed(true);
+        if (hasTapFeedback) playTapFeedback();
     };
 
     return (
@@ -43,8 +46,8 @@ export const PressableScale = ({
             className={className}
             style={[style, isPressed && !isDisabled && { transform: [{ scale: scaleTo }] }]}
             disabled={isDisabled}
-            onPress={handlePress}
-            onPressIn={() => setIsPressed(true)}
+            onPress={onPress}
+            onPressIn={pressIn}
             onPressOut={() => setIsPressed(false)}
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel}

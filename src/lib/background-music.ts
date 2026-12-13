@@ -1,6 +1,8 @@
 import { Platform } from "react-native";
 
-import { type AudioPlayer, type AudioStatus, createAudioPlayer, setAudioModeAsync } from "expo-audio";
+import { type AudioPlayer, type AudioStatus, createAudioPlayer } from "expo-audio";
+
+import { setGameAudioModeOnce } from "./game-audio-mode";
 
 export const DEFAULT_MUSIC_VOLUME = 0.4;
 
@@ -21,18 +23,12 @@ const warnWhenBackgroundMusicFails = (status: AudioStatus) => {
 };
 
 /**
- * Creates the looping music player once. The music plays even with the phone
- * on silent or vibrate, since the volume slider is how players turn it off,
- * and it mixes with sound from other apps instead of stopping them.
+ * Creates the looping music player once.
  */
 const getBackgroundMusicPlayer = (): AudioPlayer => {
     if (backgroundMusicPlayer) return backgroundMusicPlayer;
 
-    setAudioModeAsync({
-        playsInSilentMode: true,
-        interruptionMode: "mixWithOthers",
-        shouldPlayInBackground: false,
-    }).catch((error: unknown) => console.warn(`Could not set the audio mode: ${String(error)}`));
+    setGameAudioModeOnce();
     backgroundMusicPlayer = createAudioPlayer(BACKGROUND_MUSIC);
     backgroundMusicPlayer.loop = true;
     backgroundMusicPlayer.addListener("playbackStatusUpdate", warnWhenBackgroundMusicFails);

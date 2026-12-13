@@ -88,7 +88,7 @@ export const LevelTile = ({ level, stars, isLocked, isSelected, size, onPress }:
             onPress={() => onPress(level)}
             isDisabled={isLocked}
             isSelected={isSelected}
-            hasHaptic
+            hasTapFeedback
             accessibilityLabel={
                 isLocked
                     ? `Nível ${level}, ainda fechado`

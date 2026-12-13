@@ -98,6 +98,7 @@ export const Button = ({
             <PressableScale
                 onPress={onPress}
                 isDisabled={isDisabled}
+                hasTapFeedback
                 className={cn(
                     "w-full items-center justify-center rounded-full px-6 active:bg-cream",
                     isDisabled && "opacity-50",
@@ -119,7 +120,7 @@ export const Button = ({
             <PressableDepth
                 onPress={onPress}
                 isDisabled={isDisabled}
-                hasHaptic
+                hasTapFeedback
                 accessibilityLabel={badgeLabel ? `${children}, ${badgeLabel}` : children}
                 radius={height / 2}
                 depth={BUTTON_DEPTH}

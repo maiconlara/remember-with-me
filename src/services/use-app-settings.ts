@@ -4,12 +4,29 @@ import {
     DEFAULT_APP_SETTINGS,
     QUERY_KEYS,
     applyMusicVolume,
+    applyTapSoundVolume,
     getAppSettings,
     queryClient,
     saveMusicVolume,
+    saveTapSoundVolume,
 } from "@/lib";
 
-export const useGetAppSettings = () => useQuery({ queryKey: QUERY_KEYS.appSettings, queryFn: getAppSettings });
+/**
+ * Fills the settings missing from a cached copy with their defaults, such as a
+ * setting added after the copy was read.
+ */
+const completeAppSettings = (settings: Partial<TAppSettings>): TAppSettings => ({
+    ...DEFAULT_APP_SETTINGS,
+    ...settings,
+});
+
+export const useGetAppSettings = () =>
+    useQuery({ queryKey: QUERY_KEYS.appSettings, queryFn: getAppSettings, select: completeAppSettings });
+
+const showAppSettingsChange = (settingsChange: Partial<TAppSettings>) => {
+    const currentSettings = queryClient.getQueryData<Partial<TAppSettings>>(QUERY_KEYS.appSettings) ?? {};
+    queryClient.setQueryData(QUERY_KEYS.appSettings, { ...completeAppSettings(currentSettings), ...settingsChange });
+};
 
 /**
  * Plays the music at a new volume and shows it on screen without saving it,
@@ -19,8 +36,7 @@ export const useGetAppSettings = () => useQuery({ queryKey: QUERY_KEYS.appSettin
  */
 export const previewMusicVolume = (musicVolume: number) => {
     applyMusicVolume(musicVolume);
-    const currentSettings = queryClient.getQueryData<TAppSettings>(QUERY_KEYS.appSettings) ?? DEFAULT_APP_SETTINGS;
-    queryClient.setQueryData(QUERY_KEYS.appSettings, { ...currentSettings, musicVolume });
+    showAppSettingsChange({ musicVolume });
 };
 
 /**
@@ -32,4 +48,25 @@ export const useSaveMusicVolume = () =>
     useMutation({
         mutationFn: saveMusicVolume,
         onMutate: previewMusicVolume,
+    });
+
+/**
+ * Applies a new button sound volume and shows it on screen without saving it,
+ * so the slider answers the finger while it is still dragging.
+ *
+ * @param tapSoundVolume - From 0 (no sound) to 1 (the loudest the game allows).
+ */
+export const previewTapSoundVolume = (tapSoundVolume: number) => {
+    applyTapSoundVolume(tapSoundVolume);
+    showAppSettingsChange({ tapSoundVolume });
+};
+
+/**
+ * Saves the button sound volume. Like the music volume, the cache is not
+ * overwritten after saving.
+ */
+export const useSaveTapSoundVolume = () =>
+    useMutation({
+        mutationFn: saveTapSoundVolume,
+        onMutate: previewTapSoundVolume,
     });

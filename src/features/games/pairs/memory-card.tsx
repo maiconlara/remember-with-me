@@ -59,7 +59,7 @@ export const MemoryCard = ({ card, state, width, height, isDisabled, onPress }: 
         <PressableScale
             onPress={() => onPress(card)}
             isDisabled={isDisabled || isFaceUp}
-            hasHaptic
+            hasTapFeedback
             scaleTo={0.95}
             accessibilityLabel={isFaceUp ? card.figure.name : "Carta virada para baixo"}
             style={[{ width, height }, shadows.card]}

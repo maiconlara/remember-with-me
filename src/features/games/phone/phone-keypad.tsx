@@ -46,7 +46,7 @@ const KeypadKey = ({ height, tone, isDisabled, accessibilityLabel, onPress, chil
     <PressableDepth
         onPress={onPress}
         isDisabled={isDisabled}
-        hasHaptic
+        hasTapFeedback
         accessibilityLabel={accessibilityLabel}
         radius={KEY_RADIUS}
         depth={KEY_DEPTH}

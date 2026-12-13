@@ -2,7 +2,7 @@ import { ReactNode, useState } from "react";
 
 import { Pressable, StyleProp, View, ViewStyle } from "react-native";
 
-import { playTapHaptic } from "@/lib";
+import { playTapFeedback } from "@/lib";
 
 import { cn } from "@/shared/utils";
 
@@ -18,7 +18,7 @@ interface IPressableDepthProps {
     style?: StyleProp<ViewStyle>;
     isDisabled?: boolean;
     isSelected?: boolean;
-    hasHaptic?: boolean;
+    hasTapFeedback?: boolean;
     accessibilityLabel?: string;
     testID?: string;
 }
@@ -33,6 +33,8 @@ const DEFAULT_DEPTH = 5;
  * @param faceClassName - Classes of the face (background, border, padding, layout).
  * @param edgeClassName - Background class of the edge visible under the face.
  * @param depth - How far the face stands above the edge, in pixels.
+ * @param hasTapFeedback - Plays the tap sound and a light vibration as soon as
+ *                         the finger touches, together with the press animation.
  */
 export const PressableDepth = ({
     children,
@@ -46,16 +48,16 @@ export const PressableDepth = ({
     style,
     isDisabled = false,
     isSelected,
-    hasHaptic = false,
+    hasTapFeedback = false,
     accessibilityLabel,
     testID,
 }: IPressableDepthProps) => {
     const [isPressed, setIsPressed] = useState(false);
     const isSunk = isPressed && !isDisabled;
 
-    const handlePress = () => {
-        if (hasHaptic) playTapHaptic();
-        onPress?.();
+    const pressIn = () => {
+        setIsPressed(true);
+        if (hasTapFeedback) playTapFeedback();
     };
 
     return (
@@ -63,8 +65,8 @@ export const PressableDepth = ({
             className={className}
             style={[{ paddingBottom: depth }, style]}
             disabled={isDisabled}
-            onPress={handlePress}
-            onPressIn={() => setIsPressed(true)}
+            onPress={onPress}
+            onPressIn={pressIn}
             onPressOut={() => setIsPressed(false)}
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel}

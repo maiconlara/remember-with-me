@@ -53,7 +53,7 @@ export const IconButton = ({
         <PressableDepth
             onPress={onPress}
             isDisabled={isDisabled}
-            hasHaptic
+            hasTapFeedback
             accessibilityLabel={accessibilityLabel}
             radius={size / 2}
             depth={depth}

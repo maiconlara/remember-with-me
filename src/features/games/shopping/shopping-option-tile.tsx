@@ -51,7 +51,7 @@ export const ShoppingOptionTile = ({ item, state, width, isDisabled, onPress }: 
         <PressableDepth
             onPress={() => onPress(item)}
             isDisabled={isDisabled}
-            hasHaptic
+            hasTapFeedback
             accessibilityLabel={name}
             radius={TILE_RADIUS}
             faceClassName={cn("items-center justify-center gap-1 border-2 px-2", FACE_CLASSES[state])}

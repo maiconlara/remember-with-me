@@ -1,9 +1,11 @@
 /**
  * Preferences the player changes in the settings window.
  *
- * `musicVolume` is the position of the music slider, from 0 (no music) to 1
- * (the loudest the game allows).
+ * `musicVolume` and `tapSoundVolume` are the positions of the music slider and
+ * of the button sound slider, from 0 (silent) to 1 (the loudest the game
+ * allows).
  */
 type TAppSettings = {
     musicVolume: number;
+    tapSoundVolume: number;
 };

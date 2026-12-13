@@ -6,4 +6,10 @@ export {
     useClearProgressHistory,
 } from "./use-progress";
 export { usePreloadLoadingScreenImages, usePreloadScreenImages, usePreloadGameImages } from "./use-preload-images";
-export { useGetAppSettings, useSaveMusicVolume, previewMusicVolume } from "./use-app-settings";
+export {
+    useGetAppSettings,
+    useSaveMusicVolume,
+    previewMusicVolume,
+    useSaveTapSoundVolume,
+    previewTapSoundVolume,
+} from "./use-app-settings";

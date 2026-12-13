@@ -28,7 +28,7 @@ export const GameCard = ({ gameId, level, width }: IGameCardProps) => {
     return (
         <PressableDepth
             onPress={() => router.push(pathname)}
-            hasHaptic
+            hasTapFeedback
             accessibilityLabel={`${title}, nível ${level}`}
             radius={CARD_RADIUS}
             depth={6}
