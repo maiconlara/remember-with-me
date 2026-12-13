@@ -1,0 +1,54 @@
+{
+    "expo": {
+        "name": "Lembra Comigo",
+        "slug": "lembra-comigo",
+        "scheme": "lembra-comigo",
+        "version": "1.0.0",
+        "orientation": "default",
+        "userInterfaceStyle": "light",
+        "backgroundColor": "#F2F0EB",
+        "ios": {
+            "supportsTablet": true,
+            "bundleIdentifier": "br.com.lembracomigo"
+        },
+        "android": {
+            "package": "br.com.lembracomigo",
+            "adaptiveIcon": {
+                "backgroundColor": "#F2F0EB"
+            }
+        },
+        "web": {
+            "bundler": "metro",
+            "output": "static",
+            "name": "Lembra Comigo",
+            "shortName": "Lembra Comigo",
+            "lang": "pt-BR",
+            "themeColor": "#F2F0EB",
+            "backgroundColor": "#F2F0EB"
+        },
+        "plugins": [
+            [
+                "expo-router",
+                {
+                    "root": "./src/app"
+                }
+            ],
+            [
+                "expo-splash-screen",
+                {
+                    "backgroundColor": "#F2F0EB"
+                }
+            ],
+            "expo-font",
+            "expo-status-bar"
+        ],
+        "experiments": {
+            "typedRoutes": true
+        },
+        "extra": {
+            "router": {
+                "root": "./src/app"
+            }
+        }
+    }
+}
