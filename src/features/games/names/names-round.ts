@@ -1,5 +1,3 @@
-import type { ImageSourcePropType } from "react-native";
-
 import { createId, pickOne, shuffle } from "@/shared/utils";
 
 import { FACE_PHOTOS } from "./face-photos";
@@ -10,7 +8,7 @@ export interface INamesPerson {
     id: string;
     name: string;
     gender: TPersonGender;
-    photo: ImageSourcePropType;
+    photo: number;
 }
 
 export interface INamesQuestion {

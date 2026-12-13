@@ -1,11 +1,9 @@
-import type { ImageSourcePropType } from "react-native";
-
 import type { TPersonGender } from "./person-names";
 
 /**
  * Portraits of fictitious people, generated for the app, split by gender.
  */
-export const FACE_PHOTOS: Record<TPersonGender, ImageSourcePropType[]> = {
+export const FACE_PHOTOS: Record<TPersonGender, number[]> = {
     female: [
         require("../../../assets/faces/female-01.jpg"),
         require("../../../assets/faces/female-02.jpg"),

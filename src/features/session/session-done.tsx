@@ -1,11 +1,11 @@
-import { Image, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 
 import { useRouter } from "expo-router";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ART } from "@/shared/art";
-import { PaintedBackground, SectionLabel } from "@/shared/components";
+import { BundledImage, PaintedBackground, SectionLabel } from "@/shared/components";
 import { Button } from "@/shared/components/ui";
 import { shadows, toDateKey } from "@/shared/utils";
 
@@ -46,10 +46,10 @@ export const SessionDone = () => {
                     showsVerticalScrollIndicator={false}
                 >
                     <View className="w-full max-w-[560px] items-center gap-5 self-center">
-                        <Image
+                        <BundledImage
                             source={ART.mascotTrophy}
                             style={{ width: MASCOT_SIZE, height: MASCOT_SIZE }}
-                            resizeMode="contain"
+                            contentFit="contain"
                             accessible={false}
                         />
 
@@ -73,10 +73,10 @@ export const SessionDone = () => {
 
                                 return (
                                     <View key={gameId} className="flex-row items-center gap-3">
-                                        <Image
+                                        <BundledImage
                                             source={ART[cover]}
                                             style={{ width: COVER_SIZE, height: COVER_SIZE, borderRadius: 14 }}
-                                            resizeMode="cover"
+                                            contentFit="cover"
                                             accessible={false}
                                         />
                                         <Text className="flex-1 font-semibold text-[17px] text-ink">{title}</Text>

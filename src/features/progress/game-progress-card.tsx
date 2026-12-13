@@ -1,6 +1,7 @@
-import { Image, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { ART } from "@/shared/art";
+import { BundledImage } from "@/shared/components";
 import { cn, shadows } from "@/shared/utils";
 
 import { GAME_CATALOG } from "@/features/games/shared";
@@ -68,10 +69,10 @@ export const GameProgressCard = ({ gameId, history, periods, level }: IGameProgr
     return (
         <View className="gap-4 rounded-[28px] border-[3px] border-outline bg-[#FFF8EC] p-4" style={shadows.card}>
             <View className="flex-row items-center gap-4">
-                <Image
+                <BundledImage
                     source={ART[game.cover]}
                     style={{ width: COVER_SIZE, height: COVER_SIZE, borderRadius: 18 }}
-                    resizeMode="cover"
+                    contentFit="cover"
                     accessible={false}
                 />
 

@@ -1,20 +1,20 @@
 import { ReactNode } from "react";
 
-import { Image, type ImageSourcePropType, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+
+import { BundledImage } from "./bundled-image";
 
 interface IPaintedBackgroundProps {
-    source: ImageSourcePropType;
+    source: number;
     children: ReactNode;
 }
-
-const FILL_STYLE = [StyleSheet.absoluteFill, { width: "100%", height: "100%" }] as const;
 
 /**
  * Full-screen painted scene drawn behind the screen content.
  */
 export const PaintedBackground = ({ source, children }: IPaintedBackgroundProps) => (
     <View className="flex-1 bg-background">
-        <Image source={source} resizeMode="cover" style={FILL_STYLE} accessible={false} />
+        <BundledImage source={source} contentFit="cover" style={StyleSheet.absoluteFill} accessible={false} />
         {children}
     </View>
 );

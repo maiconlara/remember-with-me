@@ -1,7 +1,9 @@
-import { Image, type ImageSourcePropType, type ImageStyle, type StyleProp } from "react-native";
+import type { ImageStyle, StyleProp } from "react-native";
+
+import { BundledImage } from "@/shared/components";
 
 interface IPersonPhotoProps {
-    photo: ImageSourcePropType;
+    photo: number;
     size: number;
     isRound?: boolean;
     style?: StyleProp<ImageStyle>;
@@ -14,14 +16,13 @@ const CORNER_RADIUS_RATIO = 0.16;
  * or the question around it carries the accessible text.
  */
 export const PersonPhoto = ({ photo, size, isRound = false, style }: IPersonPhotoProps) => (
-    <Image
+    <BundledImage
         source={photo}
         style={[
             { width: size, height: size, borderRadius: isRound ? size / 2 : Math.round(size * CORNER_RADIUS_RATIO) },
             style,
         ]}
-        resizeMode="cover"
-        accessibilityIgnoresInvertColors
+        contentFit="cover"
         accessible={false}
     />
 );

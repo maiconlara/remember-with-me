@@ -1,5 +1,3 @@
-import type { ImageSourcePropType } from "react-native";
-
 /**
  * Painted art made for the app (backgrounds, logo, mascot and game covers), by name.
  */
@@ -14,7 +12,7 @@ export const ART = {
     coverShopping: require("../../assets/art/cover-shopping.webp"),
     coverPhone: require("../../assets/art/cover-phone.webp"),
     coverPairs: require("../../assets/art/cover-pairs.webp"),
-} satisfies Record<string, ImageSourcePropType>;
+} satisfies Record<string, number>;
 
 export type TArtName = keyof typeof ART;
 

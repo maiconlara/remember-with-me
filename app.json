@@ -6,6 +6,7 @@
         "version": "1.0.0",
         "orientation": "default",
         "userInterfaceStyle": "light",
+        "icon": "./src/assets/brand/icon.png",
         "backgroundColor": "#F2F0EB",
         "ios": {
             "supportsTablet": true,
@@ -14,7 +15,10 @@
         "android": {
             "package": "br.com.lembracomigo",
             "adaptiveIcon": {
-                "backgroundColor": "#F2F0EB"
+                "foregroundImage": "./src/assets/brand/adaptive-icon-foreground.png",
+                "backgroundImage": "./src/assets/brand/adaptive-icon-background.png",
+                "monochromeImage": "./src/assets/brand/adaptive-icon-monochrome.png",
+                "backgroundColor": "#FBCD9A"
             }
         },
         "web": {
@@ -23,8 +27,9 @@
             "name": "Lembra Comigo",
             "shortName": "Lembra Comigo",
             "lang": "pt-BR",
-            "themeColor": "#F2F0EB",
-            "backgroundColor": "#F2F0EB"
+            "themeColor": "#F8C39A",
+            "backgroundColor": "#F8C39A",
+            "favicon": "./src/assets/brand/favicon.png"
         },
         "plugins": [
             [
@@ -36,11 +41,28 @@
             [
                 "expo-splash-screen",
                 {
-                    "backgroundColor": "#F2F0EB"
+                    "backgroundColor": "#F8C39A",
+                    "image": "./src/assets/brand/splash-logo.png",
+                    "imageWidth": 300,
+                    "ios": {
+                        "imageWidth": 420
+                    }
                 }
             ],
             "expo-font",
-            "expo-status-bar"
+            [
+                "expo-status-bar",
+                {
+                    "hidden": true,
+                    "style": "dark"
+                }
+            ],
+            [
+                "expo-navigation-bar",
+                {
+                    "hidden": true
+                }
+            ]
         ],
         "experiments": {
             "typedRoutes": true

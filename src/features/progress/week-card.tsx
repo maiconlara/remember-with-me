@@ -1,8 +1,9 @@
-import { Image, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { Check } from "lucide-react-native";
 
 import { ART, type TArtName } from "@/shared/art";
+import { BundledImage } from "@/shared/components";
 import { cn, fromDateKey, getWeekdayShortName, shadows, toDateKey } from "@/shared/utils";
 
 import { type IReportPeriods, countTrainingStreak, hasPlayedOn, summarizeOverallPeriod } from "./progress-metrics";
@@ -58,10 +59,10 @@ export const WeekCard = ({ history, periods }: IWeekCardProps) => {
     return (
         <View className="gap-5 rounded-[28px] border-[3px] border-outline bg-[#FFF8EC] p-5" style={shadows.card}>
             <View className="flex-row items-center gap-3">
-                <Image
+                <BundledImage
                     source={ART[weekMessage.mascot]}
                     style={{ width: MASCOT_SIZE, height: MASCOT_SIZE }}
-                    resizeMode="contain"
+                    contentFit="contain"
                     accessible={false}
                 />
 

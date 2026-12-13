@@ -30,7 +30,4 @@ export const getLastDateKeys = (dayCount: number, today: Date): string[] =>
         return toDateKey(date);
     });
 
-export const formatShortDate = (date: Date): string =>
-    `${padTwoDigits(date.getDate())}/${padTwoDigits(date.getMonth() + 1)}`;
-
 export const getWeekdayShortName = (date: Date): string => WEEKDAY_SHORT_NAMES[date.getDay()];

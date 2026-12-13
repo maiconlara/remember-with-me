@@ -1,8 +1,9 @@
 import { ReactNode } from "react";
 
-import { Image, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { ART } from "@/shared/art";
+import { BundledImage } from "@/shared/components";
 import { cn, shadows } from "@/shared/utils";
 
 interface IRoundResultProps {
@@ -28,10 +29,10 @@ export const RoundResult = ({ isCorrect, title, detail, children }: IRoundResult
             )}
             style={shadows.card}
         >
-            <Image
+            <BundledImage
                 source={isCorrect ? ART.mascotCheering : ART.mascotEncouraging}
                 style={{ width: MASCOT_SIZE, height: MASCOT_SIZE }}
-                resizeMode="contain"
+                contentFit="contain"
                 accessible={false}
             />
 

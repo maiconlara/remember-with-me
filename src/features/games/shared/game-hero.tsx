@@ -1,6 +1,7 @@
-import { Image, View } from "react-native";
+import { View } from "react-native";
 
 import { ART } from "@/shared/art";
+import { BundledImage } from "@/shared/components";
 
 import { GAME_CATALOG } from "./game-catalog";
 
@@ -16,9 +17,9 @@ const HERO_HEIGHT = 208;
  */
 export const GameHero = ({ gameId }: IGameHeroProps) => (
     <View className="w-full overflow-hidden rounded-[28px] border-[3px] border-outline bg-cream">
-        <Image
+        <BundledImage
             source={ART[GAME_CATALOG[gameId].cover]}
-            resizeMode="cover"
+            contentFit="cover"
             style={{ width: "100%", height: HERO_HEIGHT }}
             accessible={false}
         />

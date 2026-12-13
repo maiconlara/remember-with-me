@@ -9,7 +9,7 @@ import { GAME_ORDER } from "@/features/games/shared";
 import { GameProgressCard } from "./game-progress-card";
 import { getReportPeriods } from "./progress-metrics";
 import { ResetHistoryCard } from "./reset-history-card";
-import { ShareReportCard } from "./share-report-card";
+import { ShareProgressCard } from "./share-progress-card";
 import { WeekCard } from "./week-card";
 
 export const Progress = () => {
@@ -38,7 +38,7 @@ export const Progress = () => {
                 </View>
 
                 <View className="gap-3">
-                    <ShareReportCard history={history} gameLevels={gameLevels} periods={periods} />
+                    <ShareProgressCard history={history} periods={periods} />
                     <ResetHistoryCard />
                 </View>
             </View>

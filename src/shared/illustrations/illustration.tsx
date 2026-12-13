@@ -1,4 +1,6 @@
-import { Image, type ImageStyle, type StyleProp } from "react-native";
+import type { ImageStyle, StyleProp } from "react-native";
+
+import { BundledImage } from "@/shared/components";
 
 import { ILLUSTRATIONS, type TIllustrationName } from "./illustrations";
 
@@ -13,11 +15,10 @@ interface IIllustrationProps {
  * accessible name.
  */
 export const Illustration = ({ name, size, style }: IIllustrationProps) => (
-    <Image
+    <BundledImage
         source={ILLUSTRATIONS[name]}
         style={[{ width: size, height: size }, style]}
-        resizeMode="contain"
-        accessibilityIgnoresInvertColors
+        contentFit="contain"
         accessible={false}
     />
 );

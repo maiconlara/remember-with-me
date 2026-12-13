@@ -100,9 +100,3 @@ export const getTrend = (currentValue: number | null, previousValue: number | nu
     if (currentValue < previousValue) return "down";
     return "same";
 };
-
-export const TREND_LABELS: Record<TTrend, string> = {
-    up: "Subiu",
-    same: "Igual",
-    down: "Caiu",
-};

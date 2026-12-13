@@ -1,9 +1,9 @@
-import { Image, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { useRouter } from "expo-router";
 
 import { ART } from "@/shared/art";
-import { PressableDepth } from "@/shared/components";
+import { BundledImage, PressableDepth } from "@/shared/components";
 
 import { GAME_CATALOG, LevelBadge } from "@/features/games/shared";
 
@@ -38,10 +38,10 @@ export const GameCard = ({ gameId, level, width }: IGameCardProps) => {
             style={{ width }}
             testID={`game-card-${gameId}`}
         >
-            <Image
+            <BundledImage
                 source={ART[cover]}
                 style={{ width: coverSize, height: coverSize, borderRadius: COVER_RADIUS }}
-                resizeMode="cover"
+                contentFit="cover"
             />
 
             <View className="h-12 justify-center px-1">

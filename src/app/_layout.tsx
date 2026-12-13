@@ -2,6 +2,7 @@ import "./globals.css";
 
 import { View } from "react-native";
 
+import { NavigationBar } from "expo-navigation-bar";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
@@ -11,8 +12,8 @@ import { Providers } from "@/providers";
 
 export default function RootLayout() {
     return (
-        <Providers>
-            <SafeAreaProvider>
+        <SafeAreaProvider>
+            <Providers>
                 <View className="flex-1 bg-background">
                     <Stack
                         screenOptions={{
@@ -22,9 +23,10 @@ export default function RootLayout() {
                             gestureEnabled: false,
                         }}
                     />
-                    <StatusBar style="dark" />
                 </View>
-            </SafeAreaProvider>
-        </Providers>
+            </Providers>
+            <StatusBar style="dark" hidden />
+            <NavigationBar hidden />
+        </SafeAreaProvider>
     );
 }

@@ -39,5 +39,10 @@ export const getHomeSceneFrame = (
     const width = height * SCENE_ASPECT_RATIO;
     const top = clamp(targetCenter - mascotCenter * height, viewportHeight - height, 0);
 
-    return { width, height, left: (viewportWidth - width) / 2, top };
+    return {
+        width: Math.ceil(width),
+        height: Math.ceil(height),
+        left: Math.floor((viewportWidth - width) / 2),
+        top: Math.floor(top),
+    };
 };

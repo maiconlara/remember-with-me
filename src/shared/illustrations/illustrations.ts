@@ -1,5 +1,3 @@
-import type { ImageSourcePropType } from "react-native";
-
 /**
  * Fluent Emoji 3D illustrations bundled with the app, by name.
  */
@@ -116,6 +114,6 @@ export const ILLUSTRATIONS = {
     water: require("../../assets/illustrations/water.webp"),
     watermelon: require("../../assets/illustrations/watermelon.webp"),
     wine: require("../../assets/illustrations/wine.webp"),
-} satisfies Record<string, ImageSourcePropType>;
+} satisfies Record<string, number>;
 
 export type TIllustrationName = keyof typeof ILLUSTRATIONS;
