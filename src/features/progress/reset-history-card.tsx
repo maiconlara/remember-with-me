@@ -2,8 +2,6 @@ import { useState } from "react";
 
 import { Text, View } from "react-native";
 
-import { Trash2 } from "lucide-react-native";
-
 import { Button } from "@/shared/components/ui";
 
 import { useClearProgressHistory, useResetGameLevels } from "@/services";
@@ -25,7 +23,7 @@ export const ResetHistoryCard = () => {
 
     if (!isConfirming) {
         return (
-            <Button variant="ghost" iconLeft={{ icon: Trash2 }} onPress={() => setIsConfirming(true)}>
+            <Button variant="ghost" onPress={() => setIsConfirming(true)}>
                 Apagar histórico
             </Button>
         );

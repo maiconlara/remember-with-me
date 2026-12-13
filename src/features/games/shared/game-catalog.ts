@@ -1,4 +1,4 @@
-import type { TIllustrationName } from "@/shared/illustrations";
+import type { TArtName } from "@/shared/art";
 
 import { NAMES_LEVELS } from "../names/names-levels";
 import { PAIRS_LEVELS } from "../pairs/pairs-levels";
@@ -11,11 +11,8 @@ type TGamePathname = "/games/names" | "/games/shopping" | "/games/phone" | "/gam
 
 interface IGameCatalogEntry {
     title: string;
-    shortTitle: string;
     description: string;
-    illustration: TIllustrationName;
-    faceClassName: string;
-    edgeClassName: string;
+    cover: TArtName;
     howToPlaySteps: string[];
     pathname: TGamePathname;
     maxLevel: number;
@@ -29,11 +26,8 @@ const pluralize = (count: number, singular: string, plural: string) => `${count}
 export const GAME_CATALOG: Record<TGameId, IGameCatalogEntry> = {
     names: {
         title: "Nomes e rostos",
-        shortTitle: "Nomes",
         description: "Decorar o nome de cada pessoa",
-        illustration: "olderWoman",
-        faceClassName: "bg-game-names",
-        edgeClassName: "bg-game-names-edge",
+        cover: "coverNames",
         howToPlaySteps: [
             "Veja as pessoas e o nome de cada uma.",
             "Quando tiver decorado, toque em Já decorei.",
@@ -47,11 +41,8 @@ export const GAME_CATALOG: Record<TGameId, IGameCatalogEntry> = {
     },
     shopping: {
         title: "Lista de compras",
-        shortTitle: "Compras",
         description: "Lembrar o que estava na lista",
-        illustration: "basket",
-        faceClassName: "bg-game-shopping",
-        edgeClassName: "bg-game-shopping-edge",
+        cover: "coverShopping",
         howToPlaySteps: [
             "Leia a lista de compras com calma.",
             "Quando tiver guardado, toque em Já decorei.",
@@ -65,11 +56,8 @@ export const GAME_CATALOG: Record<TGameId, IGameCatalogEntry> = {
     },
     phone: {
         title: "Número de telefone",
-        shortTitle: "Telefone",
         description: "Guardar um número e digitar",
-        illustration: "telephone",
-        faceClassName: "bg-game-phone",
-        edgeClassName: "bg-game-phone-edge",
+        cover: "coverPhone",
         howToPlaySteps: [
             "Um número aparece por alguns segundos.",
             "Guarde de cabeça, sem anotar.",
@@ -83,11 +71,8 @@ export const GAME_CATALOG: Record<TGameId, IGameCatalogEntry> = {
     },
     pairs: {
         title: "Jogo da memória",
-        shortTitle: "Memória",
         description: "Achar os pares de figuras iguais",
-        illustration: "joker",
-        faceClassName: "bg-game-pairs",
-        edgeClassName: "bg-game-pairs-edge",
+        cover: "coverPairs",
         howToPlaySteps: [
             "As cartas começam viradas para baixo.",
             "Toque em duas cartas para ver as figuras.",

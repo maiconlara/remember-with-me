@@ -2,8 +2,6 @@ import { ReactNode, useRef, useState } from "react";
 
 import { Text, View, useWindowDimensions } from "react-native";
 
-import { ArrowRight, Check, Play } from "lucide-react-native";
-
 import { playSuccessHaptic } from "@/lib";
 
 import { SectionLabel } from "@/shared/components";
@@ -23,7 +21,6 @@ import {
     useGameSession,
 } from "../shared";
 import { NameOptionButton, type TNameOptionState } from "./name-option-button";
-import { NamesHero } from "./names-hero";
 import { NAMES_LEVELS } from "./names-levels";
 import { type INamesRound, buildNamesRound } from "./names-round";
 import { PersonCard } from "./person-card";
@@ -153,31 +150,23 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
 
     const footerByPhase: Record<TNamesPhase, ReactNode> = {
         start: (
-            <Button iconRight={{ icon: Play }} onPress={startRound} testID="names-start">
+            <Button onPress={startRound} testID="names-start">
                 Começar
             </Button>
         ),
         study: (
-            <Button iconRight={{ icon: Check }} onPress={finishStudy} testID="names-finish-study">
+            <Button onPress={finishStudy} testID="names-finish-study">
                 Já decorei
             </Button>
         ),
         recall:
             currentAnswer && !currentAnswer.isCorrect ? (
-                <Button
-                    iconRight={{ icon: ArrowRight }}
-                    onPress={() => goToNextQuestion(answers)}
-                    testID="names-next-question"
-                >
+                <Button onPress={() => goToNextQuestion(answers)} testID="names-next-question">
                     Continuar
                 </Button>
             ) : null,
         result: (
-            <Button
-                iconRight={{ icon: ArrowRight }}
-                onPress={() => session.continueAfterRound(finishedRounds, startRound)}
-                testID="names-continue"
-            >
+            <Button onPress={() => session.continueAfterRound(finishedRounds, startRound)} testID="names-continue">
                 {session.getContinueLabel(finishedRounds)}
             </Button>
         ),
@@ -191,7 +180,7 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
             onExit={session.exitGame}
             footer={footerByPhase[phase]}
         >
-            {phase === "start" ? <StartPanel gameId="names" hero={<NamesHero />} /> : null}
+            {phase === "start" ? <StartPanel gameId="names" /> : null}
 
             {phase === "study" && round ? (
                 <View className="gap-4">

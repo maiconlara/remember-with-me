@@ -1,8 +1,8 @@
 import { ReactNode } from "react";
 
-import { Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
 
-import { Illustration } from "@/shared/illustrations";
+import { ART } from "@/shared/art";
 import { cn, shadows } from "@/shared/utils";
 
 interface IRoundResultProps {
@@ -12,28 +12,39 @@ interface IRoundResultProps {
     children?: ReactNode;
 }
 
+const MASCOT_SIZE = 132;
+
 /**
- * Result card shown when a round ends: a green check when everything was
- * right, a red cross when something was missed, always with an encouraging
+ * Result card shown when a round ends: the mascot celebrating when everything
+ * was right, or encouraging when something was missed, always with a kind
  * title.
  */
 export const RoundResult = ({ isCorrect, title, detail, children }: IRoundResultProps) => (
     <View className="gap-4">
-        <View className="items-center gap-4 rounded-[28px] bg-surface px-5 py-6" style={shadows.card}>
-            <View
-                className={cn(
-                    "h-28 w-28 items-center justify-center rounded-full",
-                    isCorrect ? "bg-green-200" : "bg-red-200",
-                )}
-            >
-                <Illustration name={isCorrect ? "checkMarkButton" : "crossMark"} size={68} />
-            </View>
+        <View
+            className={cn(
+                "items-center gap-3 rounded-[28px] border-[3px] px-5 pb-6 pt-4",
+                isCorrect ? "border-green-300 bg-green-200" : "border-red-300 bg-red-200",
+            )}
+            style={shadows.card}
+        >
+            <Image
+                source={isCorrect ? ART.mascotCheering : ART.mascotEncouraging}
+                style={{ width: MASCOT_SIZE, height: MASCOT_SIZE }}
+                resizeMode="contain"
+                accessible={false}
+            />
 
             <View className="items-center gap-1.5">
-                <Text className="text-center font-display text-[26px] leading-8 tracking-[-0.5px] text-ink">
+                <Text
+                    className={cn(
+                        "text-center font-display text-[28px] leading-9",
+                        isCorrect ? "text-green-400" : "text-red-400",
+                    )}
+                >
                     {title}
                 </Text>
-                <Text className="text-center font-medium text-[17px] leading-6 text-ink-soft">{detail}</Text>
+                <Text className="text-center font-medium text-[17px] leading-6 text-ink">{detail}</Text>
             </View>
         </View>
 

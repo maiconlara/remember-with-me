@@ -33,13 +33,11 @@ export const colors = {
     blue: { 200: "#E8F0FB", 300: "#5E86C4", 400: "#1A4D8F" },
     red: { 200: "#FDECEA", 300: "#D14B3C", 400: "#C0392B", 500: "#9E2A1E" },
     purple: { 200: "#F0E8FF", 300: "#9B6FD0", 400: "#5B2D8F" },
-    sunny: { DEFAULT: "#FFC83D", edge: "#D99A00" },
-    game: {
-        names: { DEFAULT: "#DBE6FB", edge: "#AFC5EE" },
-        shopping: { DEFAULT: "#DDF1D5", edge: "#AFD8A0" },
-        phone: { DEFAULT: "#FFEDBF", edge: "#EDCB6E" },
-        pairs: { DEFAULT: "#ECE2FD", edge: "#C9B3F0" },
-    },
+    sunny: "#FFC83D",
+    brick: "#E2561F",
+    leaf: "#43A047",
+    sky: "#2B8BC6",
+    outline: "#4A2511",
 };
 
 export const shadows = {
@@ -67,3 +65,9 @@ export const shadows = {
 } satisfies Record<string, ViewStyle>;
 
 export const tabularNums: TextStyle = { fontVariant: ["tabular-nums"] };
+
+export const cartoonLabelShadow: TextStyle = {
+    textShadowColor: "rgba(74, 37, 17, 0.4)",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 0,
+};

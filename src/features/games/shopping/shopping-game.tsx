@@ -2,8 +2,6 @@ import { ReactNode, useRef, useState } from "react";
 
 import { Text, View } from "react-native";
 
-import { ArrowRight, Check, Flag, Play } from "lucide-react-native";
-
 import { playSuccessHaptic } from "@/lib";
 
 import { SectionLabel } from "@/shared/components";
@@ -14,7 +12,6 @@ import { useRecordRound } from "@/services";
 
 import {
     GameLayout,
-    HeroTrio,
     RoundResult,
     StartPanel,
     getAlmostTitle,
@@ -132,26 +129,22 @@ export const ShoppingGame = ({ savedLevelState }: IShoppingGameProps) => {
 
     const footerByPhase: Record<TShoppingPhase, ReactNode> = {
         start: (
-            <Button iconRight={{ icon: Play }} onPress={startRound} testID="shopping-start">
+            <Button onPress={startRound} testID="shopping-start">
                 Começar
             </Button>
         ),
         study: (
-            <Button iconRight={{ icon: Check }} onPress={finishStudy} testID="shopping-finish-study">
+            <Button onPress={finishStudy} testID="shopping-finish-study">
                 Já decorei
             </Button>
         ),
         recall: (
-            <Button variant="outline" iconLeft={{ icon: Flag }} onPress={() => finishRound(foundIds, wrongIds)}>
+            <Button variant="outline" onPress={() => finishRound(foundIds, wrongIds)}>
                 Não lembro mais
             </Button>
         ),
         result: (
-            <Button
-                iconRight={{ icon: ArrowRight }}
-                onPress={() => session.continueAfterRound(finishedRounds, startRound)}
-                testID="shopping-continue"
-            >
+            <Button onPress={() => session.continueAfterRound(finishedRounds, startRound)} testID="shopping-continue">
                 {session.getContinueLabel(finishedRounds)}
             </Button>
         ),
@@ -180,9 +173,7 @@ export const ShoppingGame = ({ savedLevelState }: IShoppingGameProps) => {
             onExit={session.exitGame}
             footer={footerByPhase[phase]}
         >
-            {phase === "start" ? (
-                <StartPanel gameId="shopping" hero={<HeroTrio left="apple" center="basket" right="cheese" />} />
-            ) : null}
+            {phase === "start" ? <StartPanel gameId="shopping" /> : null}
 
             {phase === "study" && round ? (
                 <View className="gap-4">

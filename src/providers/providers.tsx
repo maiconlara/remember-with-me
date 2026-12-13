@@ -34,6 +34,8 @@ export const Providers = ({ children }: IProvidersProps) => {
         PlusJakartaSans_600SemiBold,
         PlusJakartaSans_700Bold,
         PlusJakartaSans_800ExtraBold,
+        Fredoka_600SemiBold: require("../assets/fonts/Fredoka_600SemiBold.ttf"),
+        Fredoka_700Bold: require("../assets/fonts/Fredoka_700Bold.ttf"),
     });
 
     if (!areFontsLoaded && !fontLoadError) {

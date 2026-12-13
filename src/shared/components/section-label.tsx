@@ -13,7 +13,7 @@ interface ISectionLabelProps {
  * reads as an instruction rather than a dashboard label.
  */
 export const SectionLabel = ({ children, className, numberOfLines }: ISectionLabelProps) => (
-    <Text numberOfLines={numberOfLines} className={cn("font-bold text-[19px] leading-6 text-ink", className)}>
+    <Text numberOfLines={numberOfLines} className={cn("font-rounded text-[21px] leading-7 text-outline", className)}>
         {children}
     </Text>
 );

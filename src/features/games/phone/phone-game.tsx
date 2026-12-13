@@ -2,14 +2,11 @@ import { ReactNode, useRef, useState } from "react";
 
 import { Animated, Easing, Text, View } from "react-native";
 
-import { ArrowRight, Check, Play } from "lucide-react-native";
-
 import { playSuccessHaptic } from "@/lib";
 
 import { SectionLabel } from "@/shared/components";
 import { Button } from "@/shared/components/ui";
 import { useScheduledTimeouts } from "@/shared/hooks";
-import { Illustration } from "@/shared/illustrations";
 import { colors, shadows } from "@/shared/utils";
 
 import { useRecordRound } from "@/services";
@@ -24,7 +21,6 @@ import {
     useGameSession,
 } from "../shared";
 import { PhoneDigits } from "./phone-digits";
-import { PhoneHero } from "./phone-hero";
 import { PhoneKeypad } from "./phone-keypad";
 import { PHONE_LEVELS } from "./phone-levels";
 import { type IPhoneRound, buildPhoneRound } from "./phone-number";
@@ -123,22 +119,18 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
 
     const footerByPhase: Record<TPhonePhase, ReactNode> = {
         start: (
-            <Button iconRight={{ icon: Play }} onPress={startRound} testID="phone-start">
+            <Button onPress={startRound} testID="phone-start">
                 Começar
             </Button>
         ),
         study: (
-            <Button iconRight={{ icon: Check }} onPress={finishStudy} testID="phone-finish-study">
+            <Button onPress={finishStudy} testID="phone-finish-study">
                 Já decorei
             </Button>
         ),
         recall: null,
         result: (
-            <Button
-                iconRight={{ icon: ArrowRight }}
-                onPress={() => session.continueAfterRound(finishedRounds, startRound)}
-                testID="phone-continue"
-            >
+            <Button onPress={() => session.continueAfterRound(finishedRounds, startRound)} testID="phone-continue">
                 {session.getContinueLabel(finishedRounds)}
             </Button>
         ),
@@ -162,7 +154,7 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
                 ) : null
             }
         >
-            {phase === "start" ? <StartPanel gameId="phone" hero={<PhoneHero />} /> : null}
+            {phase === "start" ? <StartPanel gameId="phone" /> : null}
 
             {phase === "study" && round ? (
                 <View className="gap-4">
@@ -173,20 +165,21 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
                         </Text>
                     </View>
 
-                    <View className="items-center gap-6 rounded-2xl bg-surface px-4 py-8" style={shadows.card}>
-                        <Illustration name="telephone" size={76} />
-
+                    <View
+                        className="items-center gap-6 rounded-[28px] border-[3px] border-outline bg-[#FFF8EC] px-4 py-8"
+                        style={shadows.card}
+                    >
                         <PhoneDigits
                             digitCount={digitCount}
                             getDigitText={(digitIndex) => String(round.digits[digitIndex])}
                         />
 
-                        <View className="h-2.5 w-full overflow-hidden rounded-full bg-cream">
+                        <View className="h-3 w-full overflow-hidden rounded-full bg-cream">
                             <Animated.View
                                 style={{
                                     height: "100%",
                                     borderRadius: 999,
-                                    backgroundColor: colors.primary[500],
+                                    backgroundColor: colors.brick,
                                     width: remainingView.interpolate({
                                         inputRange: [0, 1],
                                         outputRange: ["0%", "100%"],

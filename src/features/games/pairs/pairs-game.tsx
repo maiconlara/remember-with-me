@@ -2,7 +2,6 @@ import { ReactNode, useRef, useState } from "react";
 
 import { View, useWindowDimensions } from "react-native";
 
-import { ArrowRight, Play } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { playSuccessHaptic } from "@/lib";
@@ -23,7 +22,6 @@ import {
 } from "../shared";
 import { MemoryCard, type TMemoryCardState } from "./memory-card";
 import { getPairsBoardLayout } from "./pairs-board-layout";
-import { PairsHero } from "./pairs-hero";
 import { PAIRS_LEVELS } from "./pairs-levels";
 import { type IPairsCard, type IPairsRound, buildPairsRound } from "./pairs-round";
 import { PairsStat } from "./pairs-stat";
@@ -149,17 +147,13 @@ export const PairsGame = ({ savedLevelState }: IPairsGameProps) => {
 
     const footerByPhase: Record<TPairsPhase, ReactNode> = {
         start: (
-            <Button iconRight={{ icon: Play }} onPress={startRound} testID="pairs-start">
+            <Button onPress={startRound} testID="pairs-start">
                 Começar
             </Button>
         ),
         play: null,
         result: (
-            <Button
-                iconRight={{ icon: ArrowRight }}
-                onPress={() => session.continueAfterRound(finishedRounds, startRound)}
-                testID="pairs-continue"
-            >
+            <Button onPress={() => session.continueAfterRound(finishedRounds, startRound)} testID="pairs-continue">
                 {session.getContinueLabel(finishedRounds)}
             </Button>
         ),
@@ -173,7 +167,7 @@ export const PairsGame = ({ savedLevelState }: IPairsGameProps) => {
             onExit={session.exitGame}
             footer={footerByPhase[phase]}
         >
-            {phase === "start" ? <StartPanel gameId="pairs" hero={<PairsHero />} /> : null}
+            {phase === "start" ? <StartPanel gameId="pairs" /> : null}
 
             {phase === "play" && round ? (
                 <View className="gap-4">
