@@ -11,12 +11,14 @@ import { getGridCellWidth, useContentWidth } from "@/shared/hooks";
 import { useRecordRound } from "@/services";
 
 import {
+    FreePlayResultActions,
     GameLayout,
+    LevelPicker,
     RoundResult,
     StartPanel,
     getAlmostTitle,
     getSuccessTitle,
-    useAdaptiveLevel,
+    useGameLevel,
     useGameSession,
 } from "../shared";
 import type { IShoppingItem } from "./shopping-items";
@@ -24,6 +26,7 @@ import { SHOPPING_LEVELS } from "./shopping-levels";
 import { ShoppingListCard } from "./shopping-list-card";
 import { ShoppingOptionTile, type TShoppingOptionState } from "./shopping-option-tile";
 import { type IShoppingRound, buildShoppingRound } from "./shopping-round";
+import { getShoppingRoundStars } from "./shopping-stars";
 
 type TShoppingPhase = "start" | "study" | "recall" | "result";
 
@@ -47,11 +50,13 @@ const describeShoppingResult = (foundCount: number, wrongCount: number, listSize
 
 export const ShoppingGame = ({ savedLevelState }: IShoppingGameProps) => {
     const session = useGameSession("shopping");
+    const isFreePlay = !session.isSessionMode;
     const recordRound = useRecordRound();
-    const { level, registerRoundResult } = useAdaptiveLevel({
+    const { level, levelState, chooseLevel, registerRoundResult } = useGameLevel({
         gameId: "shopping",
         savedLevelState,
         maxLevel: SHOPPING_LEVELS.length,
+        canChooseLevel: isFreePlay,
     });
     const contentWidth = useContentWidth();
 
@@ -67,6 +72,10 @@ export const ShoppingGame = ({ savedLevelState }: IShoppingGameProps) => {
     const columns = contentWidth >= WIDE_LAYOUT_MIN_WIDTH ? 5 : 3;
     const tileWidth = getGridCellWidth(contentWidth, columns, GRID_GAP, 150);
     const listSize = round?.listItems.length ?? 0;
+    const isRoundCorrect = round !== null && foundIds.length === listSize && wrongIds.length === 0;
+    const roundStars = getShoppingRoundStars({ listSize, foundCount: foundIds.length, wrongCount: wrongIds.length });
+
+    const showLevelPicker = () => setPhase("start");
 
     const startRound = () => {
         setRound(buildShoppingRound(level));
@@ -95,7 +104,13 @@ export const ShoppingGame = ({ savedLevelState }: IShoppingGameProps) => {
             responseMs: now - recallStartedAtRef.current,
             durationMs: now - roundStartedAtRef.current,
         });
-        registerRoundResult(isCorrect);
+        registerRoundResult(
+            getShoppingRoundStars({
+                listSize: round.listItems.length,
+                foundCount: finalFoundIds.length,
+                wrongCount: finalWrongIds.length,
+            }),
+        );
         setFinishedRounds((count) => count + 1);
         setResultTitle(isCorrect ? getSuccessTitle() : getAlmostTitle());
         setPhase("result");
@@ -130,7 +145,7 @@ export const ShoppingGame = ({ savedLevelState }: IShoppingGameProps) => {
     const footerByPhase: Record<TShoppingPhase, ReactNode> = {
         start: (
             <Button onPress={startRound} testID="shopping-start">
-                Começar
+                {isFreePlay ? `Jogar nível ${level}` : "Começar"}
             </Button>
         ),
         study: (
@@ -143,7 +158,16 @@ export const ShoppingGame = ({ savedLevelState }: IShoppingGameProps) => {
                 Não lembro mais
             </Button>
         ),
-        result: (
+        result: isFreePlay ? (
+            <FreePlayResultActions
+                gameId="shopping"
+                playedLevel={round?.level ?? level}
+                nextLevel={level}
+                wasRoundCorrect={isRoundCorrect}
+                onPlayNextLevel={startRound}
+                onShowLevelPicker={showLevelPicker}
+            />
+        ) : (
             <Button onPress={() => session.continueAfterRound(finishedRounds, startRound)} testID="shopping-continue">
                 {session.getContinueLabel(finishedRounds)}
             </Button>
@@ -168,12 +192,28 @@ export const ShoppingGame = ({ savedLevelState }: IShoppingGameProps) => {
     return (
         <GameLayout
             gameId="shopping"
-            roundLabel={session.getRoundLabel(finishedRounds, phase === "result")}
-            level={round?.level ?? level}
+            roundLabel={
+                isFreePlay && phase === "start" ? undefined : session.getRoundLabel(finishedRounds, phase === "result")
+            }
+            level={phase === "start" ? level : (round?.level ?? level)}
             onExit={session.exitGame}
             footer={footerByPhase[phase]}
         >
-            {phase === "start" ? <StartPanel gameId="shopping" /> : null}
+            {phase === "start" ? (
+                <StartPanel
+                    gameId="shopping"
+                    levelPicker={
+                        isFreePlay ? (
+                            <LevelPicker
+                                gameId="shopping"
+                                levelState={levelState}
+                                selectedLevel={level}
+                                onSelectLevel={chooseLevel}
+                            />
+                        ) : undefined
+                    }
+                />
+            ) : null}
 
             {phase === "study" && round ? (
                 <View className="gap-4">
@@ -201,8 +241,10 @@ export const ShoppingGame = ({ savedLevelState }: IShoppingGameProps) => {
 
             {phase === "result" && round ? (
                 <RoundResult
-                    isCorrect={foundIds.length === listSize && wrongIds.length === 0}
+                    isCorrect={isRoundCorrect}
                     title={resultTitle}
+                    level={round.level}
+                    stars={roundStars}
                     detail={describeShoppingResult(foundIds.length, wrongIds.length, listSize)}
                 >
                     {optionsGrid}

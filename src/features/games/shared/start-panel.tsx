@@ -1,3 +1,5 @@
+import { ReactNode } from "react";
+
 import { Text, View } from "react-native";
 
 import { SectionLabel } from "@/shared/components";
@@ -8,23 +10,27 @@ import { GameHero } from "./game-hero";
 
 interface IStartPanelProps {
     gameId: TGameId;
+    levelPicker?: ReactNode;
 }
 
 /**
- * Start screen of a game: its painted cover, its name and the steps to
- * play laid out as a numbered path.
+ * Start screen of a game: its painted cover, then the level picker when the
+ * player can choose one (or the game name otherwise), and the steps to play
+ * laid out as a numbered path.
  */
-export const StartPanel = ({ gameId }: IStartPanelProps) => {
+export const StartPanel = ({ gameId, levelPicker }: IStartPanelProps) => {
     const game = GAME_CATALOG[gameId];
 
     return (
         <View className="gap-6 pb-2">
             <GameHero gameId={gameId} />
 
-            <View className="gap-1 px-1">
-                <Text className="font-display text-[32px] leading-10 text-outline">{game.title}</Text>
-                <Text className="font-sans text-[17px] leading-6 text-ink-soft">{game.description}</Text>
-            </View>
+            {levelPicker ?? (
+                <View className="gap-1 px-1">
+                    <Text className="font-display text-[32px] leading-10 text-outline">{game.title}</Text>
+                    <Text className="font-sans text-[17px] leading-6 text-ink-soft">{game.description}</Text>
+                </View>
+            )}
 
             <View className="px-1">
                 <SectionLabel className="mb-4">Como jogar</SectionLabel>

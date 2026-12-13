@@ -12,18 +12,21 @@ import { colors, shadows } from "@/shared/utils";
 import { useRecordRound } from "@/services";
 
 import {
+    FreePlayResultActions,
     GameLayout,
+    LevelPicker,
     RoundResult,
     StartPanel,
     getAlmostTitle,
     getSuccessTitle,
-    useAdaptiveLevel,
+    useGameLevel,
     useGameSession,
 } from "../shared";
 import { PhoneDigits } from "./phone-digits";
 import { PhoneKeypad } from "./phone-keypad";
 import { PHONE_LEVELS } from "./phone-levels";
 import { type IPhoneRound, buildPhoneRound } from "./phone-number";
+import { getPhoneRoundStars } from "./phone-stars";
 
 type TPhonePhase = "start" | "study" | "recall" | "result";
 
@@ -38,11 +41,13 @@ const countDigitsInPlace = (typedDigits: number[], digits: number[]) =>
 
 export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
     const session = useGameSession("phone");
+    const isFreePlay = !session.isSessionMode;
     const recordRound = useRecordRound();
-    const { level, registerRoundResult } = useAdaptiveLevel({
+    const { level, levelState, chooseLevel, registerRoundResult } = useGameLevel({
         gameId: "phone",
         savedLevelState,
         maxLevel: PHONE_LEVELS.length,
+        canChooseLevel: isFreePlay,
     });
     const { scheduleTimeout, clearScheduledTimeouts } = useScheduledTimeouts();
 
@@ -58,6 +63,9 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
     const digitCount = round?.digits.length ?? 0;
     const digitsInPlace = round ? countDigitsInPlace(typedDigits, round.digits) : 0;
     const isRoundCorrect = round !== null && digitsInPlace === digitCount;
+    const roundStars = getPhoneRoundStars(digitCount, digitsInPlace);
+
+    const showLevelPicker = () => setPhase("start");
 
     const finishStudy = () => {
         clearScheduledTimeouts();
@@ -87,7 +95,8 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
     const finishRound = (finalTypedDigits: number[]) => {
         if (!round) return;
 
-        const isCorrect = countDigitsInPlace(finalTypedDigits, round.digits) === round.digits.length;
+        const finalDigitsInPlace = countDigitsInPlace(finalTypedDigits, round.digits);
+        const isCorrect = finalDigitsInPlace === round.digits.length;
         const now = Date.now();
 
         recordRound.mutate({
@@ -98,7 +107,7 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
             responseMs: now - recallStartedAtRef.current,
             durationMs: now - roundStartedAtRef.current,
         });
-        registerRoundResult(isCorrect);
+        registerRoundResult(getPhoneRoundStars(round.digits.length, finalDigitsInPlace));
         setFinishedRounds((count) => count + 1);
         setResultTitle(isCorrect ? getSuccessTitle() : getAlmostTitle());
         setPhase("result");
@@ -120,7 +129,7 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
     const footerByPhase: Record<TPhonePhase, ReactNode> = {
         start: (
             <Button onPress={startRound} testID="phone-start">
-                Começar
+                {isFreePlay ? `Jogar nível ${level}` : "Começar"}
             </Button>
         ),
         study: (
@@ -129,7 +138,16 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
             </Button>
         ),
         recall: null,
-        result: (
+        result: isFreePlay ? (
+            <FreePlayResultActions
+                gameId="phone"
+                playedLevel={round?.level ?? level}
+                nextLevel={level}
+                wasRoundCorrect={isRoundCorrect}
+                onPlayNextLevel={startRound}
+                onShowLevelPicker={showLevelPicker}
+            />
+        ) : (
             <Button onPress={() => session.continueAfterRound(finishedRounds, startRound)} testID="phone-continue">
                 {session.getContinueLabel(finishedRounds)}
             </Button>
@@ -139,8 +157,10 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
     return (
         <GameLayout
             gameId="phone"
-            roundLabel={session.getRoundLabel(finishedRounds, phase === "result")}
-            level={round?.level ?? level}
+            roundLabel={
+                isFreePlay && phase === "start" ? undefined : session.getRoundLabel(finishedRounds, phase === "result")
+            }
+            level={phase === "start" ? level : (round?.level ?? level)}
             onExit={session.exitGame}
             footer={footerByPhase[phase]}
             dock={
@@ -154,7 +174,21 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
                 ) : null
             }
         >
-            {phase === "start" ? <StartPanel gameId="phone" /> : null}
+            {phase === "start" ? (
+                <StartPanel
+                    gameId="phone"
+                    levelPicker={
+                        isFreePlay ? (
+                            <LevelPicker
+                                gameId="phone"
+                                levelState={levelState}
+                                selectedLevel={level}
+                                onSelectLevel={chooseLevel}
+                            />
+                        ) : undefined
+                    }
+                />
+            ) : null}
 
             {phase === "study" && round ? (
                 <View className="gap-4">
@@ -214,6 +248,8 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
                 <RoundResult
                     isCorrect={isRoundCorrect}
                     title={resultTitle}
+                    level={round.level}
+                    stars={roundStars}
                     detail={
                         isRoundCorrect
                             ? `Você lembrou os ${digitCount} dígitos.`

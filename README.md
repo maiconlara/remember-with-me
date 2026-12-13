@@ -11,7 +11,7 @@
 
 ---
 
-O Lembra Comigo é um jogo de celular com quatro desafios de memória do dia a dia: guardar o nome de pessoas, lembrar uma lista de compras, decorar um número de telefone e achar pares de cartas. A dificuldade se ajusta sozinha ao jogador, o treino diário leva cerca de 10 minutos e a tela de Evolução mostra a semana de forma simples e animadora.
+O Lembra Comigo é um jogo de celular com quatro desafios de memória do dia a dia: guardar o nome de pessoas, lembrar uma lista de compras, decorar um número de telefone e achar pares de cartas. No treino diário a dificuldade se ajusta sozinha, em Jogos a pessoa escolhe o nível numa grade com estrelas, o treino leva cerca de 10 minutos e a tela de Evolução mostra a semana de forma simples e animadora.
 
 Tudo foi pensado para quem tem pouca familiaridade com tecnologia: botões grandes, letras grandes, frases curtas, um mascote que acompanha o jogador e nenhuma conta ou cadastro.
 
@@ -49,16 +49,31 @@ Cada jogo tem 10 níveis e também pode ser jogado sozinho pelo botão **Jogos**
 | **Número de telefone** | Vê um número por alguns segundos, guarda de cabeça e digita no teclado. | De 4 a 11 dígitos, com menos tempo para olhar. |
 | **Jogo da memória** | Vira duas cartas por vez e acha todos os pares de figuras iguais. | De 3 a 12 pares, com um limite de tentativas. |
 
-### Dificuldade que se ajusta sozinha
+### Dificuldade que se ajusta sozinha no Treino
 
-Ninguém precisa escolher o nível. No começo, cada acerto sobe um nível, para o jogo chegar rápido ao limite do jogador. Depois do primeiro erro, o nível sobe a cada 2 acertos seguidos e desce a cada erro. Assim a pessoa acerta a maior parte das rodadas e o desafio continua de verdade.
+No Treino, ninguém precisa escolher o nível. No começo, cada acerto sobe um nível, para o jogo chegar rápido ao limite do jogador. Depois do primeiro erro, o nível sobe a cada 2 acertos seguidos e desce a cada erro. Assim a pessoa acerta a maior parte das rodadas e o desafio continua de verdade.
+
+### Escolha de nível em Jogos
+
+Pelo botão **Jogos**, antes de começar, a pessoa escolhe o nível numa grade com os 10 níveis do jogo. Os níveis ainda fechados aparecem com um cadeado.
+
+Cada rodada vale de 1 a 3 estrelas: 3 sem nenhum erro, 2 com um erro só e 1 por terminar. O que conta como erro muda em cada jogo:
+
+| Jogo | 3 estrelas | 2 estrelas | 1 estrela |
+| --- | --- | --- | --- |
+| **Nomes e rostos** | Acertar todos os nomes | Errar só um nome | Terminar a rodada |
+| **Lista de compras** | Lembrar tudo sem errar | Esquecer ou errar só um item | Terminar a rodada |
+| **Número de telefone** | Acertar o número todo | Errar só um dígito | Terminar a rodada |
+| **Jogo da memória** | Achar tudo dentro da meta de tentativas | Passar um pouco da meta (até metade do número de pares, no mínimo 2 tentativas) | Achar todos os pares |
+
+Cada nível guarda o melhor resultado, e com 2 estrelas o nível seguinte abre. Errar nunca tira estrelas nem fecha níveis. Quando a rodada abre o próximo nível, o botão **Próximo nível** leva direto a ele, e o botão **Níveis** volta para a grade. As rodadas do Treino também valem estrelas.
 
 ### Evolução
 
 A tela **Evolução** mostra:
 
 - os dias da semana em que a pessoa jogou e quantos dias seguidos ela está jogando;
-- o nível atual de cada jogo;
+- até que nível a pessoa já chegou em cada jogo;
 - o melhor resultado da semana em cada jogo, por exemplo "Lembrou 4 nomes de uma vez";
 - se ela melhorou desde a semana passada, sempre com mensagens de incentivo.
 

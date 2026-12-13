@@ -9,11 +9,21 @@ export const GAME_ORDER: TGameId[] = ["names", "shopping", "phone", "pairs"];
 
 type TGamePathname = "/games/names" | "/games/shopping" | "/games/phone" | "/games/pairs";
 
+/**
+ * What earns three, two and one star in a game, shown under the level picker.
+ */
+interface IStarGoals {
+    perfect: string;
+    almostPerfect: string;
+    finished: string;
+}
+
 interface IGameCatalogEntry {
     title: string;
     description: string;
     cover: TArtName;
     howToPlaySteps: string[];
+    starGoals: IStarGoals;
     pathname: TGamePathname;
     maxLevel: number;
     progressMetricTitle: string;
@@ -33,6 +43,11 @@ export const GAME_CATALOG: Record<TGameId, IGameCatalogEntry> = {
             "Quando tiver decorado, toque em Já decorei.",
             "Depois, escolha o nome certo de cada rosto.",
         ],
+        starGoals: {
+            perfect: "Acertar todos os nomes",
+            almostPerfect: "Errar só um nome",
+            finished: "Terminar a rodada",
+        },
         pathname: "/games/names",
         maxLevel: NAMES_LEVELS.length,
         progressMetricTitle: "Nomes lembrados de uma vez",
@@ -48,6 +63,11 @@ export const GAME_CATALOG: Record<TGameId, IGameCatalogEntry> = {
             "Quando tiver guardado, toque em Já decorei.",
             "Depois, toque em tudo o que estava na lista.",
         ],
+        starGoals: {
+            perfect: "Lembrar tudo sem errar",
+            almostPerfect: "Esquecer ou errar só um item",
+            finished: "Terminar a rodada",
+        },
         pathname: "/games/shopping",
         maxLevel: SHOPPING_LEVELS.length,
         progressMetricTitle: "Itens lembrados de uma vez",
@@ -63,6 +83,11 @@ export const GAME_CATALOG: Record<TGameId, IGameCatalogEntry> = {
             "Guarde de cabeça, sem anotar.",
             "Depois, digite o número no teclado.",
         ],
+        starGoals: {
+            perfect: "Acertar o número todo",
+            almostPerfect: "Errar só um dígito",
+            finished: "Terminar a rodada",
+        },
         pathname: "/games/phone",
         maxLevel: PHONE_LEVELS.length,
         progressMetricTitle: "Maior número lembrado",
@@ -78,6 +103,11 @@ export const GAME_CATALOG: Record<TGameId, IGameCatalogEntry> = {
             "Toque em duas cartas para ver as figuras.",
             "Se forem iguais, ficam abertas. Ache todos os pares.",
         ],
+        starGoals: {
+            perfect: "Achar tudo dentro da meta de tentativas",
+            almostPerfect: "Passar um pouco da meta",
+            finished: "Achar todos os pares",
+        },
         pathname: "/games/pairs",
         maxLevel: PAIRS_LEVELS.length,
         progressMetricTitle: "Pares achados dentro da meta",

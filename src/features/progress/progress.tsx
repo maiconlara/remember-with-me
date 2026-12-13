@@ -32,7 +32,7 @@ export const Progress = () => {
                             gameId={gameId}
                             history={history}
                             periods={periods}
-                            level={gameLevels?.[gameId].level ?? 1}
+                            level={gameLevels?.[gameId].highestUnlockedLevel ?? 1}
                         />
                     ))}
                 </View>

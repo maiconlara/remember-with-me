@@ -12,18 +12,21 @@ import { useContentWidth, useScheduledTimeouts } from "@/shared/hooks";
 import { useRecordRound } from "@/services";
 
 import {
+    FreePlayResultActions,
     GameLayout,
+    LevelPicker,
     RoundResult,
     StartPanel,
     getAlmostTitle,
     getSuccessTitle,
-    useAdaptiveLevel,
+    useGameLevel,
     useGameSession,
 } from "../shared";
 import { MemoryCard, type TMemoryCardState } from "./memory-card";
 import { getPairsBoardLayout } from "./pairs-board-layout";
 import { PAIRS_LEVELS } from "./pairs-levels";
 import { type IPairsCard, type IPairsRound, buildPairsRound } from "./pairs-round";
+import { getPairsRoundStars } from "./pairs-stars";
 import { PairsStat } from "./pairs-stat";
 
 type TPairsPhase = "start" | "play" | "result";
@@ -44,11 +47,13 @@ const describePairsResult = (round: IPairsRound, attempts: number): string => {
 
 export const PairsGame = ({ savedLevelState }: IPairsGameProps) => {
     const session = useGameSession("pairs");
+    const isFreePlay = !session.isSessionMode;
     const recordRound = useRecordRound();
-    const { level, registerRoundResult } = useAdaptiveLevel({
+    const { level, levelState, chooseLevel, registerRoundResult } = useGameLevel({
         gameId: "pairs",
         savedLevelState,
         maxLevel: PAIRS_LEVELS.length,
+        canChooseLevel: isFreePlay,
     });
     const { scheduleTimeout } = useScheduledTimeouts();
     const contentWidth = useContentWidth();
@@ -65,12 +70,17 @@ export const PairsGame = ({ savedLevelState }: IPairsGameProps) => {
     const [resultTitle, setResultTitle] = useState("");
     const roundStartedAtRef = useRef(0);
 
+    const isRoundCorrect = round !== null && attempts <= round.maxAttempts;
+    const roundStars = round ? getPairsRoundStars(round, attempts) : 0;
+
     const boardLayout = getPairsBoardLayout({
         cardCount: round?.cards.length ?? 2,
         availableWidth: contentWidth,
         availableHeight: windowHeight - insets.top - insets.bottom - SCREEN_CHROME_HEIGHT,
         gap: GRID_GAP,
     });
+
+    const showLevelPicker = () => setPhase("start");
 
     const startRound = () => {
         setRound(buildPairsRound(level));
@@ -96,7 +106,7 @@ export const PairsGame = ({ savedLevelState }: IPairsGameProps) => {
             responseMs: durationMs / finalAttempts,
             durationMs,
         });
-        registerRoundResult(isCorrect);
+        registerRoundResult(getPairsRoundStars(round, finalAttempts));
         setFinishedRounds((count) => count + 1);
         setResultTitle(isCorrect ? getSuccessTitle() : getAlmostTitle());
         setPhase("result");
@@ -148,11 +158,20 @@ export const PairsGame = ({ savedLevelState }: IPairsGameProps) => {
     const footerByPhase: Record<TPairsPhase, ReactNode> = {
         start: (
             <Button onPress={startRound} testID="pairs-start">
-                Começar
+                {isFreePlay ? `Jogar nível ${level}` : "Começar"}
             </Button>
         ),
         play: null,
-        result: (
+        result: isFreePlay ? (
+            <FreePlayResultActions
+                gameId="pairs"
+                playedLevel={round?.level ?? level}
+                nextLevel={level}
+                wasRoundCorrect={isRoundCorrect}
+                onPlayNextLevel={startRound}
+                onShowLevelPicker={showLevelPicker}
+            />
+        ) : (
             <Button onPress={() => session.continueAfterRound(finishedRounds, startRound)} testID="pairs-continue">
                 {session.getContinueLabel(finishedRounds)}
             </Button>
@@ -162,12 +181,28 @@ export const PairsGame = ({ savedLevelState }: IPairsGameProps) => {
     return (
         <GameLayout
             gameId="pairs"
-            roundLabel={session.getRoundLabel(finishedRounds, phase === "result")}
-            level={round?.level ?? level}
+            roundLabel={
+                isFreePlay && phase === "start" ? undefined : session.getRoundLabel(finishedRounds, phase === "result")
+            }
+            level={phase === "start" ? level : (round?.level ?? level)}
             onExit={session.exitGame}
             footer={footerByPhase[phase]}
         >
-            {phase === "start" ? <StartPanel gameId="pairs" /> : null}
+            {phase === "start" ? (
+                <StartPanel
+                    gameId="pairs"
+                    levelPicker={
+                        isFreePlay ? (
+                            <LevelPicker
+                                gameId="pairs"
+                                levelState={levelState}
+                                selectedLevel={level}
+                                onSelectLevel={chooseLevel}
+                            />
+                        ) : undefined
+                    }
+                />
+            ) : null}
 
             {phase === "play" && round ? (
                 <View className="gap-4">
@@ -204,8 +239,10 @@ export const PairsGame = ({ savedLevelState }: IPairsGameProps) => {
 
             {phase === "result" && round ? (
                 <RoundResult
-                    isCorrect={attempts <= round.maxAttempts}
+                    isCorrect={isRoundCorrect}
                     title={resultTitle}
+                    level={round.level}
+                    stars={roundStars}
                     detail={describePairsResult(round, attempts)}
                 >
                     <View className="flex-row gap-3">

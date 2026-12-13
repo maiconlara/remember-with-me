@@ -33,7 +33,7 @@ export const ResetHistoryCard = () => {
         <View className="gap-3 rounded-[28px] border-2 border-red-300 bg-red-200 p-5">
             <Text className="font-bold text-lg text-ink">Apagar todo o histórico?</Text>
             <Text className="font-medium text-base leading-[22px] text-ink-soft">
-                A evolução fica vazia e os jogos voltam para o nível 1. Não dá para desfazer.
+                A evolução fica vazia, as estrelas somem e os jogos voltam para o começo. Não dá para desfazer.
             </Text>
             <Button variant="danger" onPress={resetEverything}>
                 Apagar tudo

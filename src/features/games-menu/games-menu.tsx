@@ -29,12 +29,17 @@ export const GamesMenu = () => {
     return (
         <PageLayout title="Jogos">
             <Text className="mb-5 font-medium text-[17px] leading-6 text-ink-soft">
-                Escolha um jogo. Ele fica mais difícil conforme você acerta.
+                Escolha um jogo e o nível. Cada rodada vale até 3 estrelas.
             </Text>
 
             <View className="flex-row flex-wrap" style={{ gap: CARD_GAP }}>
                 {GAME_ORDER.map((gameId) => (
-                    <GameCard key={gameId} gameId={gameId} level={gameLevels?.[gameId].level ?? 1} width={cardWidth} />
+                    <GameCard
+                        key={gameId}
+                        gameId={gameId}
+                        level={gameLevels?.[gameId].highestUnlockedLevel ?? 1}
+                        width={cardWidth}
+                    />
                 ))}
             </View>
         </PageLayout>

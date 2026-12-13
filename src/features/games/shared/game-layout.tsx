@@ -13,7 +13,7 @@ import { LevelBadge } from "./level-badge";
 
 interface IGameLayoutProps {
     gameId: TGameId;
-    roundLabel: string;
+    roundLabel?: string;
     level: number;
     onExit: () => void;
     children: ReactNode;
@@ -22,8 +22,8 @@ interface IGameLayoutProps {
 }
 
 /**
- * Frame of every game screen: back button, game name, round and level on
- * top, scrollable content in the middle and, at the bottom, either the main
+ * Frame of every game screen: back button, game name, round (when given) and
+ * level on top, scrollable content in the middle and, at the bottom, either the main
  * action or a panel docked to the screen edge (such as a keypad).
  */
 export const GameLayout = ({ gameId, roundLabel, level, onExit, children, footer, dock }: IGameLayoutProps) => {
@@ -42,9 +42,11 @@ export const GameLayout = ({ gameId, roundLabel, level, onExit, children, footer
                     <Text className="font-bold text-[17px] leading-6 text-ink" numberOfLines={1}>
                         {GAME_CATALOG[gameId].title}
                     </Text>
-                    <Text className="font-medium text-[15px] leading-5 text-ink-soft" numberOfLines={1}>
-                        {roundLabel}
-                    </Text>
+                    {roundLabel ? (
+                        <Text className="font-medium text-[15px] leading-5 text-ink-soft" numberOfLines={1}>
+                            {roundLabel}
+                        </Text>
+                    ) : null}
                 </View>
 
                 <LevelBadge level={level} />

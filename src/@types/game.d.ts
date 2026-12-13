@@ -1,13 +1,21 @@
 type TGameId = "names" | "shopping" | "phone" | "pairs";
 
 /**
- * Saved difficulty of one game. While `isCalibrating` is true the player has
- * never missed a round, so every right answer raises the level by one until
- * the first mistake finds her limit.
+ * Saved difficulty and level progress of one game.
+ *
+ * `level` and `isCalibrating` drive the daily training: while `isCalibrating`
+ * is true the player has never missed a round, so every right answer raises
+ * the level by one until the first mistake finds her limit.
+ *
+ * `highestUnlockedLevel` and `starsByLevel` drive the level picker: every
+ * right round earns its level one star, up to three, and opens the next
+ * level. `starsByLevel[0]` holds the stars of level 1.
  */
 type TGameLevelState = {
     level: number;
     isCalibrating: boolean;
+    highestUnlockedLevel: number;
+    starsByLevel: number[];
 };
 
 type TGameLevels = Record<TGameId, TGameLevelState>;

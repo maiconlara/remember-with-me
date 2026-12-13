@@ -12,17 +12,20 @@ import { shadows } from "@/shared/utils";
 import { useRecordRound } from "@/services";
 
 import {
+    FreePlayResultActions,
     GameLayout,
+    LevelPicker,
     RoundResult,
     StartPanel,
     getAlmostTitle,
     getSuccessTitle,
-    useAdaptiveLevel,
+    useGameLevel,
     useGameSession,
 } from "../shared";
 import { NameOptionButton, type TNameOptionState } from "./name-option-button";
 import { NAMES_LEVELS } from "./names-levels";
 import { type INamesRound, buildNamesRound } from "./names-round";
+import { getNamesRoundStars } from "./names-stars";
 import { PersonCard } from "./person-card";
 import { PersonPhoto } from "./person-photo";
 
@@ -46,11 +49,13 @@ const MAX_OPTIONS_IN_ONE_COLUMN = 4;
 
 export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
     const session = useGameSession("names");
+    const isFreePlay = !session.isSessionMode;
     const recordRound = useRecordRound();
-    const { level, registerRoundResult } = useAdaptiveLevel({
+    const { level, levelState, chooseLevel, registerRoundResult } = useGameLevel({
         gameId: "names",
         savedLevelState,
         maxLevel: NAMES_LEVELS.length,
+        canChooseLevel: isFreePlay,
     });
     const { scheduleTimeout } = useScheduledTimeouts();
     const contentWidth = useContentWidth();
@@ -78,6 +83,10 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
         ? answers.find(({ personId }) => personId === currentQuestion.person.id)
         : undefined;
     const correctCount = answers.filter(({ isCorrect }) => isCorrect).length;
+    const isRoundCorrect = round !== null && correctCount === round.people.length;
+    const roundStars = getNamesRoundStars(answers);
+
+    const showLevelPicker = () => setPhase("start");
 
     const startRound = () => {
         setRound(buildNamesRound(level));
@@ -107,7 +116,7 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
             responseMs: responseMsSumRef.current / round.questions.length,
             durationMs: now - roundStartedAtRef.current,
         });
-        registerRoundResult(isCorrect);
+        registerRoundResult(getNamesRoundStars(finalAnswers));
         setFinishedRounds((count) => count + 1);
         setResultTitle(isCorrect ? getSuccessTitle() : getAlmostTitle());
         setPhase("result");
@@ -151,7 +160,7 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
     const footerByPhase: Record<TNamesPhase, ReactNode> = {
         start: (
             <Button onPress={startRound} testID="names-start">
-                Começar
+                {isFreePlay ? `Jogar nível ${level}` : "Começar"}
             </Button>
         ),
         study: (
@@ -165,7 +174,16 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
                     Continuar
                 </Button>
             ) : null,
-        result: (
+        result: isFreePlay ? (
+            <FreePlayResultActions
+                gameId="names"
+                playedLevel={round?.level ?? level}
+                nextLevel={level}
+                wasRoundCorrect={isRoundCorrect}
+                onPlayNextLevel={startRound}
+                onShowLevelPicker={showLevelPicker}
+            />
+        ) : (
             <Button onPress={() => session.continueAfterRound(finishedRounds, startRound)} testID="names-continue">
                 {session.getContinueLabel(finishedRounds)}
             </Button>
@@ -175,12 +193,28 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
     return (
         <GameLayout
             gameId="names"
-            roundLabel={session.getRoundLabel(finishedRounds, phase === "result")}
-            level={round?.level ?? level}
+            roundLabel={
+                isFreePlay && phase === "start" ? undefined : session.getRoundLabel(finishedRounds, phase === "result")
+            }
+            level={phase === "start" ? level : (round?.level ?? level)}
             onExit={session.exitGame}
             footer={footerByPhase[phase]}
         >
-            {phase === "start" ? <StartPanel gameId="names" /> : null}
+            {phase === "start" ? (
+                <StartPanel
+                    gameId="names"
+                    levelPicker={
+                        isFreePlay ? (
+                            <LevelPicker
+                                gameId="names"
+                                levelState={levelState}
+                                selectedLevel={level}
+                                onSelectLevel={chooseLevel}
+                            />
+                        ) : undefined
+                    }
+                />
+            ) : null}
 
             {phase === "study" && round ? (
                 <View className="gap-4">
@@ -226,10 +260,12 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
 
             {phase === "result" && round ? (
                 <RoundResult
-                    isCorrect={correctCount === round.people.length}
+                    isCorrect={isRoundCorrect}
                     title={resultTitle}
+                    level={round.level}
+                    stars={roundStars}
                     detail={
-                        correctCount === round.people.length
+                        isRoundCorrect
                             ? `Você lembrou os ${round.people.length} nomes.`
                             : `Você lembrou ${correctCount} de ${round.people.length} nomes.`
                     }

@@ -5,13 +5,28 @@ export interface IAdaptiveLevelStep {
     correctStreak: number;
 }
 
-export const clampLevelState = (levelState: TGameLevelState, maxLevel: number): TGameLevelState => ({
-    ...levelState,
-    level: Math.min(Math.max(levelState.level, 1), maxLevel),
-});
+const clampToLevelRange = (level: number, maxLevel: number) => Math.min(Math.max(level, 1), maxLevel);
 
 /**
- * Applies a finished round to the difficulty of a game.
+ * Keeps every level of a saved state inside the levels the game has.
+ *
+ * @param levelState - Saved state of the game.
+ * @param maxLevel - Highest level of the game.
+ * @returns The state with the training level and the unlocked levels in range.
+ */
+export const clampLevelState = (levelState: TGameLevelState, maxLevel: number): TGameLevelState => {
+    const level = clampToLevelRange(levelState.level, maxLevel);
+
+    return {
+        ...levelState,
+        level,
+        highestUnlockedLevel: clampToLevelRange(Math.max(levelState.highestUnlockedLevel, level), maxLevel),
+        starsByLevel: levelState.starsByLevel.slice(0, maxLevel),
+    };
+};
+
+/**
+ * Applies a finished training round to the difficulty of a game.
  *
  * While calibrating (no mistake yet) every right round raises the level, so
  * the game climbs fast to the player's limit. After the first mistake the
@@ -32,11 +47,11 @@ export const getNextLevelStep = (
     const { level, isCalibrating } = levelState;
 
     if (!isCorrect) {
-        return { levelState: { level: Math.max(1, level - 1), isCalibrating: false }, correctStreak: 0 };
+        return { levelState: { ...levelState, level: Math.max(1, level - 1), isCalibrating: false }, correctStreak: 0 };
     }
 
     if (isCalibrating) {
-        return { levelState: { level: Math.min(maxLevel, level + 1), isCalibrating: true }, correctStreak: 0 };
+        return { levelState: { ...levelState, level: Math.min(maxLevel, level + 1) }, correctStreak: 0 };
     }
 
     const nextStreak = correctStreak + 1;
@@ -45,5 +60,5 @@ export const getNextLevelStep = (
         return { levelState, correctStreak: nextStreak };
     }
 
-    return { levelState: { level: Math.min(maxLevel, level + 1), isCalibrating: false }, correctStreak: 0 };
+    return { levelState: { ...levelState, level: Math.min(maxLevel, level + 1) }, correctStreak: 0 };
 };

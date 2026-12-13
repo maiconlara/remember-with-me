@@ -17,6 +17,7 @@ interface IPressableDepthProps {
     className?: string;
     style?: StyleProp<ViewStyle>;
     isDisabled?: boolean;
+    isSelected?: boolean;
     hasHaptic?: boolean;
     accessibilityLabel?: string;
     testID?: string;
@@ -44,6 +45,7 @@ export const PressableDepth = ({
     className,
     style,
     isDisabled = false,
+    isSelected,
     hasHaptic = false,
     accessibilityLabel,
     testID,
@@ -66,7 +68,7 @@ export const PressableDepth = ({
             onPressOut={() => setIsPressed(false)}
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel}
-            accessibilityState={{ disabled: isDisabled }}
+            accessibilityState={{ disabled: isDisabled, selected: isSelected }}
             testID={testID}
         >
             <View
