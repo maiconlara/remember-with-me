@@ -87,6 +87,7 @@ export const getTitleSceneLayout = (screen: IScreenSize, insets: EdgeInsets): IT
         screen.height,
         paddingTop + logoHeight,
         screen.height - paddingBottom - menuHeight,
+        "right",
     );
 
     return {

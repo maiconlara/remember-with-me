@@ -31,8 +31,9 @@ const CALL_TO_ACTION_HEIGHT = 62;
 const BOTTOM_GAP = 10;
 
 /**
- * Portrait card in the Stories and Status format (9:16): the painted title
- * screen with the mascot, the week of training and an invitation to play.
+ * Portrait card in the Stories and Status format (9:16): the painted park
+ * with the mascot waving in the middle, the game logo, the week of training
+ * and an invitation to play.
  * Text stays out of the top and bottom bands the social apps cover with
  * their own buttons. Every size grows with `width`, so the same card works
  * as a small preview and as the full-size image to share.
@@ -45,14 +46,14 @@ export const ShareCard = ({ ref, width, history, weekDateKeys, daysPlayed }: ISh
     const logoWidth = scale(LOGO_WIDTH);
     const logoBottom = scale(SAFE_TOP) + logoWidth / LOGO_ASPECT_RATIO;
     const weekPanelTop = scale(BASE_HEIGHT - SAFE_BOTTOM - CALL_TO_ACTION_HEIGHT - BOTTOM_GAP - WEEK_PANEL_HEIGHT);
-    const sceneFrame = getHomeSceneFrame(width, height, logoBottom, weekPanelTop);
+    const sceneFrame = getHomeSceneFrame(width, height, logoBottom, weekPanelTop, "center");
     const dayCircleSize = scale(26);
     const hasPlayedThisWeek = daysPlayed > 0;
 
     return (
         <View ref={ref} collapsable={false} className="overflow-hidden bg-background" style={{ width, height }}>
             <BundledImage
-                source={ART.homeBackground}
+                source={ART.shareCardBackground}
                 contentFit="cover"
                 style={{ position: "absolute", ...sceneFrame }}
                 accessible={false}

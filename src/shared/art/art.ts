@@ -3,6 +3,7 @@
  */
 export const ART = {
     homeBackground: require("../../assets/art/home-background.webp"),
+    shareCardBackground: require("../../assets/art/home-background-old.webp"),
     pageBackground: require("../../assets/art/page-background.webp"),
     logo: require("../../assets/art/logo.webp"),
     mascotCheering: require("../../assets/art/mascot-cheering.webp"),
@@ -16,4 +17,4 @@ export const ART = {
 
 export type TArtName = keyof typeof ART;
 
-export const LOGO_ASPECT_RATIO = 900 / 580;
+export const LOGO_ASPECT_RATIO = 900 / 547;
