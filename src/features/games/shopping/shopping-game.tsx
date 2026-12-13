@@ -14,6 +14,7 @@ import { useRecordRound } from "@/services";
 
 import {
     GameLayout,
+    HeroTrio,
     RoundResult,
     StartPanel,
     getAlmostTitle,
@@ -179,7 +180,9 @@ export const ShoppingGame = ({ savedLevelState }: IShoppingGameProps) => {
             onExit={session.exitGame}
             footer={footerByPhase[phase]}
         >
-            {phase === "start" ? <StartPanel gameId="shopping" /> : null}
+            {phase === "start" ? (
+                <StartPanel gameId="shopping" hero={<HeroTrio left="apple" center="basket" right="cheese" />} />
+            ) : null}
 
             {phase === "study" && round ? (
                 <View className="gap-4">

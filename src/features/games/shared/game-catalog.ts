@@ -1,8 +1,8 @@
-import { Archive, type LucideIcon, Phone, ScanFace, ShoppingBasket } from "lucide-react-native";
+import { LayoutGrid, type LucideIcon, Phone, ScanFace, ShoppingBasket } from "lucide-react-native";
 
-export const GAME_ORDER: TGameId[] = ["names", "shopping", "phone", "places"];
+export const GAME_ORDER: TGameId[] = ["names", "shopping", "phone", "pairs"];
 
-type TGamePathname = "/games/names" | "/games/shopping" | "/games/phone" | "/games/places";
+type TGamePathname = "/games/names" | "/games/shopping" | "/games/phone" | "/games/pairs";
 
 interface IGameCatalogEntry {
     title: string;
@@ -56,17 +56,17 @@ export const GAME_CATALOG: Record<TGameId, IGameCatalogEntry> = {
         progressMetricTitle: "Maior número lembrado",
         formatMeasure: (measure) => pluralize(measure, "dígito", "dígitos"),
     },
-    places: {
-        title: "Onde guardei?",
-        description: "Lembrar onde ficou cada coisa",
-        icon: Archive,
+    pairs: {
+        title: "Jogo da memória",
+        description: "Achar os pares de figuras iguais",
+        icon: LayoutGrid,
         howToPlaySteps: [
-            "Veja em qual gaveta ficou cada objeto.",
-            "Toque em Já decorei e as gavetas se fecham.",
-            "Depois, toque na gaveta do objeto pedido.",
+            "As cartas começam viradas para baixo.",
+            "Toque em duas cartas para ver as figuras.",
+            "Se forem iguais, ficam abertas. Ache todos os pares.",
         ],
-        pathname: "/games/places",
-        progressMetricTitle: "Objetos achados de uma vez",
-        formatMeasure: (measure) => pluralize(measure, "objeto", "objetos"),
+        pathname: "/games/pairs",
+        progressMetricTitle: "Pares achados dentro da meta",
+        formatMeasure: (measure) => pluralize(measure, "par", "pares"),
     },
 };

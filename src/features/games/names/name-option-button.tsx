@@ -1,6 +1,6 @@
 import { Text } from "react-native";
 
-import { CircleCheck } from "lucide-react-native";
+import { CircleCheck, CircleX } from "lucide-react-native";
 
 import { PressableScale } from "@/shared/components";
 import { cn, colors, shadows } from "@/shared/utils";
@@ -18,14 +18,14 @@ interface INameOptionButtonProps {
 const CONTAINER_CLASSES: Record<TNameOptionState, string> = {
     idle: "border-line bg-surface",
     correct: "border-green-300 bg-green-200",
-    "chosen-wrong": "border-yellow-300 bg-yellow-200",
+    "chosen-wrong": "border-red-300 bg-red-200",
     dimmed: "border-line bg-surface opacity-40",
 };
 
 const TEXT_CLASSES: Record<TNameOptionState, string> = {
     idle: "text-ink",
     correct: "text-green-500",
-    "chosen-wrong": "text-yellow-400",
+    "chosen-wrong": "text-red-500",
     dimmed: "text-ink",
 };
 
@@ -42,6 +42,7 @@ export const NameOptionButton = ({ name, state, width, isDisabled, onPress }: IN
         )}
     >
         {state === "correct" ? <CircleCheck size={22} color={colors.green[400]} strokeWidth={2.2} /> : null}
+        {state === "chosen-wrong" ? <CircleX size={22} color={colors.red[400]} strokeWidth={2.2} /> : null}
         <Text className={cn("font-semibold text-lg", TEXT_CLASSES[state])} numberOfLines={1}>
             {name}
         </Text>

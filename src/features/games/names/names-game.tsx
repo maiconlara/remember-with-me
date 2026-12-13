@@ -22,11 +22,12 @@ import {
     useAdaptiveLevel,
     useGameSession,
 } from "../shared";
-import { FaceAvatar } from "./face-avatar";
 import { NameOptionButton, type TNameOptionState } from "./name-option-button";
+import { NamesHero } from "./names-hero";
 import { NAMES_LEVELS } from "./names-levels";
 import { type INamesRound, buildNamesRound } from "./names-round";
 import { PersonCard } from "./person-card";
+import { PersonPhoto } from "./person-photo";
 
 type TNamesPhase = "start" | "study" | "recall" | "result";
 
@@ -44,6 +45,7 @@ const GRID_GAP = 12;
 const WIDE_LAYOUT_MIN_WIDTH = 560;
 const NEXT_QUESTION_DELAY_MS = 900;
 const MAX_RECALL_AVATAR_SIZE = 240;
+const MAX_OPTIONS_IN_ONE_COLUMN = 4;
 
 export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
     const session = useGameSession("names");
@@ -70,10 +72,11 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
     const isWideLayout = contentWidth >= WIDE_LAYOUT_MIN_WIDTH;
     const studyColumns = isWideLayout ? 4 : 2;
     const studyCardWidth = getGridCellWidth(contentWidth, studyColumns, GRID_GAP, 220);
-    const optionWidth = getGridCellWidth(contentWidth, 2, GRID_GAP, 340);
-    const recallAvatarSize = Math.min(contentWidth * 0.6, windowHeight * 0.3, MAX_RECALL_AVATAR_SIZE);
+    const recallAvatarSize = Math.min(contentWidth * 0.55, windowHeight * 0.27, MAX_RECALL_AVATAR_SIZE);
 
     const currentQuestion = round?.questions[questionIndex] ?? null;
+    const isOptionsInOneColumn = (currentQuestion?.options.length ?? 0) <= MAX_OPTIONS_IN_ONE_COLUMN;
+    const optionWidth = isOptionsInOneColumn ? contentWidth : getGridCellWidth(contentWidth, 2, GRID_GAP, 340);
     const currentAnswer = currentQuestion
         ? answers.find(({ personId }) => personId === currentQuestion.person.id)
         : undefined;
@@ -188,7 +191,7 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
             onExit={session.exitGame}
             footer={footerByPhase[phase]}
         >
-            {phase === "start" ? <StartPanel gameId="names" /> : null}
+            {phase === "start" ? <StartPanel gameId="names" hero={<NamesHero />} /> : null}
 
             {phase === "study" && round ? (
                 <View className="gap-4">
@@ -211,7 +214,7 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
                 <View className="gap-5">
                     <View className="items-center gap-3 rounded-2xl bg-surface px-4 py-5" style={shadows.card}>
                         <SectionLabel>{`Pessoa ${questionIndex + 1} de ${round.questions.length}`}</SectionLabel>
-                        <FaceAvatar traits={currentQuestion.person.face} size={recallAvatarSize} />
+                        <PersonPhoto photo={currentQuestion.person.photo} size={recallAvatarSize} />
                         <Text className="text-center font-bold text-[26px] tracking-[-0.5px] text-ink">
                             Qual é o nome?
                         </Text>
@@ -250,7 +253,7 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
 
                             return (
                                 <View key={person.id} className="flex-row items-center gap-3.5">
-                                    <FaceAvatar traits={person.face} size={52} />
+                                    <PersonPhoto photo={person.photo} size={52} isRound />
                                     <View className="flex-1">
                                         <Text className="font-bold text-lg text-ink">{person.name}</Text>
                                         {answer && !answer.isCorrect ? (
@@ -260,8 +263,8 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
                                         ) : null}
                                     </View>
                                     <Chip
-                                        label={answer?.isCorrect ? "Lembrou" : "Rever"}
-                                        tone={answer?.isCorrect ? "green" : "yellow"}
+                                        label={answer?.isCorrect ? "Lembrou" : "Errou"}
+                                        tone={answer?.isCorrect ? "green" : "red"}
                                         hasDot
                                     />
                                 </View>

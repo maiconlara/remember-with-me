@@ -1,60 +1,78 @@
 import { ReactNode } from "react";
 
-import { Text, View } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
 
 import { Delete, RotateCcw } from "lucide-react-native";
 
 import { PressableScale } from "@/shared/components";
-import { getGridCellWidth } from "@/shared/hooks";
-import { cn, colors, shadows } from "@/shared/utils";
+import { cn, colors } from "@/shared/utils";
 
 interface IPhoneKeypadProps {
-    width: number;
     isDisabled: boolean;
     onDigitPress: (digit: number) => void;
     onDeletePress: () => void;
     onClearPress: () => void;
 }
 
-const KEY_GAP = 10;
-const DIGIT_ROWS = [
-    [1, 2, 3],
-    [4, 5, 6],
-    [7, 8, 9],
-];
+type TKeypadKeyTone = "digit" | "action";
 
 interface IKeypadKeyProps {
-    width: number;
+    height: number;
+    tone: TKeypadKeyTone;
     isDisabled: boolean;
     accessibilityLabel: string;
     onPress: () => void;
     children: ReactNode;
 }
 
-const KeypadKey = ({ width, isDisabled, accessibilityLabel, onPress, children }: IKeypadKeyProps) => (
+const KEY_GAP = 10;
+const MIN_KEY_HEIGHT = 56;
+const MAX_KEY_HEIGHT = 76;
+const KEY_HEIGHT_SCREEN_RATIO = 0.08;
+const DIGIT_ROWS = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9],
+];
+
+const KEY_TONE_CLASSES: Record<TKeypadKeyTone, string> = {
+    digit: "bg-background active:bg-cream",
+    action: "bg-primary-50 active:bg-primary-100",
+};
+
+const KeypadKey = ({ height, tone, isDisabled, accessibilityLabel, onPress, children }: IKeypadKeyProps) => (
     <PressableScale
         onPress={onPress}
         isDisabled={isDisabled}
         hasHaptic
         scaleTo={0.94}
         accessibilityLabel={accessibilityLabel}
-        style={[{ width }, shadows.card]}
+        style={{ height }}
         className={cn(
-            "h-[68px] items-center justify-center rounded-2xl bg-surface active:bg-cream",
-            isDisabled && "opacity-60",
+            "flex-1 flex-row items-center justify-center gap-2 rounded-2xl",
+            KEY_TONE_CLASSES[tone],
+            isDisabled && "opacity-50",
         )}
     >
         {children}
     </PressableScale>
 );
 
-export const PhoneKeypad = ({ width, isDisabled, onDigitPress, onDeletePress, onClearPress }: IPhoneKeypadProps) => {
-    const keyWidth = getGridCellWidth(width, 3, KEY_GAP, 140);
+/**
+ * Number pad docked at the bottom of the screen, laid out like a phone dial
+ * with the clear and delete keys next to the zero.
+ */
+export const PhoneKeypad = ({ isDisabled, onDigitPress, onDeletePress, onClearPress }: IPhoneKeypadProps) => {
+    const { height: windowHeight } = useWindowDimensions();
+    const keyHeight = Math.round(
+        Math.min(MAX_KEY_HEIGHT, Math.max(MIN_KEY_HEIGHT, windowHeight * KEY_HEIGHT_SCREEN_RATIO)),
+    );
 
     const renderDigitKey = (digit: number) => (
         <KeypadKey
             key={digit}
-            width={keyWidth}
+            height={keyHeight}
+            tone="digit"
             isDisabled={isDisabled}
             accessibilityLabel={String(digit)}
             onPress={() => onDigitPress(digit)}
@@ -64,7 +82,7 @@ export const PhoneKeypad = ({ width, isDisabled, onDigitPress, onDeletePress, on
     );
 
     return (
-        <View className="items-center" style={{ gap: KEY_GAP }}>
+        <View style={{ gap: KEY_GAP }}>
             {DIGIT_ROWS.map((row) => (
                 <View key={row.join("-")} className="flex-row" style={{ gap: KEY_GAP }}>
                     {row.map(renderDigitKey)}
@@ -72,16 +90,28 @@ export const PhoneKeypad = ({ width, isDisabled, onDigitPress, onDeletePress, on
             ))}
 
             <View className="flex-row" style={{ gap: KEY_GAP }}>
-                <KeypadKey width={keyWidth} isDisabled={isDisabled} accessibilityLabel="Limpar" onPress={onClearPress}>
-                    <RotateCcw size={22} color={colors.ink.soft} strokeWidth={2.2} />
-                    <Text className="font-semibold text-xs text-ink-soft">Limpar</Text>
+                <KeypadKey
+                    height={keyHeight}
+                    tone="action"
+                    isDisabled={isDisabled}
+                    accessibilityLabel="Limpar"
+                    onPress={onClearPress}
+                >
+                    <RotateCcw size={20} color={colors.accent} strokeWidth={2.2} />
+                    <Text className="font-semibold text-base text-accent">Limpar</Text>
                 </KeypadKey>
 
                 {renderDigitKey(0)}
 
-                <KeypadKey width={keyWidth} isDisabled={isDisabled} accessibilityLabel="Apagar" onPress={onDeletePress}>
-                    <Delete size={24} color={colors.ink.soft} strokeWidth={2.2} />
-                    <Text className="font-semibold text-xs text-ink-soft">Apagar</Text>
+                <KeypadKey
+                    height={keyHeight}
+                    tone="action"
+                    isDisabled={isDisabled}
+                    accessibilityLabel="Apagar"
+                    onPress={onDeletePress}
+                >
+                    <Delete size={22} color={colors.accent} strokeWidth={2.2} />
+                    <Text className="font-semibold text-base text-accent">Apagar</Text>
                 </KeypadKey>
             </View>
         </View>

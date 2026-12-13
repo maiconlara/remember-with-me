@@ -2,13 +2,14 @@ import { ReactNode, useRef, useState } from "react";
 
 import { Animated, Easing, Text, View } from "react-native";
 
-import { ArrowRight, Check, Phone, Play } from "lucide-react-native";
+import { ArrowRight, Check, Play } from "lucide-react-native";
 
 import { playSuccessHaptic } from "@/lib";
 
 import { SectionLabel } from "@/shared/components";
 import { Button } from "@/shared/components/ui";
-import { useContentWidth, useScheduledTimeouts } from "@/shared/hooks";
+import { useScheduledTimeouts } from "@/shared/hooks";
+import { Illustration } from "@/shared/illustrations";
 import { colors, shadows } from "@/shared/utils";
 
 import { useRecordRound } from "@/services";
@@ -23,6 +24,7 @@ import {
     useGameSession,
 } from "../shared";
 import { PhoneDigits } from "./phone-digits";
+import { PhoneHero } from "./phone-hero";
 import { PhoneKeypad } from "./phone-keypad";
 import { PHONE_LEVELS } from "./phone-levels";
 import { type IPhoneRound, buildPhoneRound } from "./phone-number";
@@ -34,7 +36,6 @@ interface IPhoneGameProps {
 }
 
 const CHECK_DELAY_MS = 400;
-const MAX_KEYPAD_WIDTH = 420;
 
 const countDigitsInPlace = (typedDigits: number[], digits: number[]) =>
     digits.filter((digit, index) => typedDigits[index] === digit).length;
@@ -48,7 +49,6 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
         maxLevel: PHONE_LEVELS.length,
     });
     const { scheduleTimeout, clearScheduledTimeouts } = useScheduledTimeouts();
-    const contentWidth = useContentWidth();
 
     const [phase, setPhase] = useState<TPhonePhase>("start");
     const [round, setRound] = useState<IPhoneRound | null>(null);
@@ -151,8 +151,18 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
             level={round?.level ?? level}
             onExit={session.exitGame}
             footer={footerByPhase[phase]}
+            dock={
+                phase === "recall" ? (
+                    <PhoneKeypad
+                        isDisabled={typedDigits.length >= digitCount}
+                        onDigitPress={handleDigitPress}
+                        onDeletePress={() => setTypedDigits(typedDigits.slice(0, -1))}
+                        onClearPress={() => setTypedDigits([])}
+                    />
+                ) : null
+            }
         >
-            {phase === "start" ? <StartPanel gameId="phone" /> : null}
+            {phase === "start" ? <StartPanel gameId="phone" hero={<PhoneHero />} /> : null}
 
             {phase === "study" && round ? (
                 <View className="gap-4">
@@ -164,9 +174,7 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
                     </View>
 
                     <View className="items-center gap-6 rounded-2xl bg-surface px-4 py-8" style={shadows.card}>
-                        <View className="h-16 w-16 items-center justify-center rounded-2xl bg-primary-500">
-                            <Phone size={28} color="#FFFFFF" strokeWidth={1.8} />
-                        </View>
+                        <Illustration name="telephone" size={76} />
 
                         <PhoneDigits
                             digitCount={digitCount}
@@ -191,30 +199,21 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
             ) : null}
 
             {phase === "recall" && round ? (
-                <View className="gap-5">
-                    <View className="items-center gap-3 rounded-2xl bg-surface px-4 py-6" style={shadows.card}>
-                        <SectionLabel>Digite o número</SectionLabel>
-                        <PhoneDigits
-                            digitCount={digitCount}
-                            getDigitText={(digitIndex) =>
-                                typedDigits[digitIndex] === undefined ? "_" : String(typedDigits[digitIndex])
-                            }
-                            getDigitClassName={(digitIndex) =>
-                                typedDigits[digitIndex] === undefined ? "text-ink-muted" : "text-ink"
-                            }
-                        />
-                        <Text className="font-medium text-[15px] text-ink-soft">
-                            {typedDigits.length} de {digitCount} dígitos
-                        </Text>
-                    </View>
-
-                    <PhoneKeypad
-                        width={Math.min(contentWidth, MAX_KEYPAD_WIDTH)}
-                        isDisabled={typedDigits.length >= digitCount}
-                        onDigitPress={handleDigitPress}
-                        onDeletePress={() => setTypedDigits(typedDigits.slice(0, -1))}
-                        onClearPress={() => setTypedDigits([])}
+                <View className="flex-1 items-center justify-center gap-4 py-6">
+                    <SectionLabel>Digite o número</SectionLabel>
+                    <PhoneDigits
+                        isLarge
+                        digitCount={digitCount}
+                        getDigitText={(digitIndex) =>
+                            typedDigits[digitIndex] === undefined ? "_" : String(typedDigits[digitIndex])
+                        }
+                        getDigitClassName={(digitIndex) =>
+                            typedDigits[digitIndex] === undefined ? "text-ink-muted" : "text-ink"
+                        }
                     />
+                    <Text className="font-medium text-[15px] text-ink-soft">
+                        {typedDigits.length} de {digitCount} dígitos
+                    </Text>
                 </View>
             ) : null}
 
@@ -248,7 +247,7 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
                                         getDigitClassName={(digitIndex) =>
                                             typedDigits[digitIndex] === round.digits[digitIndex]
                                                 ? "text-green-400"
-                                                : "text-yellow-400 bg-yellow-200"
+                                                : "text-red-400 bg-red-200"
                                         }
                                     />
                                 </View>

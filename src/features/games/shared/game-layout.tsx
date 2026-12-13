@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SectionLabel } from "@/shared/components";
 import { Chip, IconButton } from "@/shared/components/ui";
+import { shadows } from "@/shared/utils";
 
 import { GAME_CATALOG } from "./game-catalog";
 
@@ -17,19 +18,22 @@ interface IGameLayoutProps {
     onExit: () => void;
     children: ReactNode;
     footer?: ReactNode;
+    dock?: ReactNode;
 }
 
 /**
  * Frame of every game screen: back button, game name, round and level on
- * top, scrollable content in the middle and the main action fixed at the bottom.
+ * top, scrollable content in the middle and, at the bottom, either the main
+ * action or a panel docked to the screen edge (such as a keypad).
  */
-export const GameLayout = ({ gameId, roundLabel, level, onExit, children, footer }: IGameLayoutProps) => {
+export const GameLayout = ({ gameId, roundLabel, level, onExit, children, footer, dock }: IGameLayoutProps) => {
     const insets = useSafeAreaInsets();
+    const bottomSpacing = insets.bottom + 12;
 
     return (
         <View
             className="flex-1 bg-background"
-            style={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }}
+            style={{ paddingTop: insets.top + 8, paddingBottom: dock ? 0 : bottomSpacing }}
         >
             <View className="w-full max-w-[760px] flex-row items-center gap-3 self-center px-5 pb-3">
                 <IconButton icon={ChevronLeft} iconSize={26} onPress={onExit} accessibilityLabel="Sair do jogo" />
@@ -52,7 +56,16 @@ export const GameLayout = ({ gameId, roundLabel, level, onExit, children, footer
                 <View className="w-full max-w-[720px] flex-1 self-center">{children}</View>
             </ScrollView>
 
-            {footer ? <View className="w-full max-w-[760px] self-center px-5 pt-3">{footer}</View> : null}
+            {footer && !dock ? <View className="w-full max-w-[760px] self-center px-5 pt-3">{footer}</View> : null}
+
+            {dock ? (
+                <View
+                    className="w-full rounded-t-[28px] bg-surface px-4 pt-4"
+                    style={[shadows.dock, { paddingBottom: bottomSpacing }]}
+                >
+                    <View className="w-full max-w-[480px] self-center">{dock}</View>
+                </View>
+            ) : null}
         </View>
     );
 };

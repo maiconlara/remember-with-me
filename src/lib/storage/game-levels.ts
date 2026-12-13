@@ -7,7 +7,7 @@ export const DEFAULT_GAME_LEVELS: TGameLevels = {
     names: STARTING_LEVEL_STATE,
     shopping: STARTING_LEVEL_STATE,
     phone: STARTING_LEVEL_STATE,
-    places: STARTING_LEVEL_STATE,
+    pairs: STARTING_LEVEL_STATE,
 };
 
 export const getGameLevels = async (): Promise<TGameLevels> => ({

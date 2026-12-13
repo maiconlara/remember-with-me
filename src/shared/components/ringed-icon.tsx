@@ -4,7 +4,7 @@ import { LucideIcon } from "lucide-react-native";
 
 import { cn, colors, shadows } from "@/shared/utils";
 
-export type TRingedIconTone = "neutral" | "primary" | "green" | "yellow";
+export type TRingedIconTone = "neutral" | "primary" | "green" | "yellow" | "red";
 
 interface IRingedIconProps {
     icon: LucideIcon;
@@ -17,6 +17,7 @@ const TONE_STYLES: Record<TRingedIconTone, { ringClassName: string; iconColor: s
     primary: { ringClassName: "bg-primary-50", iconColor: colors.accent },
     green: { ringClassName: "bg-green-200", iconColor: colors.green[400] },
     yellow: { ringClassName: "bg-yellow-200", iconColor: colors.yellow[400] },
+    red: { ringClassName: "bg-red-200", iconColor: colors.red[400] },
 };
 
 /**

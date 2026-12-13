@@ -6,4 +6,5 @@ export { useGameSession } from "./use-game-session";
 export { getSuccessTitle, getAlmostTitle } from "./feedback-messages";
 export { GameLayout } from "./game-layout";
 export { StartPanel } from "./start-panel";
+export { GameHero, HeroTrio } from "./game-hero";
 export { RoundResult } from "./round-result";

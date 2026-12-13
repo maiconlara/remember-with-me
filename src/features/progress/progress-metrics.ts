@@ -43,7 +43,7 @@ export const hasPlayedOn = (dayLog: TDayLog | undefined): boolean =>
 
 /**
  * Daily value plotted for a game: the biggest memory load she got right that
- * day (names, items, digits or objects), or `null` when she did not play it.
+ * day (names, items, digits or pairs), or `null` when she did not play it.
  */
 export const getDailyGameValue = (stats: TGameDayStats | undefined): number | null =>
     stats && stats.rounds > 0 ? stats.bestCorrectMeasure : null;

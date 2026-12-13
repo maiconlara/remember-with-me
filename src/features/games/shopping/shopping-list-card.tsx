@@ -4,7 +4,8 @@ import { Text, View } from "react-native";
 
 import { SectionLabel } from "@/shared/components";
 import { Chip } from "@/shared/components/ui";
-import { colors, shadows } from "@/shared/utils";
+import { Illustration } from "@/shared/illustrations";
+import { shadows } from "@/shared/utils";
 
 import type { IShoppingItem } from "./shopping-items";
 
@@ -19,12 +20,12 @@ export const ShoppingListCard = ({ items }: IShoppingListCardProps) => (
             <Chip label={`${items.length} itens`} tone="primary" />
         </View>
 
-        {items.map(({ id, name, icon: Icon }, index) => (
+        {items.map(({ id, name, illustration }, index) => (
             <Fragment key={id}>
                 {index > 0 ? <View className="h-px bg-line" /> : null}
-                <View className="flex-row items-center gap-3.5">
-                    <View className="h-12 w-12 items-center justify-center rounded-xl bg-primary-50">
-                        <Icon size={24} color={colors.accent} strokeWidth={1.8} />
+                <View className="flex-row items-center gap-4">
+                    <View className="h-14 w-14 items-center justify-center rounded-2xl bg-background">
+                        <Illustration name={illustration} size={40} />
                     </View>
                     <Text className="font-semibold text-xl text-ink">{name}</Text>
                 </View>

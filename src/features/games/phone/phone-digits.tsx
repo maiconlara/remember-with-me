@@ -8,11 +8,12 @@ interface IPhoneDigitsProps {
     digitCount: number;
     getDigitText: (digitIndex: number) => string;
     getDigitClassName?: (digitIndex: number) => string;
+    isLarge?: boolean;
 }
 
-const getFontSizeClassName = (digitCount: number) => {
-    if (digitCount <= 8) return "text-[44px]";
-    if (digitCount === 9) return "text-[38px]";
+const getFontSizeClassName = (digitCount: number, isLarge: boolean) => {
+    if (digitCount <= 8) return isLarge ? "text-[56px]" : "text-[44px]";
+    if (digitCount === 9) return isLarge ? "text-[46px]" : "text-[38px]";
     return "text-[32px]";
 };
 
@@ -20,9 +21,9 @@ const getFontSizeClassName = (digitCount: number) => {
  * Number written in the phone format of its size, with a hook to color each
  * digit (typed, missing, right or wrong).
  */
-export const PhoneDigits = ({ digitCount, getDigitText, getDigitClassName }: IPhoneDigitsProps) => (
+export const PhoneDigits = ({ digitCount, getDigitText, getDigitClassName, isLarge = false }: IPhoneDigitsProps) => (
     <Text
-        className={cn("text-center font-display tracking-[1px] text-ink", getFontSizeClassName(digitCount))}
+        className={cn("text-center font-display tracking-[1px] text-ink", getFontSizeClassName(digitCount, isLarge))}
         style={tabularNums}
     >
         {getPhoneSymbols(digitCount).map((symbol, symbolIndex) =>

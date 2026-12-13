@@ -1,6 +1,8 @@
+import type { ImageSourcePropType } from "react-native";
+
 import { createId, pickOne, shuffle } from "@/shared/utils";
 
-import { type IFaceTraits, createFaceTraitsForGroup } from "./face-traits";
+import { FACE_PHOTOS } from "./face-photos";
 import { NAMES_LEVELS } from "./names-levels";
 import { PERSON_NAMES, type TPersonGender } from "./person-names";
 
@@ -8,7 +10,7 @@ export interface INamesPerson {
     id: string;
     name: string;
     gender: TPersonGender;
-    face: IFaceTraits;
+    photo: ImageSourcePropType;
 }
 
 export interface INamesQuestion {
@@ -112,17 +114,22 @@ const buildOptions = ({ person, people, optionCount, hasSimilarNames }: IBuildOp
 };
 
 /**
- * Creates a fresh round of the names game: new faces, new names and the
- * questions in a different order from the study screen.
+ * Creates a fresh round of the names game: new names, a different photo for
+ * each person and the questions in a different order from the study screen.
  *
  * @param level - Difficulty level, starting at 1.
  */
 export const buildNamesRound = (level: number): INamesRound => {
     const { peopleCount, optionCount, hasSimilarNames } = NAMES_LEVELS[level - 1];
     const pickedNames = hasSimilarNames ? pickSimilarNames(peopleCount) : pickDistinctNames(peopleCount);
-    const faces = createFaceTraitsForGroup(pickedNames.map(({ gender }) => gender));
+    const shuffledPhotosByGender = { female: shuffle(FACE_PHOTOS.female), male: shuffle(FACE_PHOTOS.male) };
 
-    const people = pickedNames.map(({ name, gender }, index) => ({ id: createId(), name, gender, face: faces[index] }));
+    const people = pickedNames.map(({ name, gender }) => ({
+        id: createId(),
+        name,
+        gender,
+        photo: shuffledPhotosByGender[gender].pop() ?? pickOne(FACE_PHOTOS[gender]),
+    }));
 
     return {
         level,

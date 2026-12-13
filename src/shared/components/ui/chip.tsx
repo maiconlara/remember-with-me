@@ -2,7 +2,7 @@ import { Text, View } from "react-native";
 
 import { cn } from "@/shared/utils";
 
-export type TChipTone = "primary" | "green" | "yellow" | "neutral";
+export type TChipTone = "primary" | "green" | "yellow" | "red" | "neutral";
 
 interface IChipProps {
     label: string;
@@ -15,6 +15,7 @@ const TONE_CLASSES: Record<TChipTone, { container: string; text: string; dot: st
     primary: { container: "bg-primary-50", text: "text-accent", dot: "bg-accent" },
     green: { container: "bg-green-200", text: "text-green-500", dot: "bg-green-400" },
     yellow: { container: "bg-yellow-200", text: "text-yellow-400", dot: "bg-yellow-300" },
+    red: { container: "bg-red-200", text: "text-red-500", dot: "bg-red-400" },
     neutral: { container: "bg-cream", text: "text-ink-soft", dot: "bg-ink-muted" },
 };
 
