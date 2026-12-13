@@ -26,7 +26,7 @@ const FACE_CLASSES: Record<TShoppingOptionState, string> = {
     idle: "border-line bg-surface",
     found: "border-green-300 bg-green-200",
     wrong: "border-red-300 bg-red-200",
-    missed: "border-primary-500 bg-surface",
+    missed: "border-jade bg-jade-soft",
     dimmed: "border-line bg-surface",
 };
 
@@ -34,13 +34,13 @@ const EDGE_CLASSES: Record<TShoppingOptionState, string> = {
     idle: "bg-line",
     found: "bg-green-300",
     wrong: "bg-red-300",
-    missed: "bg-primary-500",
+    missed: "bg-jade",
     dimmed: "bg-line",
 };
 
 const CAPTIONS: Partial<Record<TShoppingOptionState, { text: string; className: string }>> = {
     wrong: { text: "Não estava", className: "text-red-500" },
-    missed: { text: "Estava na lista", className: "text-accent" },
+    missed: { text: "Estava na lista", className: "text-jade-deep" },
 };
 
 export const ShoppingOptionTile = ({ item, state, width, isDisabled, onPress }: IShoppingOptionTileProps) => {

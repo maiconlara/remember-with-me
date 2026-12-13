@@ -36,7 +36,7 @@ export const GameLayout = ({ gameId, roundLabel, level, onExit, children, footer
             style={{ paddingTop: insets.top + 8, paddingBottom: dock ? 0 : bottomSpacing }}
         >
             <View className="w-full max-w-[760px] flex-row items-center gap-3 self-center px-5 pb-3">
-                <IconButton icon={ChevronLeft} iconSize={26} onPress={onExit} accessibilityLabel="Sair do jogo" />
+                <IconButton icon={ChevronLeft} onPress={onExit} accessibilityLabel="Sair do jogo" />
 
                 <View className="flex-1">
                     <Text className="font-bold text-[17px] leading-6 text-ink" numberOfLines={1}>

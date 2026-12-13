@@ -12,7 +12,7 @@ interface IChipProps {
 }
 
 const TONE_CLASSES: Record<TChipTone, { container: string; text: string; dot: string }> = {
-    primary: { container: "bg-primary-50", text: "text-accent", dot: "bg-accent" },
+    primary: { container: "bg-jade-soft", text: "text-jade-deep", dot: "bg-jade-deep" },
     green: { container: "bg-green-200", text: "text-green-500", dot: "bg-green-400" },
     yellow: { container: "bg-yellow-200", text: "text-yellow-400", dot: "bg-yellow-300" },
     red: { container: "bg-red-200", text: "text-red-500", dot: "bg-red-400" },

@@ -36,8 +36,8 @@ const TREND_MESSAGES: Record<TTrend, ITrendMessage> = {
     },
     same: {
         text: "Igual à semana passada. Continue assim!",
-        containerClassName: "bg-primary-50",
-        textClassName: "text-accent",
+        containerClassName: "bg-jade-soft",
+        textClassName: "text-jade-deep",
     },
     down: {
         text: "Continue jogando, você consegue!",

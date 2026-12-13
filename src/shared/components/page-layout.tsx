@@ -8,7 +8,6 @@ import { ChevronLeft } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ART } from "@/shared/art";
-import { colors } from "@/shared/utils";
 
 import { PaintedBackground } from "./painted-background";
 import { IconButton } from "./ui/icon-button";
@@ -36,14 +35,7 @@ export const PageLayout = ({ title, children }: IPageLayoutProps) => {
                 className="w-full max-w-[760px] flex-row items-center gap-3 self-center px-5 pb-3"
                 style={{ paddingTop: insets.top + 12 }}
             >
-                <IconButton
-                    icon={ChevronLeft}
-                    iconSize={26}
-                    onPress={goBack}
-                    accessibilityLabel="Voltar ao início"
-                    iconColor={colors.outline}
-                    className="border-[3px] border-outline bg-[#FFF8EC] active:bg-cream"
-                />
+                <IconButton icon={ChevronLeft} onPress={goBack} accessibilityLabel="Voltar ao início" />
                 <Text className="flex-1 font-display text-[32px] leading-10 text-outline" numberOfLines={1}>
                     {title}
                 </Text>

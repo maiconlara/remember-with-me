@@ -39,7 +39,7 @@ const DIGIT_ROWS = [
 
 const KEY_TONE_CLASSES: Record<TKeypadKeyTone, { face: string; edge: string }> = {
     digit: { face: "bg-background", edge: "bg-line" },
-    action: { face: "bg-primary-50", edge: "bg-primary-200" },
+    action: { face: "bg-[#FFF4DC]", edge: "bg-[#E0C08E]" },
 };
 
 const KeypadKey = ({ height, tone, isDisabled, accessibilityLabel, onPress, children }: IKeypadKeyProps) => (
@@ -98,8 +98,8 @@ export const PhoneKeypad = ({ isDisabled, onDigitPress, onDeletePress, onClearPr
                     accessibilityLabel="Limpar"
                     onPress={onClearPress}
                 >
-                    <RotateCcw size={20} color={colors.accent} strokeWidth={2.2} />
-                    <Text className="font-bold text-base text-accent">Limpar</Text>
+                    <RotateCcw size={20} color={colors.outline} strokeWidth={2.4} />
+                    <Text className="font-rounded text-lg text-outline">Limpar</Text>
                 </KeypadKey>
 
                 {renderDigitKey(0)}
@@ -111,8 +111,8 @@ export const PhoneKeypad = ({ isDisabled, onDigitPress, onDeletePress, onClearPr
                     accessibilityLabel="Apagar"
                     onPress={onDeletePress}
                 >
-                    <Delete size={22} color={colors.accent} strokeWidth={2.2} />
-                    <Text className="font-bold text-base text-accent">Apagar</Text>
+                    <Delete size={22} color={colors.outline} strokeWidth={2.4} />
+                    <Text className="font-rounded text-lg text-outline">Apagar</Text>
                 </KeypadKey>
             </View>
         </View>

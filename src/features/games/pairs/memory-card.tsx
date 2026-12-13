@@ -5,7 +5,7 @@ import Animated from "react-native-reanimated";
 
 import { PressableScale } from "@/shared/components";
 import { Illustration } from "@/shared/illustrations";
-import { cn, shadows } from "@/shared/utils";
+import { cartoonLabelShadow, cn, shadows } from "@/shared/utils";
 
 import type { IPairsCard } from "./pairs-round";
 
@@ -23,9 +23,10 @@ interface IMemoryCardProps {
 const FLIP_DURATION_MS = 320;
 const CARD_PERSPECTIVE = 800;
 const ILLUSTRATION_SCALE = 0.62;
+const QUESTION_MARK_SCALE = 0.4;
 
 const FRONT_CLASSES: Record<Exclude<TMemoryCardState, "hidden">, string> = {
-    revealed: "border-primary-200 bg-surface",
+    revealed: "border-outline bg-[#FFF8EC]",
     matched: "border-green-300 bg-green-200",
     mismatched: "border-red-300 bg-red-200",
 };
@@ -65,9 +66,12 @@ export const MemoryCard = ({ card, state, width, height, isDisabled, onPress }: 
             className="rounded-2xl"
         >
             <Animated.View style={[getFaceStyle(isFaceUp ? "180deg" : "0deg"), faceTransition]}>
-                <View className="flex-1 items-center justify-center rounded-2xl bg-primary-500 p-1.5">
-                    <View className="h-full w-full items-center justify-center rounded-xl border-2 border-white/20">
-                        <Text className="font-display text-white/80" style={{ fontSize: Math.round(width * 0.34) }}>
+                <View className="flex-1 items-center justify-center rounded-2xl border-[3px] border-outline bg-jade p-1.5">
+                    <View className="h-full w-full items-center justify-center rounded-xl border-2 border-dashed border-white/45 bg-jade-deep/20">
+                        <Text
+                            className="font-display text-[#FFF8EC]"
+                            style={[{ fontSize: Math.round(width * QUESTION_MARK_SCALE) }, cartoonLabelShadow]}
+                        >
                             ?
                         </Text>
                     </View>
@@ -77,7 +81,7 @@ export const MemoryCard = ({ card, state, width, height, isDisabled, onPress }: 
             <Animated.View style={[getFaceStyle(isFaceUp ? "0deg" : "-180deg"), faceTransition]}>
                 <View
                     className={cn(
-                        "flex-1 items-center justify-center rounded-2xl border-2",
+                        "flex-1 items-center justify-center rounded-2xl border-[3px]",
                         FRONT_CLASSES[state === "hidden" ? "revealed" : state],
                     )}
                 >

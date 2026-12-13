@@ -51,7 +51,7 @@ export const TitleScene = ({ renderMenu, onLayout }: ITitleSceneProps) => {
                 />
 
                 <View
-                    className="flex-1 items-center justify-between px-8"
+                    className="flex-1 items-center justify-between px-5"
                     style={{ paddingTop: layout.paddingTop, paddingBottom: layout.paddingBottom }}
                 >
                     <BundledImage

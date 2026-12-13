@@ -1,18 +1,22 @@
-import { ReactNode } from "react";
+import { useState } from "react";
 
-import { StyleProp, Text, ViewStyle } from "react-native";
+import { type LayoutChangeEvent, type StyleProp, Text, View, type ViewStyle } from "react-native";
 
-import { cartoonLabelShadow, cn } from "@/shared/utils";
+import { Check } from "lucide-react-native";
+
+import { cartoonLabelShadow, cn, colors } from "@/shared/utils";
 
 import { PressableDepth } from "../pressable-depth";
 import { PressableScale } from "../pressable-scale";
 
-type TButtonVariant = "default" | "highlight" | "outline" | "ghost" | "danger";
+export type TButtonVariant = "default" | "outline" | "danger" | "ghost";
 
 interface IButtonProps {
-    children: ReactNode;
+    children: string;
     onPress?: () => void;
     variant?: TButtonVariant;
+    height?: number;
+    badgeLabel?: string;
     className?: string;
     style?: StyleProp<ViewStyle>;
     isDisabled?: boolean;
@@ -22,61 +26,84 @@ interface IButtonProps {
 interface IRaisedVariantStyle {
     faceClassName: string;
     edgeClassName: string;
+    shineClassName: string;
     textClassName: string;
     hasLabelShadow: boolean;
 }
 
-const BUTTON_RADIUS = 22;
-const FACE_CLASS_NAME = "h-16 w-full flex-row items-center justify-center px-6";
-const RAISED_FACE_CLASS_NAME = "border-[3px] border-outline";
+export const BUTTON_DEPTH = 7;
+
+const DEFAULT_HEIGHT = 64;
+const LABEL_SIZE_RATIO = 0.4;
+const LABEL_CHAR_WIDTH_RATIO = 0.56;
+const SHINE_SIDE_INSET_RATIO = 0.5;
+const SHINE_HEIGHT_RATIO = 0.15;
+const SHINE_TOP = 4;
 
 const RAISED_VARIANT_STYLES: Record<Exclude<TButtonVariant, "ghost">, IRaisedVariantStyle> = {
     default: {
-        faceClassName: cn(RAISED_FACE_CLASS_NAME, "bg-leaf"),
-        edgeClassName: "bg-outline",
+        faceClassName: "bg-jade",
+        edgeClassName: "bg-jade-deep",
+        shineClassName: "bg-white/30",
         textClassName: "text-white",
         hasLabelShadow: true,
     },
-    highlight: {
-        faceClassName: cn(RAISED_FACE_CLASS_NAME, "bg-sunny"),
-        edgeClassName: "bg-outline",
-        textClassName: "text-outline",
-        hasLabelShadow: false,
-    },
     outline: {
-        faceClassName: cn(RAISED_FACE_CLASS_NAME, "bg-[#FFF8EC]"),
-        edgeClassName: "bg-outline",
+        faceClassName: "bg-[#FFF4DC]",
+        edgeClassName: "bg-[#E0C08E]",
+        shineClassName: "bg-white/80",
         textClassName: "text-outline",
         hasLabelShadow: false,
     },
     danger: {
-        faceClassName: "border-[3px] border-red-300 bg-surface",
-        edgeClassName: "bg-red-300",
-        textClassName: "text-red-400",
-        hasLabelShadow: false,
+        faceClassName: "bg-red-300",
+        edgeClassName: "bg-red-500",
+        shineClassName: "bg-white/30",
+        textClassName: "text-white",
+        hasLabelShadow: true,
     },
 };
 
 /**
- * Main action button. The raised variants are outlined cartoon buttons
- * standing on a dark edge; the ghost variant is plain text.
+ * Pill-shaped cartoon button used for every action in the game: green like
+ * the logo by default, cream for the quiet choice, red for erasing data and
+ * plain text for the ghost variant. Its height sets the size of the label,
+ * which shrinks when a long label would not fit the width of the button.
+ *
+ * @param badgeLabel - Optional cream badge on the top corner (such as "Feito hoje").
  */
 export const Button = ({
     children,
     onPress,
     variant = "default",
+    height = DEFAULT_HEIGHT,
+    badgeLabel,
     className,
     style,
     isDisabled = false,
     testID,
 }: IButtonProps) => {
+    const [labelAreaWidth, setLabelAreaWidth] = useState<number | null>(null);
+
+    const largestLabelFontSize = Math.round(height * LABEL_SIZE_RATIO);
+    const labelFontSize =
+        labelAreaWidth === null
+            ? largestLabelFontSize
+            : Math.min(largestLabelFontSize, Math.floor(labelAreaWidth / (children.length * LABEL_CHAR_WIDTH_RATIO)));
+
+    const storeLabelAreaWidth = (event: LayoutChangeEvent) => setLabelAreaWidth(event.nativeEvent.layout.width);
+
     if (variant === "ghost") {
         return (
             <PressableScale
                 onPress={onPress}
                 isDisabled={isDisabled}
-                className={cn(FACE_CLASS_NAME, "rounded-2xl active:bg-cream", isDisabled && "opacity-50", className)}
-                style={style}
+                className={cn(
+                    "w-full items-center justify-center rounded-full px-6 active:bg-cream",
+                    isDisabled && "opacity-50",
+                    className,
+                )}
+                style={[{ height }, style]}
                 testID={testID}
             >
                 <Text className="font-rounded text-xl text-outline">{children}</Text>
@@ -85,25 +112,54 @@ export const Button = ({
     }
 
     const variantStyle = RAISED_VARIANT_STYLES[variant];
+    const shineSideInset = Math.round(height * SHINE_SIDE_INSET_RATIO);
 
     return (
-        <PressableDepth
-            onPress={onPress}
-            isDisabled={isDisabled}
-            hasHaptic={variant === "default" || variant === "highlight"}
-            radius={BUTTON_RADIUS}
-            faceClassName={cn(FACE_CLASS_NAME, variantStyle.faceClassName)}
-            edgeClassName={variantStyle.edgeClassName}
-            className={cn("w-full", isDisabled && "opacity-50", className)}
-            style={style}
-            testID={testID}
-        >
-            <Text
-                className={cn("font-display text-[22px]", variantStyle.textClassName)}
-                style={variantStyle.hasLabelShadow ? cartoonLabelShadow : undefined}
+        <View className={cn("w-full", isDisabled && "opacity-50", className)} style={style}>
+            <PressableDepth
+                onPress={onPress}
+                isDisabled={isDisabled}
+                hasHaptic
+                accessibilityLabel={badgeLabel ? `${children}, ${badgeLabel}` : children}
+                radius={height / 2}
+                depth={BUTTON_DEPTH}
+                faceClassName={cn(
+                    "items-center justify-center border-[3px] border-outline px-5",
+                    variantStyle.faceClassName,
+                )}
+                faceStyle={{ height }}
+                edgeClassName={cn("border-[3px] border-outline", variantStyle.edgeClassName)}
+                testID={testID}
             >
-                {children}
-            </Text>
-        </PressableDepth>
+                <View
+                    className={cn("absolute rounded-full", variantStyle.shineClassName)}
+                    style={{
+                        left: shineSideInset,
+                        right: shineSideInset,
+                        top: SHINE_TOP,
+                        height: Math.round(height * SHINE_HEIGHT_RATIO),
+                    }}
+                />
+                <View className="items-center self-stretch" onLayout={storeLabelAreaWidth}>
+                    <Text
+                        className={cn("font-display", variantStyle.textClassName)}
+                        style={[{ fontSize: labelFontSize }, variantStyle.hasLabelShadow ? cartoonLabelShadow : null]}
+                        numberOfLines={1}
+                    >
+                        {children}
+                    </Text>
+                </View>
+            </PressableDepth>
+
+            {badgeLabel ? (
+                <View
+                    pointerEvents="none"
+                    className="absolute -right-1 -top-3 flex-row items-center gap-1 rounded-full border-[3px] border-outline bg-[#FFF4DC] py-1 pl-2 pr-3"
+                >
+                    <Check size={16} color={colors.green[400]} strokeWidth={3.2} />
+                    <Text className="font-rounded text-[15px] text-outline">{badgeLabel}</Text>
+                </View>
+            ) : null}
+        </View>
     );
 };

@@ -71,7 +71,7 @@ export const ShareProgressCard = ({ history, periods }: IShareProgressCardProps)
             </View>
 
             <Button onPress={() => shareImage.mutate()} isDisabled={shareImage.isPending} testID="share-progress-image">
-                {shareImage.isPending ? "Preparando a imagem" : "Compartilhar imagem"}
+                {shareImage.isPending ? "Preparando..." : "Compartilhar"}
             </Button>
 
             {resultMessage ? (

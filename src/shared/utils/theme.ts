@@ -37,6 +37,7 @@ export const colors = {
     brick: "#E2561F",
     leaf: "#43A047",
     sky: "#2B8BC6",
+    jade: { DEFAULT: "#3A9D89", deep: "#1F6B5B", soft: "#E3F2EE" },
     outline: "#4A2511",
 };
 
