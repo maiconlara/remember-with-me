@@ -3,6 +3,7 @@ import { QueryClient } from "@tanstack/react-query";
 export const QUERY_KEYS = {
     gameLevels: ["game-levels"],
     progress: ["progress"],
+    appSettings: ["app-settings"],
     loadingScreenImages: ["preloaded-images", "loading-screen"],
     screenImages: ["preloaded-images", "screens"],
     gameImages: ["preloaded-images", "games"],
