@@ -59,6 +59,10 @@ const replaceFailedTapSoundPlayer = (failedPlayer: AudioPlayer, tapSoundUri: str
  * player, and a dropped request left one of them silent. Taps take turns
  * among several players: each tap starts one that is already waiting at the
  * beginning, so the sound comes out at once and quick taps overlap.
+ *
+ * The file ends in silence to last more than a second. Android loads a sound
+ * shorter than its output buffer (up to 0.75 s) whole while it waits, closes
+ * the output and then plays it silent (androidx/media issue 3610).
  */
 const loadTapSoundPlayers = () => {
     if (isTapSoundLoadStarted) return;

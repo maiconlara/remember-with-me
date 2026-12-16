@@ -11,15 +11,17 @@ import { type IScreenSize, type ITitleSceneLayout, getTitleSceneLayout } from ".
 
 interface ITitleSceneProps {
     renderMenu: (layout: ITitleSceneLayout) => ReactNode;
+    renderSideButton?: (layout: ITitleSceneLayout) => ReactNode;
     onLayout?: () => void;
 }
 
 /**
  * Painted title scene with the mascot and the logo, sized from the space the
  * screen really gets so it always reaches every edge. The menu area at the
- * bottom is drawn by `renderMenu`, which receives the computed layout.
+ * bottom is drawn by `renderMenu`, which receives the computed layout, and
+ * `renderSideButton` draws on the left, halfway between the logo and the menu.
  */
-export const TitleScene = ({ renderMenu, onLayout }: ITitleSceneProps) => {
+export const TitleScene = ({ renderMenu, renderSideButton, onLayout }: ITitleSceneProps) => {
     const insets = useSafeAreaInsets();
     const windowSize = useWindowDimensions();
     const [measuredScreenSize, setMeasuredScreenSize] = useState<IScreenSize | null>(null);
@@ -51,7 +53,7 @@ export const TitleScene = ({ renderMenu, onLayout }: ITitleSceneProps) => {
                 />
 
                 <View
-                    className="flex-1 items-center justify-between px-5"
+                    className="flex-1 items-center px-5"
                     style={{ paddingTop: layout.paddingTop, paddingBottom: layout.paddingBottom }}
                 >
                     <BundledImage
@@ -62,6 +64,8 @@ export const TitleScene = ({ renderMenu, onLayout }: ITitleSceneProps) => {
                         accessibilityRole="header"
                         accessibilityLabel="Lembra Comigo"
                     />
+
+                    <View className="w-full flex-1 items-start justify-center">{renderSideButton?.(layout)}</View>
 
                     {renderMenu(layout)}
                 </View>

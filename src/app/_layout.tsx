@@ -29,6 +29,7 @@ export default function RootLayout() {
                     >
                         <Stack.Screen name="settings" options={MODAL_SCREEN_OPTIONS} />
                         <Stack.Screen name="exit" options={MODAL_SCREEN_OPTIONS} />
+                        <Stack.Screen name="google-account" options={MODAL_SCREEN_OPTIONS} />
                     </Stack>
                 </View>
             </Providers>

@@ -4,6 +4,7 @@ import { PageLayout } from "@/shared/components";
 
 import { useGetGameLevels, useGetProgressHistory } from "@/services";
 
+import { CloudSaveCard } from "@/features/cloud-save";
 import { GAME_ORDER } from "@/features/games/shared";
 
 import { GameProgressCard } from "./game-progress-card";
@@ -39,6 +40,7 @@ export const Progress = () => {
 
                 <View className="gap-3">
                     <ShareProgressCard history={history} periods={periods} />
+                    <CloudSaveCard />
                     <ResetHistoryCard />
                 </View>
             </View>

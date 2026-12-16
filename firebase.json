@@ -1,0 +1,14 @@
+{
+    "hosting": {
+        "public": "site",
+        "ignore": ["**/.*"],
+        "cleanUrls": true,
+        "trailingSlash": false,
+        "headers": [
+            {
+                "source": "/apagar-conta",
+                "headers": [{ "key": "X-Frame-Options", "value": "DENY" }]
+            }
+        ]
+    }
+}

@@ -10,12 +10,17 @@ type TGameId = "names" | "shopping" | "phone" | "pairs";
  * `highestUnlockedLevel` and `starsByLevel` drive the level picker: every
  * right round earns its level one star, up to three, and opens the next
  * level. `starsByLevel[0]` holds the stars of level 1.
+ *
+ * `updatedAt` is when the state was last saved (milliseconds since 1970),
+ * used to merge copies from different phones. Saves made before the cloud
+ * copy existed do not have it.
  */
 type TGameLevelState = {
     level: number;
     isCalibrating: boolean;
     highestUnlockedLevel: number;
     starsByLevel: number[];
+    updatedAt?: number;
 };
 
 type TGameLevels = Record<TGameId, TGameLevelState>;

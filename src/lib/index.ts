@@ -4,3 +4,4 @@ export { DEFAULT_TAP_SOUND_VOLUME, applyTapSoundVolume, playTapFeedback, playTap
 export { preloadBundledImages } from "./preload-images";
 export { DEFAULT_MUSIC_VOLUME, applyMusicVolume, resumeBackgroundMusicIfStopped } from "./background-music";
 export * from "./storage";
+export * from "./cloud";

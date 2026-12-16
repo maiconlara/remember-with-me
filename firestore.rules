@@ -1,0 +1,21 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isPlayer(playerId) {
+      return request.auth != null && request.auth.uid == playerId;
+    }
+
+    function hasOnlyPlayerSaveFields() {
+      return request.resource.data.keys().hasOnly(['schemaVersion', 'gameLevels', 'progress', 'resetAt', 'updatedAt'])
+        && request.resource.data.gameLevels is map
+        && request.resource.data.progress is map
+        && request.resource.data.resetAt is number;
+    }
+
+    match /players/{playerId} {
+      allow read, delete: if isPlayer(playerId);
+      allow create, update: if isPlayer(playerId) && hasOnlyPlayerSaveFields();
+    }
+  }
+}

@@ -17,7 +17,6 @@ export const ILLUSTRATIONS = {
     bear: require("../../assets/illustrations/bear.webp"),
     bee: require("../../assets/illustrations/bee.webp"),
     beef: require("../../assets/illustrations/beef.webp"),
-    beer: require("../../assets/illustrations/beer.webp"),
     bell: require("../../assets/illustrations/bell.webp"),
     bicycle: require("../../assets/illustrations/bicycle.webp"),
     book: require("../../assets/illustrations/book.webp"),
@@ -113,7 +112,6 @@ export const ILLUSTRATIONS = {
     umbrella: require("../../assets/illustrations/umbrella.webp"),
     water: require("../../assets/illustrations/water.webp"),
     watermelon: require("../../assets/illustrations/watermelon.webp"),
-    wine: require("../../assets/illustrations/wine.webp"),
 } satisfies Record<string, number>;
 
 export type TIllustrationName = keyof typeof ILLUSTRATIONS;

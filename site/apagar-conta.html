@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Apagar minha conta do Lembra Comigo</title>
+        <meta name="description" content="Apague sua conta do jogo Lembra Comigo e os dados guardados nela." />
+        <link rel="icon" href="/images/favicon.png" />
+        <link rel="stylesheet" href="/css/site.css" />
+        <script type="module" src="/js/delete-account-page.js"></script>
+    </head>
+    <body>
+        <main class="page">
+            <a href="/"><img class="logo" src="/images/logo.webp" alt="Lembra Comigo" width="900" height="547" /></a>
+            <h1>Apagar minha conta</h1>
+            <p>
+                Aqui você apaga sua conta do jogo Lembra Comigo e os dados guardados nela, mesmo sem o jogo instalado.
+            </p>
+
+            <div id="account-deletion" class="card">
+                <section data-step="sign-in">
+                    <h2 tabindex="-1">1. Entre com sua conta</h2>
+                    <p>Use a mesma conta Google que você usou no jogo. Nada é apagado neste passo.</p>
+                    <button type="button" class="button" data-action="sign-in" disabled>Continuar com o Google</button>
+                </section>
+
+                <section data-step="confirm" hidden>
+                    <h2 tabindex="-1">2. Confirme</h2>
+                    <p>
+                        Vamos apagar a conta <strong data-account-email></strong> do Lembra Comigo e todo o progresso
+                        guardado nela. Não dá para desfazer.
+                    </p>
+                    <button type="button" class="button button--danger" data-action="delete">Apagar minha conta</button>
+                    <button type="button" class="button" data-action="cancel">Cancelar</button>
+                </section>
+
+                <section data-step="deleted" hidden>
+                    <h2 tabindex="-1">Conta apagada</h2>
+                    <p>
+                        Sua conta do Lembra Comigo e o progresso guardado nela foram apagados. Sua conta Google continua
+                        funcionando normalmente.
+                    </p>
+                </section>
+
+                <section data-step="no-account" hidden>
+                    <h2 tabindex="-1">Não achamos uma conta</h2>
+                    <p>
+                        Não existe conta do Lembra Comigo em <strong data-account-email></strong>, então não há nada
+                        para apagar. Se você usou outra conta Google no jogo, tente com ela.
+                    </p>
+                    <button type="button" class="button" data-action="restart">Tentar com outra conta</button>
+                </section>
+
+                <p class="error" role="alert" data-error hidden></p>
+                <noscript>
+                    <p class="error">
+                        Seu navegador está com o JavaScript desligado. Faça o pedido pelo e-mail no fim desta página.
+                    </p>
+                </noscript>
+            </div>
+
+            <h2>O que é apagado</h2>
+            <ul>
+                <li>Sua conta no jogo: nome, e-mail, endereço da foto de perfil e código de identificação.</li>
+                <li>A cópia do progresso: níveis, estrelas e histórico de jogo.</li>
+            </ul>
+            <p>
+                Tudo isso é apagado na hora. Segundo o Firebase, o serviço do Google que guarda esses dados, os dados da
+                conta podem levar até 180 dias para sair das cópias de segurança dele.
+            </p>
+
+            <h2>O que continua</h2>
+            <p>
+                O progresso salvo no celular continua nele. Para apagar também, abra Evolução no jogo e toque em "Apagar
+                histórico", ou desinstale o jogo.
+            </p>
+
+            <h2>Outros jeitos de apagar</h2>
+            <ul>
+                <li>
+                    <strong>Pelo jogo:</strong> abra Evolução e, em "Progresso guardado", toque em "Apagar minha conta".
+                </li>
+                <li>
+                    <strong>Por e-mail:</strong> escreva para
+                    <a href="mailto:contato@maiconlara.com.br?subject=Apagar%20minha%20conta%20do%20Lembra%20Comigo"
+                        >contato@maiconlara.com.br</a
+                    >
+                    usando o mesmo e-mail da conta que você quer apagar.
+                </li>
+            </ul>
+
+            <footer class="page-footer">
+                <a href="/">Início</a>
+                <a href="/privacidade">Política de privacidade</a>
+            </footer>
+        </main>
+    </body>
+</html>

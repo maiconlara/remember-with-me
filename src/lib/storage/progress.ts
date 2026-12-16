@@ -1,6 +1,6 @@
 import { toDateKey } from "@/shared/utils";
 
-import { readJson, removeJson, updateJson } from "./json-store";
+import { readJson, updateJson } from "./json-store";
 import { STORAGE_KEYS } from "./keys";
 
 const NO_PROGRESS: TProgressHistory = {};
@@ -49,6 +49,7 @@ export const recordRound = (round: TRoundResult): Promise<TProgressHistory> =>
             [dateKey]: {
                 ...dayLog,
                 games: { ...dayLog.games, [round.gameId]: addRoundToDayStats(gameStats, round) },
+                updatedAt: Date.now(),
             },
         };
     });
@@ -58,10 +59,5 @@ export const markDailySessionCompleted = (): Promise<TProgressHistory> =>
         const dateKey = toDateKey(new Date());
         const dayLog = history[dateKey] ?? createEmptyDayLog(dateKey);
 
-        return { ...history, [dateKey]: { ...dayLog, isDailySessionCompleted: true } };
+        return { ...history, [dateKey]: { ...dayLog, isDailySessionCompleted: true, updatedAt: Date.now() } };
     });
-
-export const clearProgressHistory = async (): Promise<TProgressHistory> => {
-    await removeJson(STORAGE_KEYS.PROGRESS);
-    return NO_PROGRESS;
-};

@@ -11,6 +11,7 @@ import { shadows, toDateKey } from "@/shared/utils";
 
 import { useGetProgressHistory } from "@/services";
 
+import { CloudSaveInvite } from "@/features/cloud-save";
 import { GAME_CATALOG, GAME_ORDER } from "@/features/games/shared";
 
 const MASCOT_SIZE = 200;
@@ -32,6 +33,7 @@ export const SessionDone = () => {
         (total, stats) => total + (stats?.correctRounds ?? 0),
         0,
     );
+    const completedTrainingDays = Object.values(history).filter((dayLog) => dayLog.isDailySessionCompleted).length;
 
     return (
         <PaintedBackground source={ART.pageBackground}>
@@ -87,6 +89,8 @@ export const SessionDone = () => {
                                 );
                             })}
                         </View>
+
+                        <CloudSaveInvite completedTrainingDays={completedTrainingDays} />
                     </View>
                 </ScrollView>
 

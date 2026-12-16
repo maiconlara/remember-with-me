@@ -1,0 +1,30 @@
+{
+    "cli": {
+        "version": ">= 28.0.0",
+        "appVersionSource": "remote"
+    },
+    "build": {
+        "development": {
+            "developmentClient": true,
+            "distribution": "internal",
+            "android": {
+                "buildType": "apk"
+            },
+            "pnpm": "12.23.0"
+        },
+        "preview": {
+            "distribution": "internal",
+            "android": {
+                "buildType": "apk"
+            },
+            "pnpm": "12.23.0"
+        },
+        "production": {
+            "autoIncrement": true,
+            "pnpm": "12.23.0"
+        }
+    },
+    "submit": {
+        "production": {}
+    }
+}

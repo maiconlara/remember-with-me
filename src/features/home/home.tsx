@@ -9,6 +9,7 @@ import { toDateKey } from "@/shared/utils";
 
 import { useGetProgressHistory } from "@/services";
 
+import { GoogleAccountButton, useInviteToSignIn } from "@/features/cloud-save";
 import { DAILY_SESSION_STEPS, GAME_CATALOG } from "@/features/games/shared";
 
 import { TitleScene } from "./title-scene";
@@ -20,10 +21,13 @@ const MAIN_BUTTON_WIDTH = "88%";
  * Title screen: painted scene with the mascot, the logo on top and the menu at
  * the bottom. The daily training is the big button; free games and progress
  * sit under it, between the settings button and, on Android, the exit button.
+ * The Google account button floats on the left, and a signed-out player is
+ * invited to sign in when the game opens.
  */
 export const Home = () => {
     const router = useRouter();
     const { data: history = {} } = useGetProgressHistory();
+    const inviteToSignIn = useInviteToSignIn();
 
     const isTrainingDoneToday = history[toDateKey(new Date())]?.isDailySessionCompleted ?? false;
 
@@ -34,6 +38,10 @@ export const Home = () => {
 
     return (
         <TitleScene
+            onLayout={inviteToSignIn}
+            renderSideButton={({ sideButtonSize }) => (
+                <GoogleAccountButton size={sideButtonSize} onPress={() => router.push("/google-account")} />
+            )}
             renderMenu={({ mainButtonHeight, secondaryButtonHeight, sideButtonSize, buttonGap }) => (
                 <View className="w-full" style={{ maxWidth: MAX_MENU_WIDTH, gap: buttonGap }}>
                     <View className="self-center" style={{ width: MAIN_BUTTON_WIDTH }}>

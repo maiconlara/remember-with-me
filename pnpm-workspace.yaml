@@ -1,4 +1,6 @@
 nodeLinker: hoisted
 
-onlyBuiltDependencies:
-    - unrs-resolver
+allowBuilds:
+    "@firebase/util": false
+    protobufjs: false
+    unrs-resolver: true

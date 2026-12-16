@@ -20,16 +20,22 @@ import { VolumeControl } from "./volume-control";
 
 const CREATOR_NAME = "Maicon\u00A0Lara";
 const CREATOR_INSTAGRAM_URL = "https://www.instagram.com/maiconlara1/";
+const PRIVACY_POLICY_URL = "https://lembra-comigo.web.app/privacidade";
 
 const openCreatorInstagram = () => {
     Linking.openURL(CREATOR_INSTAGRAM_URL).catch(() => undefined);
 };
 
+const openPrivacyPolicy = () => {
+    Linking.openURL(PRIVACY_POLICY_URL).catch(() => undefined);
+};
+
 /**
  * Settings window shown over the title screen: the volume of the music and of
- * the button sound, and who made the game. Letting go of the button sound
- * slider plays the sound once at the new volume. Tapping outside the card,
- * the close button or the Android back button returns to the home.
+ * the button sound, the notice that the game is not a medical treatment, the
+ * privacy policy, and who made the game. Letting go of the button sound slider
+ * plays the sound once at the new volume. Tapping outside the card, the close
+ * button or the Android back button returns to the home.
  */
 export const SettingsModal = () => {
     const closeSettings = useCloseModalScreen();
@@ -70,6 +76,20 @@ export const SettingsModal = () => {
             <Button onPress={closeSettings} testID="settings-close">
                 Fechar
             </Button>
+
+            <Text className="text-center font-sans text-base leading-[22px] text-ink" testID="settings-health-notice">
+                Este jogo estimula a memória. Ele não é um tratamento médico e não faz diagnóstico.
+            </Text>
+
+            <Text
+                className="self-center px-4 py-2 text-center font-bold text-base text-jade-deep underline"
+                onPress={openPrivacyPolicy}
+                accessibilityRole="link"
+                accessibilityHint="Abre a página no navegador"
+                testID="settings-privacy-link"
+            >
+                Política de privacidade
+            </Text>
 
             <Text className="text-center font-sans text-[13px] leading-5 text-ink-muted">
                 Jogo desenvolvido por{" "}

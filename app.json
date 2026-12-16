@@ -19,7 +19,12 @@
                 "backgroundImage": "./src/assets/brand/adaptive-icon-background.png",
                 "monochromeImage": "./src/assets/brand/adaptive-icon-monochrome.png",
                 "backgroundColor": "#FBCD9A"
-            }
+            },
+            "blockedPermissions": [
+                "android.permission.READ_EXTERNAL_STORAGE",
+                "android.permission.WRITE_EXTERNAL_STORAGE",
+                "android.permission.SYSTEM_ALERT_WINDOW"
+            ]
         },
         "web": {
             "bundler": "metro",
@@ -50,6 +55,15 @@
                 }
             ],
             "expo-font",
+            "@react-native-firebase/app",
+            [
+                "expo-build-properties",
+                {
+                    "android": {
+                        "kotlinVersion": "2.4.0"
+                    }
+                }
+            ],
             [
                 "expo-status-bar",
                 {
@@ -70,7 +84,11 @@
         "extra": {
             "router": {
                 "root": "./src/app"
+            },
+            "eas": {
+                "projectId": "9eda83d5-a29b-447d-a144-1ca63a0a0e9a"
             }
-        }
+        },
+        "owner": "maiconlara"
     }
 }

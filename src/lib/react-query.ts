@@ -4,6 +4,8 @@ export const QUERY_KEYS = {
     gameLevels: ["game-levels"],
     progress: ["progress"],
     appSettings: ["app-settings"],
+    cloudAccount: ["cloud-account"],
+    cloudSyncStatus: ["cloud-sync-status"],
     loadingScreenImages: ["preloaded-images", "loading-screen"],
     screenImages: ["preloaded-images", "screens"],
     gameImages: ["preloaded-images", "games"],
