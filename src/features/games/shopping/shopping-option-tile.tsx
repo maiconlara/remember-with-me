@@ -3,8 +3,9 @@ import { Text, View } from "react-native";
 import { Check, X } from "lucide-react-native";
 
 import { PressableDepth } from "@/shared/components";
+import { useFontScale } from "@/shared/hooks";
 import { Illustration } from "@/shared/illustrations";
-import { cn } from "@/shared/utils";
+import { cn, getFittingFontSize } from "@/shared/utils";
 
 import type { IShoppingItem } from "./shopping-items";
 
@@ -19,8 +20,14 @@ interface IShoppingOptionTileProps {
 }
 
 const TILE_HEIGHT = 132;
+const TILE_TEXT_HEIGHT = 56;
 const TILE_RADIUS = 18;
+const BORDER_WIDTH = 2;
+const SIDE_PADDING = 8;
 const ILLUSTRATION_SIZE = 56;
+const NAME_FONT_SIZE = 16;
+const NAME_LINE_HEIGHT_RATIO = 1.5;
+const CAPTION_LINE_HEIGHT = 16;
 
 const FACE_CLASSES: Record<TShoppingOptionState, string> = {
     idle: "border-line bg-surface",
@@ -43,9 +50,23 @@ const CAPTIONS: Partial<Record<TShoppingOptionState, { text: string; className: 
     missed: { text: "Estava na lista", className: "text-jade-deep" },
 };
 
+/**
+ * Option of the shopping recall grid. The name shrinks when a long word would
+ * not fit the tile, and the tile grows with the letter size the phone uses.
+ */
 export const ShoppingOptionTile = ({ item, state, width, isDisabled, onPress }: IShoppingOptionTileProps) => {
     const { illustration, name } = item;
     const caption = CAPTIONS[state];
+    const fontScale = useFontScale();
+
+    const tileHeight = Math.round(TILE_HEIGHT + TILE_TEXT_HEIGHT * Math.max(0, fontScale - 1));
+    const nameFontSize = getFittingFontSize({
+        text: name,
+        font: "bold",
+        availableWidth: width - (BORDER_WIDTH + SIDE_PADDING) * 2,
+        largestFontSize: NAME_FONT_SIZE,
+        fontScale,
+    });
 
     return (
         <PressableDepth
@@ -54,19 +75,27 @@ export const ShoppingOptionTile = ({ item, state, width, isDisabled, onPress }: 
             hasTapFeedback
             accessibilityLabel={name}
             radius={TILE_RADIUS}
-            faceClassName={cn("items-center justify-center gap-1 border-2 px-2", FACE_CLASSES[state])}
-            faceStyle={{ height: TILE_HEIGHT }}
+            faceClassName={cn("items-center justify-center gap-1", FACE_CLASSES[state])}
+            faceStyle={{ height: tileHeight, borderWidth: BORDER_WIDTH, paddingHorizontal: SIDE_PADDING }}
             edgeClassName={EDGE_CLASSES[state]}
             className={cn(state === "dimmed" && "opacity-40")}
             style={{ width }}
         >
             <Illustration name={illustration} size={ILLUSTRATION_SIZE} />
 
-            <Text className="text-center font-bold text-base text-ink" numberOfLines={1}>
+            <Text
+                className="text-center font-bold text-ink"
+                style={{ fontSize: nameFontSize, lineHeight: Math.round(nameFontSize * NAME_LINE_HEIGHT_RATIO) }}
+                numberOfLines={1}
+            >
                 {name}
             </Text>
 
-            <Text className={cn("h-4 text-center font-semibold text-xs", caption?.className)} numberOfLines={1}>
+            <Text
+                className={cn("text-center font-semibold text-xs", caption?.className)}
+                style={{ minHeight: Math.ceil(CAPTION_LINE_HEIGHT * fontScale) }}
+                numberOfLines={2}
+            >
                 {caption?.text ?? ""}
             </Text>
 

@@ -4,7 +4,8 @@ import { type LayoutChangeEvent, type StyleProp, Text, View, type ViewStyle } fr
 
 import { Check } from "lucide-react-native";
 
-import { cartoonLabelShadow, cn, colors } from "@/shared/utils";
+import { useFontScale } from "@/shared/hooks";
+import { cartoonLabelShadow, cn, colors, getFittingFontSize } from "@/shared/utils";
 
 import { PressableDepth } from "../pressable-depth";
 import { PressableScale } from "../pressable-scale";
@@ -35,7 +36,7 @@ export const BUTTON_DEPTH = 7;
 
 const DEFAULT_HEIGHT = 64;
 const LABEL_SIZE_RATIO = 0.4;
-const LABEL_CHAR_WIDTH_RATIO = 0.56;
+const LABEL_MAX_FONT_SCALE = 1.35;
 const SHINE_SIDE_INSET_RATIO = 0.5;
 const SHINE_HEIGHT_RATIO = 0.15;
 const SHINE_TOP = 4;
@@ -68,7 +69,8 @@ const RAISED_VARIANT_STYLES: Record<Exclude<TButtonVariant, "ghost">, IRaisedVar
  * Pill-shaped cartoon button used for every action in the game: green like
  * the logo by default, cream for the quiet choice, red for erasing data and
  * plain text for the ghost variant. Its height sets the size of the label,
- * which shrinks when a long label would not fit the width of the button.
+ * which shrinks when a long label would not fit the width of the button,
+ * counting the bigger letters the phone may be set to.
  *
  * @param badgeLabel - Optional cream badge on the top corner (such as "Feito hoje").
  */
@@ -84,12 +86,19 @@ export const Button = ({
     testID,
 }: IButtonProps) => {
     const [labelAreaWidth, setLabelAreaWidth] = useState<number | null>(null);
+    const labelFontScale = useFontScale(LABEL_MAX_FONT_SCALE);
 
     const largestLabelFontSize = Math.round(height * LABEL_SIZE_RATIO);
     const labelFontSize =
         labelAreaWidth === null
             ? largestLabelFontSize
-            : Math.min(largestLabelFontSize, Math.floor(labelAreaWidth / (children.length * LABEL_CHAR_WIDTH_RATIO)));
+            : getFittingFontSize({
+                  text: children,
+                  font: "display",
+                  availableWidth: labelAreaWidth,
+                  largestFontSize: largestLabelFontSize,
+                  fontScale: labelFontScale,
+              });
 
     const storeLabelAreaWidth = (event: LayoutChangeEvent) => setLabelAreaWidth(event.nativeEvent.layout.width);
 
@@ -146,6 +155,7 @@ export const Button = ({
                         className={cn("font-display", variantStyle.textClassName)}
                         style={[{ fontSize: labelFontSize }, variantStyle.hasLabelShadow ? cartoonLabelShadow : null]}
                         numberOfLines={1}
+                        maxFontSizeMultiplier={LABEL_MAX_FONT_SCALE}
                     >
                         {children}
                     </Text>

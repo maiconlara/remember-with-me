@@ -36,7 +36,8 @@ const BOTTOM_GAP = 10;
  * and an invitation to play.
  * Text stays out of the top and bottom bands the social apps cover with
  * their own buttons. Every size grows with `width`, so the same card works
- * as a small preview and as the full-size image to share.
+ * as a small preview and as the full-size image to share. Its texts ignore
+ * the phone's text size setting, so the picture always keeps its layout.
  */
 export const ShareCard = ({ ref, width, history, weekDateKeys, daysPlayed }: IShareCardProps) => {
     const unit = width / BASE_WIDTH;
@@ -89,18 +90,21 @@ export const ShareCard = ({ ref, width, history, weekDateKeys, daysPlayed }: ISh
                             <>
                                 <View className="items-center">
                                     <Text
+                                        allowFontScaling={false}
                                         className="text-center font-display text-outline"
                                         style={{ fontSize: scale(21), lineHeight: scale(26) }}
                                     >
                                         Treinei minha memória
                                     </Text>
                                     <Text
+                                        allowFontScaling={false}
                                         className="text-center font-display text-brick"
                                         style={{ fontSize: scale(42), lineHeight: scale(46) }}
                                     >
                                         {daysPlayed} {daysPlayed === 1 ? "dia" : "dias"}
                                     </Text>
                                     <Text
+                                        allowFontScaling={false}
                                         className="text-center font-rounded text-outline"
                                         style={{ fontSize: scale(17), lineHeight: scale(22) }}
                                     >
@@ -119,6 +123,7 @@ export const ShareCard = ({ ref, width, history, weekDateKeys, daysPlayed }: ISh
                                                 style={{ gap: scale(4) }}
                                             >
                                                 <Text
+                                                    allowFontScaling={false}
                                                     className="font-rounded text-outline"
                                                     style={{ fontSize: scale(12), lineHeight: scale(14) }}
                                                 >
@@ -146,6 +151,7 @@ export const ShareCard = ({ ref, width, history, weekDateKeys, daysPlayed }: ISh
                             </>
                         ) : (
                             <Text
+                                allowFontScaling={false}
                                 className="text-center font-display text-brick"
                                 style={{ fontSize: scale(34), lineHeight: scale(42) }}
                             >
@@ -164,12 +170,14 @@ export const ShareCard = ({ ref, width, history, weekDateKeys, daysPlayed }: ISh
                         }}
                     >
                         <Text
+                            allowFontScaling={false}
                             className="text-center font-display text-outline"
                             style={{ fontSize: scale(19), lineHeight: scale(24) }}
                         >
                             Treine sua memória também!
                         </Text>
                         <Text
+                            allowFontScaling={false}
                             className="text-center font-rounded text-brick"
                             style={{ fontSize: scale(16), lineHeight: scale(21) }}
                         >

@@ -67,6 +67,7 @@ const SHINE_SIDE_INSET_RATIO = 0.2;
 const SHINE_HEIGHT_RATIO = 0.09;
 const SHINE_TOP = 5;
 const CONTENT_GAP_RATIO = 0.03;
+const NUMBER_MAX_FONT_SCALE = 1.2;
 
 const getLevelTileState = (isLocked: boolean, isSelected: boolean): TLevelTileState => {
     if (isLocked) return "locked";
@@ -118,6 +119,7 @@ export const LevelTile = ({ level, stars, isLocked, isSelected, size, onPress }:
                 ) : (
                     <Text
                         className={cn("font-display", tileStyle.numberClassName)}
+                        maxFontSizeMultiplier={NUMBER_MAX_FONT_SCALE}
                         style={[
                             { fontSize: numberSize, lineHeight: Math.round(numberSize * 1.1) },
                             tileStyle.hasNumberShadow ? cartoonLabelShadow : null,

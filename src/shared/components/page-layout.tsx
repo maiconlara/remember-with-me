@@ -18,6 +18,7 @@ interface IPageLayoutProps {
 }
 
 const MAX_CONTENT_WIDTH = 712;
+const TITLE_MAX_FONT_SCALE = 1.3;
 
 /**
  * Frame of the menu pages (games list, progress): painted sky background, a
@@ -36,7 +37,11 @@ export const PageLayout = ({ title, children }: IPageLayoutProps) => {
                 style={{ paddingTop: insets.top + 12 }}
             >
                 <IconButton icon={ChevronLeft} onPress={goBack} accessibilityLabel="Voltar ao início" />
-                <Text className="flex-1 font-display text-[32px] leading-10 text-outline" numberOfLines={1}>
+                <Text
+                    className="flex-1 font-display text-[32px] leading-10 text-outline"
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={TITLE_MAX_FONT_SCALE}
+                >
                     {title}
                 </Text>
             </View>
