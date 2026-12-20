@@ -23,7 +23,11 @@ const completeAppSettings = (settings: Partial<TAppSettings>): TAppSettings => (
 export const useGetAppSettings = () =>
     useQuery({ queryKey: QUERY_KEYS.appSettings, queryFn: getAppSettings, select: completeAppSettings });
 
-const showAppSettingsChange = (settingsChange: Partial<TAppSettings>) => {
+/**
+ * Shows a settings change on screen right away, keeping the other settings as
+ * they are in the cache.
+ */
+export const showAppSettingsChange = (settingsChange: Partial<TAppSettings>) => {
     const currentSettings = queryClient.getQueryData<Partial<TAppSettings>>(QUERY_KEYS.appSettings) ?? {};
     queryClient.setQueryData(QUERY_KEYS.appSettings, { ...completeAppSettings(currentSettings), ...settingsChange });
 };

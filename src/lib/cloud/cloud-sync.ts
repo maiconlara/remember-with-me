@@ -2,6 +2,7 @@ import { AppState } from "react-native";
 
 import { getLastDateKeys } from "@/shared/utils";
 
+import { syncDailyReminders } from "../daily-reminder";
 import { QUERY_KEYS, queryClient } from "../react-query";
 import { completeGameLevels, keepHistorySince, mergeRemoteSaveIntoLocal } from "../storage";
 import {
@@ -53,9 +54,14 @@ const setCloudSyncStatus = (nextStatus: ICloudSyncStatus) => {
     queryClient.setQueryData(QUERY_KEYS.cloudSyncStatus, nextStatus);
 };
 
-const showMergedSave = (mergedSave: TPlayerSave) => {
+/**
+ * Shows the merged progress on screen and updates the noon reminders, since
+ * today's training may have been done on another phone.
+ */
+const applyMergedSave = (mergedSave: TPlayerSave) => {
     queryClient.setQueryData(QUERY_KEYS.gameLevels, completeGameLevels(mergedSave.gameLevels));
     queryClient.setQueryData(QUERY_KEYS.progress, mergedSave.progress);
+    void syncDailyReminders();
 };
 
 const cancelPendingSync = () => {
@@ -87,7 +93,7 @@ const syncWithCloud = async (): Promise<void> => {
         if (!isStillSameAccount()) return;
 
         const mergedSave = await mergeRemoteSaveIntoLocal(remoteSave ?? EMPTY_PLAYER_SAVE);
-        showMergedSave(mergedSave);
+        applyMergedSave(mergedSave);
 
         const [firstCloudDateKey] = getLastDateKeys(CLOUD_HISTORY_DAY_COUNT, new Date());
         const cloudSave: TPlayerSave = {

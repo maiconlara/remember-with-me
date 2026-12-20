@@ -10,6 +10,7 @@ import {
     recordRound,
     requestCloudSync,
     resetAllProgress,
+    syncDailyReminders,
 } from "@/lib";
 
 const storeProgressInCache = (history: TProgressHistory) => queryClient.setQueryData(QUERY_KEYS.progress, history);
@@ -26,20 +27,23 @@ export const useRecordRound = () =>
     });
 
 /**
- * Marks today's training as done and sends the progress to the cloud right
- * away, since the end of the training is the moment the player expects it saved.
+ * Marks today's training as done, cancels today's noon reminder and sends the
+ * progress to the cloud right away, since the end of the training is the
+ * moment the player expects it saved.
  */
 export const useMarkDailySessionCompleted = () =>
     useMutation({
         mutationFn: markDailySessionCompleted,
         onSuccess: (history) => {
             storeProgressInCache(history);
+            void syncDailyReminders();
             void flushCloudSync();
         },
     });
 
 /**
- * Erases the history and the levels, here and in the cloud copy.
+ * Erases the history and the levels, here and in the cloud copy. Today's noon
+ * reminder comes back, since the training of today is erased too.
  */
 export const useResetAllProgress = () =>
     useMutation({
@@ -47,6 +51,7 @@ export const useResetAllProgress = () =>
         onSuccess: () => {
             storeProgressInCache({});
             queryClient.setQueryData(QUERY_KEYS.gameLevels, DEFAULT_GAME_LEVELS);
+            void syncDailyReminders();
             void flushCloudSync();
         },
     });

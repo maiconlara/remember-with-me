@@ -16,6 +16,8 @@ import {
     useSaveTapSoundVolume,
 } from "@/services";
 
+import { DailyReminderControl } from "@/features/daily-reminder";
+
 import { VolumeControl } from "./volume-control";
 
 const CREATOR_NAME = "Maicon\u00A0Lara";
@@ -32,10 +34,11 @@ const openPrivacyPolicy = () => {
 
 /**
  * Settings window shown over the title screen: the volume of the music and of
- * the button sound, the notice that the game is not a medical treatment, the
- * privacy policy, and who made the game. Letting go of the button sound slider
- * plays the sound once at the new volume. Tapping outside the card, the close
- * button or the Android back button returns to the home.
+ * the button sound, the noon reminder of the training, the notice that the
+ * game is not a medical treatment, the privacy policy, and who made the game.
+ * Letting go of the button sound slider plays the sound once at the new
+ * volume. Tapping outside the card, the close button or the Android back
+ * button returns to the home.
  */
 export const SettingsModal = () => {
     const closeSettings = useCloseModalScreen();
@@ -71,6 +74,7 @@ export const SettingsModal = () => {
                     onSaveVolume={saveAndPlayTapSoundVolume}
                     testIDPrefix="tap-sound-volume"
                 />
+                <DailyReminderControl />
             </View>
 
             <Button onPress={closeSettings} testID="settings-close">

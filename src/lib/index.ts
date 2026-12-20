@@ -5,3 +5,4 @@ export { preloadBundledImages } from "./preload-images";
 export { DEFAULT_MUSIC_VOLUME, applyMusicVolume, resumeBackgroundMusicIfStopped } from "./background-music";
 export * from "./storage";
 export * from "./cloud";
+export * from "./daily-reminder";

@@ -6,6 +6,7 @@ import { STORAGE_KEYS } from "./keys";
 export const DEFAULT_APP_SETTINGS: TAppSettings = {
     musicVolume: DEFAULT_MUSIC_VOLUME,
     tapSoundVolume: DEFAULT_TAP_SOUND_VOLUME,
+    dailyReminderChoice: "undecided",
 };
 
 export const getAppSettings = async (): Promise<TAppSettings> => ({
@@ -23,3 +24,6 @@ const saveAppSettingsChange = (settingsChange: Partial<TAppSettings>): Promise<T
 export const saveMusicVolume = (musicVolume: number) => saveAppSettingsChange({ musicVolume });
 
 export const saveTapSoundVolume = (tapSoundVolume: number) => saveAppSettingsChange({ tapSoundVolume });
+
+export const saveDailyReminderChoice = (dailyReminderChoice: TDailyReminderChoice) =>
+    saveAppSettingsChange({ dailyReminderChoice });

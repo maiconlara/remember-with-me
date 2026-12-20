@@ -12,6 +12,7 @@ import { shadows, toDateKey } from "@/shared/utils";
 import { useGetProgressHistory } from "@/services";
 
 import { CloudSaveInvite } from "@/features/cloud-save";
+import { DailyReminderInvite } from "@/features/daily-reminder";
 import { GAME_CATALOG, GAME_ORDER } from "@/features/games/shared";
 
 const MASCOT_SIZE = 200;
@@ -90,6 +91,7 @@ export const SessionDone = () => {
                             })}
                         </View>
 
+                        <DailyReminderInvite />
                         <CloudSaveInvite completedTrainingDays={completedTrainingDays} />
                     </View>
                 </ScrollView>

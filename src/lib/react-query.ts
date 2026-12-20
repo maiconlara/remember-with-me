@@ -1,9 +1,12 @@
-import { QueryClient } from "@tanstack/react-query";
+import { AppState, Platform } from "react-native";
+
+import { QueryClient, focusManager } from "@tanstack/react-query";
 
 export const QUERY_KEYS = {
     gameLevels: ["game-levels"],
     progress: ["progress"],
     appSettings: ["app-settings"],
+    notificationPermission: ["notification-permission"],
     cloudAccount: ["cloud-account"],
     cloudSyncStatus: ["cloud-sync-status"],
     loadingScreenImages: ["preloaded-images", "loading-screen"],
@@ -21,3 +24,12 @@ export const queryClient = new QueryClient({
         },
     },
 });
+
+if (Platform.OS !== "web") {
+    focusManager.setEventListener((setFocused) => {
+        const appStateSubscription = AppState.addEventListener("change", (appState) =>
+            setFocused(appState === "active"),
+        );
+        return () => appStateSubscription.remove();
+    });
+}

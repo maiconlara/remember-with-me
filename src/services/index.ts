@@ -13,6 +13,7 @@ export {
     useSaveTapSoundVolume,
     previewTapSoundVolume,
 } from "./use-app-settings";
+export { useGetNotificationPermission, useEnableDailyReminder, useDisableDailyReminder } from "./use-daily-reminder";
 export {
     useGetCloudAccount,
     useGetCloudSyncStatus,
