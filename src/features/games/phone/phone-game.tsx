@@ -230,6 +230,7 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
                     <SectionLabel>Digite o número</SectionLabel>
                     <PhoneDigits
                         isLarge
+                        hasPlaceholderDigits
                         digitCount={digitCount}
                         getDigitText={(digitIndex) =>
                             typedDigits[digitIndex] === undefined ? "_" : String(typedDigits[digitIndex])

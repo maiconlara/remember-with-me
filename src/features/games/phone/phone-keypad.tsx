@@ -1,11 +1,12 @@
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 
-import { Text, View, useWindowDimensions } from "react-native";
+import { type LayoutChangeEvent, Text, View, useWindowDimensions } from "react-native";
 
 import { Delete, RotateCcw } from "lucide-react-native";
 
 import { PressableDepth } from "@/shared/components";
-import { cn, colors } from "@/shared/utils";
+import { useFontScale } from "@/shared/hooks";
+import { cn, colors, getFittingFontSize } from "@/shared/utils";
 
 interface IPhoneKeypadProps {
     isDisabled: boolean;
@@ -31,6 +32,14 @@ const KEY_DEPTH = 4;
 const MIN_KEY_HEIGHT = 56;
 const MAX_KEY_HEIGHT = 76;
 const KEY_HEIGHT_SCREEN_RATIO = 0.08;
+const KEY_COLUMNS = 3;
+const KEY_CONTENT_GAP = 8;
+const KEY_SIDE_SPACE = 4;
+const CLEAR_ICON_SIZE = 20;
+const DELETE_ICON_SIZE = 22;
+const ACTION_LABEL_FONT_SIZE = 18;
+const DIGIT_MAX_FONT_SCALE = 1.3;
+const ACTION_LABELS = ["Limpar", "Apagar"];
 const DIGIT_ROWS = [
     [1, 2, 3],
     [4, 5, 6],
@@ -50,8 +59,8 @@ const KeypadKey = ({ height, tone, isDisabled, accessibilityLabel, onPress, chil
         accessibilityLabel={accessibilityLabel}
         radius={KEY_RADIUS}
         depth={KEY_DEPTH}
-        faceClassName={cn("flex-row items-center justify-center gap-2", KEY_TONE_CLASSES[tone].face)}
-        faceStyle={{ height }}
+        faceClassName={cn("flex-row items-center justify-center", KEY_TONE_CLASSES[tone].face)}
+        faceStyle={{ height, gap: KEY_CONTENT_GAP }}
         edgeClassName={KEY_TONE_CLASSES[tone].edge}
         className={cn("flex-1", isDisabled && "opacity-50")}
     >
@@ -61,13 +70,34 @@ const KeypadKey = ({ height, tone, isDisabled, accessibilityLabel, onPress, chil
 
 /**
  * Number pad docked at the bottom of the screen, laid out like a phone dial
- * with the clear and delete keys next to the zero.
+ * with the clear and delete keys next to the zero. The labels of those keys
+ * get a little smaller when the key is too narrow for them.
  */
 export const PhoneKeypad = ({ isDisabled, onDigitPress, onDeletePress, onClearPress }: IPhoneKeypadProps) => {
     const { height: windowHeight } = useWindowDimensions();
+    const [keypadWidth, setKeypadWidth] = useState<number | null>(null);
+    const fontScale = useFontScale();
+
     const keyHeight = Math.round(
         Math.min(MAX_KEY_HEIGHT, Math.max(MIN_KEY_HEIGHT, windowHeight * KEY_HEIGHT_SCREEN_RATIO)),
     );
+    const keyWidth = keypadWidth === null ? null : (keypadWidth - KEY_GAP * (KEY_COLUMNS - 1)) / KEY_COLUMNS;
+    const actionLabelFontSize =
+        keyWidth === null
+            ? ACTION_LABEL_FONT_SIZE
+            : Math.min(
+                  ...ACTION_LABELS.map((label) =>
+                      getFittingFontSize({
+                          text: label,
+                          font: "rounded",
+                          availableWidth: keyWidth - DELETE_ICON_SIZE - KEY_CONTENT_GAP - KEY_SIDE_SPACE * 2,
+                          largestFontSize: ACTION_LABEL_FONT_SIZE,
+                          fontScale,
+                      }),
+                  ),
+              );
+
+    const storeKeypadWidth = (event: LayoutChangeEvent) => setKeypadWidth(event.nativeEvent.layout.width);
 
     const renderDigitKey = (digit: number) => (
         <KeypadKey
@@ -78,12 +108,14 @@ export const PhoneKeypad = ({ isDisabled, onDigitPress, onDeletePress, onClearPr
             accessibilityLabel={String(digit)}
             onPress={() => onDigitPress(digit)}
         >
-            <Text className="font-bold text-[30px] text-ink">{digit}</Text>
+            <Text className="font-bold text-[30px] text-ink" maxFontSizeMultiplier={DIGIT_MAX_FONT_SCALE}>
+                {digit}
+            </Text>
         </KeypadKey>
     );
 
     return (
-        <View style={{ gap: KEY_GAP }}>
+        <View style={{ gap: KEY_GAP }} onLayout={storeKeypadWidth}>
             {DIGIT_ROWS.map((row) => (
                 <View key={row.join("-")} className="flex-row" style={{ gap: KEY_GAP }}>
                     {row.map(renderDigitKey)}
@@ -98,8 +130,14 @@ export const PhoneKeypad = ({ isDisabled, onDigitPress, onDeletePress, onClearPr
                     accessibilityLabel="Limpar"
                     onPress={onClearPress}
                 >
-                    <RotateCcw size={20} color={colors.outline} strokeWidth={2.4} />
-                    <Text className="font-rounded text-lg text-outline">Limpar</Text>
+                    <RotateCcw size={CLEAR_ICON_SIZE} color={colors.outline} strokeWidth={2.4} />
+                    <Text
+                        className="font-rounded text-outline"
+                        style={{ fontSize: actionLabelFontSize }}
+                        numberOfLines={1}
+                    >
+                        Limpar
+                    </Text>
                 </KeypadKey>
 
                 {renderDigitKey(0)}
@@ -111,8 +149,14 @@ export const PhoneKeypad = ({ isDisabled, onDigitPress, onDeletePress, onClearPr
                     accessibilityLabel="Apagar"
                     onPress={onDeletePress}
                 >
-                    <Delete size={22} color={colors.outline} strokeWidth={2.4} />
-                    <Text className="font-rounded text-lg text-outline">Apagar</Text>
+                    <Delete size={DELETE_ICON_SIZE} color={colors.outline} strokeWidth={2.4} />
+                    <Text
+                        className="font-rounded text-outline"
+                        style={{ fontSize: actionLabelFontSize }}
+                        numberOfLines={1}
+                    >
+                        Apagar
+                    </Text>
                 </KeypadKey>
             </View>
         </View>

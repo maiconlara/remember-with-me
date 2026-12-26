@@ -33,7 +33,7 @@ export const ResetHistoryCard = () => {
         <View className="gap-3 rounded-[28px] border-2 border-red-300 bg-red-200 p-5">
             <Text className="font-bold text-lg text-ink">Apagar todo o histórico?</Text>
             <Text className="font-medium text-base leading-[22px] text-ink-soft">
-                A evolução fica vazia, as estrelas somem e os jogos voltam para o começo.
+                A evolução fica vazia, as estrelas, os amendoins e a experiência somem e os jogos voltam para o começo.
                 {cloudAccount ? " A cópia guardada na sua conta Google também é apagada." : ""} Não dá para desfazer.
             </Text>
             <Button variant="danger" onPress={resetEverything}>

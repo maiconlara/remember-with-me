@@ -4,6 +4,7 @@ import {
     DEFAULT_APP_SETTINGS,
     QUERY_KEYS,
     applyMusicVolume,
+    applyRewardSoundsVolume,
     applyTapSoundVolume,
     getAppSettings,
     queryClient,
@@ -23,7 +24,11 @@ const completeAppSettings = (settings: Partial<TAppSettings>): TAppSettings => (
 export const useGetAppSettings = () =>
     useQuery({ queryKey: QUERY_KEYS.appSettings, queryFn: getAppSettings, select: completeAppSettings });
 
-const showAppSettingsChange = (settingsChange: Partial<TAppSettings>) => {
+/**
+ * Shows a settings change on screen right away, keeping the other settings as
+ * they are in the cache.
+ */
+export const showAppSettingsChange = (settingsChange: Partial<TAppSettings>) => {
     const currentSettings = queryClient.getQueryData<Partial<TAppSettings>>(QUERY_KEYS.appSettings) ?? {};
     queryClient.setQueryData(QUERY_KEYS.appSettings, { ...completeAppSettings(currentSettings), ...settingsChange });
 };
@@ -51,19 +56,21 @@ export const useSaveMusicVolume = () =>
     });
 
 /**
- * Applies a new button sound volume and shows it on screen without saving it,
- * so the slider answers the finger while it is still dragging.
+ * Applies a new volume to the button and reward sounds and shows it on screen
+ * without saving it, so the slider answers the finger while it is still
+ * dragging.
  *
  * @param tapSoundVolume - From 0 (no sound) to 1 (the loudest the game allows).
  */
 export const previewTapSoundVolume = (tapSoundVolume: number) => {
     applyTapSoundVolume(tapSoundVolume);
+    applyRewardSoundsVolume(tapSoundVolume);
     showAppSettingsChange({ tapSoundVolume });
 };
 
 /**
- * Saves the button sound volume. Like the music volume, the cache is not
- * overwritten after saving.
+ * Saves the volume of the button and reward sounds. Like the music volume, the
+ * cache is not overwritten after saving.
  */
 export const useSaveTapSoundVolume = () =>
     useMutation({

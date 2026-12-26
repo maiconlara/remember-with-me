@@ -1,6 +1,7 @@
 export const STORAGE_KEYS = {
     GAME_LEVELS: "lembra-comigo:v2:game-levels",
     PROGRESS: "lembra-comigo:v2:progress",
+    REWARDS: "lembra-comigo:v2:rewards",
     APP_SETTINGS: "lembra-comigo:v2:app-settings",
     PROGRESS_RESET: "lembra-comigo:v2:progress-reset",
     SIGN_IN_INVITE: "lembra-comigo:v2:sign-in-invite",

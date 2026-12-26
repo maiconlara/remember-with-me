@@ -1,8 +1,8 @@
 import { Text, View } from "react-native";
 
-import { Cloud, CloudCheck } from "lucide-react-native";
+import { Cloud, CloudCheck, Smartphone } from "lucide-react-native";
 
-import type { ICloudAccount } from "@/lib";
+import { type ICloudAccount, isCloudSaveAvailable } from "@/lib";
 
 import { GameModal } from "@/shared/components";
 import { Button } from "@/shared/components/ui";
@@ -63,6 +63,8 @@ const ConnectedGoogleAccount = ({ cloudAccount }: IConnectedGoogleAccountProps) 
  * Window about the Google account, opened from the home: invites a signed-out
  * player to sign in, and shows which account is connected to a signed-in one.
  * It stays open after signing in, so the player sees the account connected.
+ * Where the cloud copy does not exist, on the web and in Expo Go, it only tells
+ * that the progress stays on the device.
  */
 export const GoogleAccountModal = () => {
     const closeGoogleAccount = useCloseModalScreen();
@@ -73,6 +75,20 @@ export const GoogleAccountModal = () => {
         return (
             <GameModal icon={CloudCheck} title="Conta conectada" onClose={closeGoogleAccount} closeLabel="Fechar">
                 <ConnectedGoogleAccount cloudAccount={cloudAccount} />
+                <Button onPress={closeGoogleAccount} testID="google-account-close">
+                    Fechar
+                </Button>
+            </GameModal>
+        );
+    }
+
+    if (!isCloudSaveAvailable()) {
+        return (
+            <GameModal icon={Smartphone} title="Jogando sem conta" onClose={closeGoogleAccount} closeLabel="Fechar">
+                <Text className="font-sans text-xl leading-7 text-ink-soft">
+                    Seu progresso está salvo neste aparelho. Para guardar também na sua conta Google, jogue pelo
+                    aplicativo do celular.
+                </Text>
                 <Button onPress={closeGoogleAccount} testID="google-account-close">
                     Fechar
                 </Button>

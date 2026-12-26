@@ -1,6 +1,6 @@
 import { ReactNode, useRef, useState } from "react";
 
-import { View, useWindowDimensions } from "react-native";
+import { type LayoutChangeEvent, View, useWindowDimensions } from "react-native";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -36,6 +36,8 @@ interface IPairsGameProps {
 }
 
 const GRID_GAP = 10;
+const STATS_TO_BOARD_GAP = 16;
+const ESTIMATED_STATS_ROW_HEIGHT = 72;
 const SCREEN_CHROME_HEIGHT = 200;
 const MISMATCH_VISIBLE_MS = 1100;
 const FINISH_DELAY_MS = 700;
@@ -68,17 +70,25 @@ export const PairsGame = ({ savedLevelState }: IPairsGameProps) => {
     const [attempts, setAttempts] = useState(0);
     const [finishedRounds, setFinishedRounds] = useState(0);
     const [resultTitle, setResultTitle] = useState("");
+    const [contentAreaHeight, setContentAreaHeight] = useState<number | null>(null);
+    const [statsRowHeight, setStatsRowHeight] = useState(ESTIMATED_STATS_ROW_HEIGHT);
     const roundStartedAtRef = useRef(0);
 
     const isRoundCorrect = round !== null && attempts <= round.maxAttempts;
     const roundStars = round ? getPairsRoundStars(round, attempts) : 0;
 
+    const boardAvailableHeight =
+        contentAreaHeight === null
+            ? windowHeight - insets.top - insets.bottom - SCREEN_CHROME_HEIGHT
+            : contentAreaHeight - statsRowHeight - STATS_TO_BOARD_GAP;
     const boardLayout = getPairsBoardLayout({
         cardCount: round?.cards.length ?? 2,
         availableWidth: contentWidth,
-        availableHeight: windowHeight - insets.top - insets.bottom - SCREEN_CHROME_HEIGHT,
+        availableHeight: boardAvailableHeight,
         gap: GRID_GAP,
     });
+
+    const storeStatsRowHeight = (event: LayoutChangeEvent) => setStatsRowHeight(event.nativeEvent.layout.height);
 
     const showLevelPicker = () => setPhase("start");
 
@@ -187,6 +197,7 @@ export const PairsGame = ({ savedLevelState }: IPairsGameProps) => {
             level={phase === "start" ? level : (round?.level ?? level)}
             onExit={session.exitGame}
             footer={footerByPhase[phase]}
+            onContentAreaHeightChange={setContentAreaHeight}
         >
             {phase === "start" ? (
                 <StartPanel
@@ -205,8 +216,8 @@ export const PairsGame = ({ savedLevelState }: IPairsGameProps) => {
             ) : null}
 
             {phase === "play" && round ? (
-                <View className="gap-4">
-                    <View className="flex-row gap-3">
+                <View style={{ gap: STATS_TO_BOARD_GAP }}>
+                    <View className="flex-row gap-3" onLayout={storeStatsRowHeight}>
                         <PairsStat label="Pares" value={`${matchedFigureIds.length} de ${round.pairCount}`} />
                         <PairsStat
                             label="Tentativas"

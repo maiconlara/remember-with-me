@@ -106,7 +106,8 @@ export const LevelPicker = ({ gameId, levelState, selectedLevel, onSelectLevel }
                 ))}
 
                 <Text className="font-semibold text-[15px] leading-5 text-jade-deep">
-                    Com {formatStarCount(STARS_TO_OPEN_NEXT_LEVEL)}, o próximo nível abre.
+                    Com {formatStarCount(STARS_TO_OPEN_NEXT_LEVEL)}, o próximo nível abre. Com{" "}
+                    {formatStarCount(MAX_STARS_PER_LEVEL)}, você também ganha amendoins.
                 </Text>
             </View>
         </View>

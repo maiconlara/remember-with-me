@@ -1,6 +1,6 @@
 import { ReactNode, useState } from "react";
 
-import { Pressable, StyleProp, ViewStyle } from "react-native";
+import { type AccessibilityRole, type AccessibilityState, Pressable, StyleProp, ViewStyle } from "react-native";
 
 import { playTapFeedback } from "@/lib";
 
@@ -13,6 +13,8 @@ interface IPressableScaleProps {
     scaleTo?: number;
     hasTapFeedback?: boolean;
     accessibilityLabel?: string;
+    accessibilityRole?: AccessibilityRole;
+    accessibilityState?: AccessibilityState;
     testID?: string;
 }
 
@@ -22,6 +24,8 @@ interface IPressableScaleProps {
  *
  * @param hasTapFeedback - Plays the tap sound and a light vibration as soon as
  *                         the finger touches, together with the press animation.
+ * @param accessibilityRole - What screen readers announce, a button unless
+ *                            the pressable is something else, such as a switch.
  */
 export const PressableScale = ({
     children,
@@ -32,6 +36,8 @@ export const PressableScale = ({
     scaleTo = 0.97,
     hasTapFeedback = false,
     accessibilityLabel,
+    accessibilityRole = "button",
+    accessibilityState,
     testID,
 }: IPressableScaleProps) => {
     const [isPressed, setIsPressed] = useState(false);
@@ -49,7 +55,8 @@ export const PressableScale = ({
             onPress={onPress}
             onPressIn={pressIn}
             onPressOut={() => setIsPressed(false)}
-            accessibilityRole="button"
+            accessibilityRole={accessibilityRole}
+            accessibilityState={accessibilityState}
             accessibilityLabel={accessibilityLabel}
             testID={testID}
         >

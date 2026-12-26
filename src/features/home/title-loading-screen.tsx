@@ -2,6 +2,8 @@ import { View } from "react-native";
 
 import Animated, { type CSSAnimationKeyframes } from "react-native-reanimated";
 
+import { ART } from "@/shared/art";
+import { BundledImage } from "@/shared/components";
 import { colors } from "@/shared/utils";
 
 import { TitleScene } from "./title-scene";
@@ -23,17 +25,28 @@ const DOT_BOUNCE: CSSAnimationKeyframes = {
 };
 
 /**
- * Loading screen shown while the game prepares its art: the same painted
- * title scene and logo as the home, with bouncing dots where the menu goes,
- * so the home appears in place without a jump.
+ * Loading screen shown while the game prepares its art: the same painted title
+ * scene as the home, with the logo where the menu goes and bouncing dots in
+ * place of the bottom bar, so the home appears without a jump.
  */
 export const TitleLoadingScreen = ({ onLayout }: ITitleLoadingScreenProps) => (
     <TitleScene
         onLayout={onLayout}
-        renderMenu={({ menuHeight }) => (
+        renderMenu={({ logoWidth, logoHeight, menuHeight }) => (
+            <View className="justify-center" style={{ height: menuHeight }}>
+                <BundledImage
+                    source={ART.logo}
+                    contentFit="contain"
+                    priority="high"
+                    style={{ width: logoWidth, height: logoHeight }}
+                    accessibilityRole="header"
+                    accessibilityLabel="Lembra Comigo"
+                />
+            </View>
+        )}
+        renderBottomBar={() => (
             <View
-                className="w-full flex-row items-center justify-center gap-3"
-                style={{ height: menuHeight }}
+                className="flex-1 flex-row items-center justify-center gap-3"
                 accessibilityRole="progressbar"
                 accessibilityLabel="Carregando"
             >

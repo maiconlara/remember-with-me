@@ -4,7 +4,7 @@
         "slug": "lembra-comigo",
         "scheme": "lembra-comigo",
         "version": "1.0.0",
-        "orientation": "default",
+        "orientation": "portrait",
         "userInterfaceStyle": "light",
         "icon": "./src/assets/brand/icon.png",
         "backgroundColor": "#F2F0EB",
@@ -55,6 +55,14 @@
                 }
             ],
             "expo-font",
+            [
+                "expo-notifications",
+                {
+                    "icon": "./src/assets/brand/notification-icon.png",
+                    "color": "#3A9D89",
+                    "enableRemoteNotifications": false
+                }
+            ],
             "@react-native-firebase/app",
             [
                 "expo-build-properties",

@@ -1,4 +1,4 @@
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 
 import { useRouter } from "expo-router";
 
@@ -12,9 +12,11 @@ import { shadows, toDateKey } from "@/shared/utils";
 import { useGetProgressHistory } from "@/services";
 
 import { CloudSaveInvite } from "@/features/cloud-save";
+import { DailyReminderInvite } from "@/features/daily-reminder";
 import { GAME_CATALOG, GAME_ORDER } from "@/features/games/shared";
 
-const MASCOT_SIZE = 200;
+const MAX_MASCOT_SIZE = 200;
+const MASCOT_SCREEN_HEIGHT_RATIO = 0.24;
 const COVER_SIZE = 48;
 
 const describeCorrectRounds = (correctRounds: number) => {
@@ -26,7 +28,10 @@ const describeCorrectRounds = (correctRounds: number) => {
 export const SessionDone = () => {
     const router = useRouter();
     const insets = useSafeAreaInsets();
+    const { height: windowHeight } = useWindowDimensions();
     const { data: history = {} } = useGetProgressHistory();
+
+    const mascotSize = Math.round(Math.min(MAX_MASCOT_SIZE, windowHeight * MASCOT_SCREEN_HEIGHT_RATIO));
 
     const todayLog = history[toDateKey(new Date())];
     const correctRoundsToday = Object.values(todayLog?.games ?? {}).reduce(
@@ -50,7 +55,7 @@ export const SessionDone = () => {
                     <View className="w-full max-w-[560px] items-center gap-5 self-center">
                         <BundledImage
                             source={ART.mascotTrophy}
-                            style={{ width: MASCOT_SIZE, height: MASCOT_SIZE }}
+                            style={{ width: mascotSize, height: mascotSize }}
                             contentFit="contain"
                             accessible={false}
                         />
@@ -90,6 +95,7 @@ export const SessionDone = () => {
                             })}
                         </View>
 
+                        <DailyReminderInvite />
                         <CloudSaveInvite completedTrainingDays={completedTrainingDays} />
                     </View>
                 </ScrollView>

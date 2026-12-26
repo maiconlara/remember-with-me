@@ -2,8 +2,9 @@ import { AppState } from "react-native";
 
 import { getLastDateKeys } from "@/shared/utils";
 
+import { syncDailyReminders } from "../daily-reminder";
 import { QUERY_KEYS, queryClient } from "../react-query";
-import { completeGameLevels, keepHistorySince, mergeRemoteSaveIntoLocal } from "../storage";
+import { completeGameLevels, keepHistorySince, mergeRemoteSaveIntoLocal, sumRewards } from "../storage";
 import {
     type ICloudAccount,
     confirmCloudAccountExists,
@@ -32,7 +33,7 @@ export interface ICloudSyncStatus {
 
 const CLOUD_SYNC_DELAY_MS = 3 * 60 * 1000;
 const CLOUD_HISTORY_DAY_COUNT = 400;
-const EMPTY_PLAYER_SAVE: TPlayerSave = { gameLevels: {}, progress: {}, resetAt: 0 };
+const EMPTY_PLAYER_SAVE: TPlayerSave = { gameLevels: {}, progress: {}, rewards: {}, resetAt: 0 };
 const IDLE_SYNC_STATUS: ICloudSyncStatus = { state: "idle", lastSavedAt: null };
 
 let hasStartedCloudSync = false;
@@ -53,9 +54,15 @@ const setCloudSyncStatus = (nextStatus: ICloudSyncStatus) => {
     queryClient.setQueryData(QUERY_KEYS.cloudSyncStatus, nextStatus);
 };
 
-const showMergedSave = (mergedSave: TPlayerSave) => {
+/**
+ * Shows the merged progress on screen and updates the noon reminders, since
+ * today's training may have been done on another phone.
+ */
+const applyMergedSave = (mergedSave: TPlayerSave) => {
     queryClient.setQueryData(QUERY_KEYS.gameLevels, completeGameLevels(mergedSave.gameLevels));
     queryClient.setQueryData(QUERY_KEYS.progress, mergedSave.progress);
+    queryClient.setQueryData(QUERY_KEYS.rewardTotals, sumRewards(mergedSave.rewards));
+    void syncDailyReminders();
 };
 
 const cancelPendingSync = () => {
@@ -87,7 +94,7 @@ const syncWithCloud = async (): Promise<void> => {
         if (!isStillSameAccount()) return;
 
         const mergedSave = await mergeRemoteSaveIntoLocal(remoteSave ?? EMPTY_PLAYER_SAVE);
-        showMergedSave(mergedSave);
+        applyMergedSave(mergedSave);
 
         const [firstCloudDateKey] = getLastDateKeys(CLOUD_HISTORY_DAY_COUNT, new Date());
         const cloudSave: TPlayerSave = {
