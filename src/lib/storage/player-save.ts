@@ -1,6 +1,7 @@
 import { removeJson, updateJson } from "./json-store";
 import { STORAGE_KEYS } from "./keys";
-import { mergeProgressHistories, mergeSavedGameLevels } from "./player-save-merge";
+import { mergeProgressHistories, mergeRewardsByPhone, mergeSavedGameLevels } from "./player-save-merge";
+import { NO_SAVED_REWARDS } from "./rewards";
 
 type TProgressReset = { resetAt: number };
 
@@ -22,16 +23,21 @@ export const mergeRemoteSaveIntoLocal = async (remoteSave: TPlayerSave): Promise
     const progress = await updateJson<TProgressHistory>(STORAGE_KEYS.PROGRESS, {}, (localHistory) =>
         mergeProgressHistories(localHistory, remoteSave.progress, resetAt),
     );
+    const { rewardsByPhone } = await updateJson(STORAGE_KEYS.REWARDS, NO_SAVED_REWARDS, (localRewards) => ({
+        ...localRewards,
+        rewardsByPhone: mergeRewardsByPhone(localRewards.rewardsByPhone, remoteSave.rewards, resetAt),
+    }));
 
-    return { gameLevels, progress, resetAt };
+    return { gameLevels, progress, rewards: rewardsByPhone, resetAt };
 };
 
 /**
- * Erases the levels and the history, and records when, so an older copy in
- * the cloud does not bring them back.
+ * Erases the levels, the history and the rewards, and records when, so an
+ * older copy in the cloud does not bring them back.
  */
 export const resetAllProgress = async (): Promise<void> => {
     await updateJson(STORAGE_KEYS.PROGRESS_RESET, NO_PROGRESS_RESET, () => ({ resetAt: Date.now() }));
     await removeJson(STORAGE_KEYS.GAME_LEVELS);
     await removeJson(STORAGE_KEYS.PROGRESS);
+    await removeJson(STORAGE_KEYS.REWARDS);
 };

@@ -134,6 +134,33 @@ export const mergeProgressHistories = (
 };
 
 /**
+ * Merges the rewards saved on the phone with the ones from the cloud: every
+ * phone of both, with the larger amounts for a phone that is on both.
+ *
+ * @param resetAt - Last erase of the history known by either copy.
+ */
+export const mergeRewardsByPhone = (
+    localRewards: TRewardsByPhone,
+    remoteRewards: TRewardsByPhone,
+    resetAt: number,
+): TRewardsByPhone => {
+    const mergedRewards: TRewardsByPhone = {};
+
+    for (const [phoneCode, phoneRewards] of [...Object.entries(localRewards), ...Object.entries(remoteRewards)]) {
+        if (!isSavedAfterReset(phoneRewards.updatedAt, resetAt)) continue;
+
+        const otherCopy = mergedRewards[phoneCode] ?? phoneRewards;
+        mergedRewards[phoneCode] = {
+            peanuts: Math.max(otherCopy.peanuts, phoneRewards.peanuts),
+            experience: Math.max(otherCopy.experience, phoneRewards.experience),
+            updatedAt: Math.max(otherCopy.updatedAt, phoneRewards.updatedAt),
+        };
+    }
+
+    return mergedRewards;
+};
+
+/**
  * Keeps only the days from `firstDateKey` on, so the cloud copy stays small.
  *
  * @param firstDateKey - Oldest day to keep, in the `YYYY-MM-DD` format.

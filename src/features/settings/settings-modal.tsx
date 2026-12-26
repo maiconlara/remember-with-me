@@ -34,10 +34,10 @@ const openPrivacyPolicy = () => {
 
 /**
  * Settings window shown over the title screen: the volume of the music and of
- * the button sound, the noon reminder of the training, the notice that the
- * game is not a medical treatment, the privacy policy, and who made the game.
- * Letting go of the button sound slider plays the sound once at the new
- * volume. Tapping outside the card, the close button or the Android back
+ * the game sounds (buttons and rewards), the noon reminder of the training,
+ * the notice that the game is not a medical treatment, the privacy policy, and
+ * who made the game. Letting go of the game sounds slider plays the button
+ * sound once at the new volume. Tapping outside the card, the close button or the Android back
  * button returns to the home.
  */
 export const SettingsModal = () => {
@@ -66,9 +66,9 @@ export const SettingsModal = () => {
                 />
                 <VolumeControl
                     icon={Pointer}
-                    label="Som dos botões"
+                    label="Sons do jogo"
                     silentLabel="Sem som"
-                    sliderAccessibilityLabel="Volume do som dos botões"
+                    sliderAccessibilityLabel="Volume dos sons do jogo"
                     volume={appSettings.tapSoundVolume}
                     onPreviewVolume={previewTapSoundVolume}
                     onSaveVolume={saveAndPlayTapSoundVolume}

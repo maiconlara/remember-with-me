@@ -28,6 +28,7 @@ export const fetchRemotePlayerSave = async (cloudSdk: ICloudSdk, playerId: strin
     return {
         gameLevels: playerSaveDocument.gameLevels ?? {},
         progress: playerSaveDocument.progress ?? {},
+        rewards: playerSaveDocument.rewards ?? {},
         resetAt: typeof playerSaveDocument.resetAt === "number" ? playerSaveDocument.resetAt : 0,
     };
 };
@@ -45,6 +46,7 @@ export const uploadRemotePlayerSave = (cloudSdk: ICloudSdk, playerId: string, pl
             schemaVersion: PLAYER_SAVE_SCHEMA_VERSION,
             gameLevels: playerSave.gameLevels,
             progress: playerSave.progress,
+            rewards: playerSave.rewards,
             resetAt: playerSave.resetAt,
             updatedAt: serverTimestamp(),
         }),

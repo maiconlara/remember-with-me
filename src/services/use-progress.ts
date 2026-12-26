@@ -10,6 +10,7 @@ import {
     recordRound,
     requestCloudSync,
     resetAllProgress,
+    sumRewards,
     syncDailyReminders,
 } from "@/lib";
 
@@ -42,8 +43,8 @@ export const useMarkDailySessionCompleted = () =>
     });
 
 /**
- * Erases the history and the levels, here and in the cloud copy. Today's noon
- * reminder comes back, since the training of today is erased too.
+ * Erases the history, the levels and the rewards, here and in the cloud copy.
+ * Today's noon reminder comes back, since the training of today is erased too.
  */
 export const useResetAllProgress = () =>
     useMutation({
@@ -51,6 +52,7 @@ export const useResetAllProgress = () =>
         onSuccess: () => {
             storeProgressInCache({});
             queryClient.setQueryData(QUERY_KEYS.gameLevels, DEFAULT_GAME_LEVELS);
+            queryClient.setQueryData(QUERY_KEYS.rewardTotals, sumRewards({}));
             void syncDailyReminders();
             void flushCloudSync();
         },

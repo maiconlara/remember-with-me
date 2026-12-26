@@ -5,6 +5,7 @@ import { QueryClient, focusManager } from "@tanstack/react-query";
 export const QUERY_KEYS = {
     gameLevels: ["game-levels"],
     progress: ["progress"],
+    rewardTotals: ["reward-totals"],
     appSettings: ["app-settings"],
     notificationPermission: ["notification-permission"],
     cloudAccount: ["cloud-account"],

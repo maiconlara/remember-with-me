@@ -7,21 +7,23 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ART } from "@/shared/art";
 import { BundledImage } from "@/shared/components";
 
-import { type IScreenSize, type ITitleSceneLayout, getTitleSceneLayout } from "./title-scene-layout";
+import { type IScreenSize, type ITitleSceneLayout, MAX_MENU_WIDTH, getTitleSceneLayout } from "./title-scene-layout";
 
 interface ITitleSceneProps {
+    renderHeader?: (layout: ITitleSceneLayout) => ReactNode;
     renderMenu: (layout: ITitleSceneLayout) => ReactNode;
-    renderSideButton?: (layout: ITitleSceneLayout) => ReactNode;
+    renderBottomBar: (layout: ITitleSceneLayout) => ReactNode;
     onLayout?: () => void;
 }
 
 /**
- * Painted title scene with the mascot and the logo, sized from the space the
- * screen really gets so it always reaches every edge. The menu area at the
- * bottom is drawn by `renderMenu`, which receives the computed layout, and
- * `renderSideButton` draws on the left, halfway between the logo and the menu.
+ * Painted title scene with the mascot, sized from the space the screen really
+ * gets so it always reaches every edge. `renderHeader` draws the area at the
+ * top, `renderMenu` the one under the mascot and `renderBottomBar` the one
+ * that touches the bottom of the screen, all from the computed layout. The
+ * header and the bottom bar keep their height whatever is drawn in them.
  */
-export const TitleScene = ({ renderMenu, renderSideButton, onLayout }: ITitleSceneProps) => {
+export const TitleScene = ({ renderHeader, renderMenu, renderBottomBar, onLayout }: ITitleSceneProps) => {
     const insets = useSafeAreaInsets();
     const windowSize = useWindowDimensions();
     const [measuredScreenSize, setMeasuredScreenSize] = useState<IScreenSize | null>(null);
@@ -53,22 +55,20 @@ export const TitleScene = ({ renderMenu, renderSideButton, onLayout }: ITitleSce
                 />
 
                 <View
-                    className="flex-1 items-center px-5"
-                    style={{ paddingTop: layout.paddingTop, paddingBottom: layout.paddingBottom }}
+                    className="flex-1 items-center justify-between px-5"
+                    style={{ paddingTop: layout.paddingTop, paddingBottom: layout.menuBottomGap }}
                 >
-                    <BundledImage
-                        source={ART.logo}
-                        contentFit="contain"
-                        priority="high"
-                        style={{ width: layout.logoWidth, height: layout.logoHeight }}
-                        accessibilityRole="header"
-                        accessibilityLabel="Lembra Comigo"
-                    />
-
-                    <View className="w-full flex-1 items-start justify-center">{renderSideButton?.(layout)}</View>
+                    <View
+                        className="w-full items-center"
+                        style={{ height: layout.headerHeight, maxWidth: MAX_MENU_WIDTH }}
+                    >
+                        {renderHeader?.(layout)}
+                    </View>
 
                     {renderMenu(layout)}
                 </View>
+
+                <View style={{ height: layout.bottomBarHeight }}>{renderBottomBar(layout)}</View>
             </View>
         </View>
     );

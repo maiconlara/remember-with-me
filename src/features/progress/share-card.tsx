@@ -4,7 +4,7 @@ import { type HostInstance, Text, View } from "react-native";
 
 import { Check } from "lucide-react-native";
 
-import { ART, LOGO_ASPECT_RATIO, getHomeSceneFrame } from "@/shared/art";
+import { ART, LOGO_ASPECT_RATIO, getShareCardSceneFrame } from "@/shared/art";
 import { BundledImage } from "@/shared/components";
 import { cn, fromDateKey, getWeekdayShortName } from "@/shared/utils";
 
@@ -47,7 +47,7 @@ export const ShareCard = ({ ref, width, history, weekDateKeys, daysPlayed }: ISh
     const logoWidth = scale(LOGO_WIDTH);
     const logoBottom = scale(SAFE_TOP) + logoWidth / LOGO_ASPECT_RATIO;
     const weekPanelTop = scale(BASE_HEIGHT - SAFE_BOTTOM - CALL_TO_ACTION_HEIGHT - BOTTOM_GAP - WEEK_PANEL_HEIGHT);
-    const sceneFrame = getHomeSceneFrame(width, height, logoBottom, weekPanelTop, "center");
+    const sceneFrame = getShareCardSceneFrame({ width, height }, { top: logoBottom, bottom: weekPanelTop });
     const dayCircleSize = scale(26);
     const hasPlayedThisWeek = daysPlayed > 0;
 

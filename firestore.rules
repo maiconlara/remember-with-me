@@ -7,9 +7,10 @@ service cloud.firestore {
     }
 
     function hasOnlyPlayerSaveFields() {
-      return request.resource.data.keys().hasOnly(['schemaVersion', 'gameLevels', 'progress', 'resetAt', 'updatedAt'])
+      return request.resource.data.keys().hasOnly(['schemaVersion', 'gameLevels', 'progress', 'rewards', 'resetAt', 'updatedAt'])
         && request.resource.data.gameLevels is map
         && request.resource.data.progress is map
+        && request.resource.data.get('rewards', {}) is map
         && request.resource.data.resetAt is number;
     }
 

@@ -2,31 +2,33 @@ import { View } from "react-native";
 
 import { useRouter } from "expo-router";
 
-import { DoorOpen, Settings } from "lucide-react-native";
-
-import { BUTTON_DEPTH, Button, IconButton } from "@/shared/components/ui";
+import { Button } from "@/shared/components/ui";
 import { toDateKey } from "@/shared/utils";
 
-import { useGetProgressHistory } from "@/services";
+import { useGetProgressHistory, useGetRewardTotals } from "@/services";
 
-import { GoogleAccountButton, useInviteToSignIn } from "@/features/cloud-save";
+import { useInviteToSignIn } from "@/features/cloud-save";
 import { DAILY_SESSION_STEPS, GAME_CATALOG } from "@/features/games/shared";
+import { PlayerStatusBar, getPlayerLevel } from "@/features/rewards";
 
+import { HomeBottomBar } from "./home-bottom-bar";
 import { TitleScene } from "./title-scene";
-import { CAN_EXIT_APP, MAX_MENU_WIDTH } from "./title-scene-layout";
+import { MAX_MENU_WIDTH } from "./title-scene-layout";
 
 const MAIN_BUTTON_WIDTH = "88%";
+const SECONDARY_BUTTONS_WIDTH = "72%";
 
 /**
- * Title screen: painted scene with the mascot, the logo on top and the menu at
- * the bottom. The daily training is the big button; free games and progress
- * sit under it, between the settings button and, on Android, the exit button.
- * The Google account button floats on the left, and a signed-out player is
- * invited to sign in when the game opens.
+ * Title screen: painted scene with the mascot, the player level and the
+ * peanuts on top, the menu under the mascot and a bar at the bottom with the
+ * account, the shop, the settings and the exit. The daily training is the big
+ * button; free games and progress sit under it. A signed-out player is invited
+ * to sign in when the game opens.
  */
 export const Home = () => {
     const router = useRouter();
     const { data: history = {} } = useGetProgressHistory();
+    const { data: rewardTotals } = useGetRewardTotals();
     const inviteToSignIn = useInviteToSignIn();
 
     const isTrainingDoneToday = history[toDateKey(new Date())]?.isDailySessionCompleted ?? false;
@@ -39,10 +41,15 @@ export const Home = () => {
     return (
         <TitleScene
             onLayout={inviteToSignIn}
-            renderSideButton={({ sideButtonSize }) => (
-                <GoogleAccountButton size={sideButtonSize} onPress={() => router.push("/google-account")} />
-            )}
-            renderMenu={({ mainButtonHeight, secondaryButtonHeight, sideButtonSize, buttonGap }) => (
+            renderHeader={() =>
+                rewardTotals ? (
+                    <PlayerStatusBar
+                        playerLevel={getPlayerLevel(rewardTotals.experience)}
+                        peanuts={rewardTotals.peanuts}
+                    />
+                ) : null
+            }
+            renderMenu={({ mainButtonHeight, secondaryButtonHeight, buttonGap }) => (
                 <View className="w-full" style={{ maxWidth: MAX_MENU_WIDTH, gap: buttonGap }}>
                     <View className="self-center" style={{ width: MAIN_BUTTON_WIDTH }}>
                         <Button
@@ -55,52 +62,25 @@ export const Home = () => {
                         </Button>
                     </View>
 
-                    <View className="flex-row items-center" style={{ gap: buttonGap }}>
-                        <View style={{ width: sideButtonSize }}>
-                            <IconButton
-                                icon={Settings}
-                                hasFilledIcon
-                                accessibilityLabel="Ajustes"
-                                size={sideButtonSize}
-                                depth={BUTTON_DEPTH}
-                                onPress={() => router.push("/settings")}
-                                testID="home-settings"
-                            />
-                        </View>
-
-                        <View className="flex-1" style={{ gap: buttonGap }}>
-                            <Button
-                                height={secondaryButtonHeight}
-                                onPress={() => router.push("/games")}
-                                testID="home-games"
-                            >
-                                Jogos
-                            </Button>
-                            <Button
-                                height={secondaryButtonHeight}
-                                onPress={() => router.push("/progress")}
-                                testID="home-progress"
-                            >
-                                Evolução
-                            </Button>
-                        </View>
-
-                        <View style={{ width: sideButtonSize }}>
-                            {CAN_EXIT_APP ? (
-                                <IconButton
-                                    icon={DoorOpen}
-                                    hasFilledIcon
-                                    accessibilityLabel="Sair"
-                                    size={sideButtonSize}
-                                    depth={BUTTON_DEPTH}
-                                    onPress={() => router.push("/exit")}
-                                    testID="home-exit"
-                                />
-                            ) : null}
-                        </View>
+                    <View className="self-center" style={{ width: SECONDARY_BUTTONS_WIDTH, gap: buttonGap }}>
+                        <Button
+                            height={secondaryButtonHeight}
+                            onPress={() => router.push("/games")}
+                            testID="home-games"
+                        >
+                            Jogos
+                        </Button>
+                        <Button
+                            height={secondaryButtonHeight}
+                            onPress={() => router.push("/progress")}
+                            testID="home-progress"
+                        >
+                            Evolução
+                        </Button>
                     </View>
                 </View>
             )}
+            renderBottomBar={({ bottomBarIconSize }) => <HomeBottomBar iconSize={bottomBarIconSize} />}
         />
     );
 };

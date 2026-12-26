@@ -1,6 +1,8 @@
 import { useState } from "react";
 
-import { useSaveGameLevel } from "@/services";
+import { useGrantReward, useSaveGameLevel } from "@/services";
+
+import { getRoundReward } from "@/features/rewards";
 
 import { type IAdaptiveLevelStep, clampLevelState, getNextLevelStep } from "./adaptive-level";
 import { addRoundToLevelProgress, applyChosenLevelRound, isLevelUnlocked, isPerfectRound } from "./level-progress";
@@ -21,10 +23,11 @@ interface IUseGameLevelOptions {
  *
  * @returns The level of the next round, the saved progress (stars and
  *          unlocked levels), `chooseLevel` and `registerRoundResult`, which
- *          applies the stars of a finished round.
+ *          applies the stars of a finished round and gives its reward.
  */
 export const useGameLevel = ({ gameId, savedLevelState, maxLevel, canChooseLevel }: IUseGameLevelOptions) => {
     const saveGameLevel = useSaveGameLevel();
+    const grantReward = useGrantReward();
 
     const [levelStep, setLevelStep] = useState<IAdaptiveLevelStep>(() => ({
         levelState: clampLevelState(savedLevelState, maxLevel),
@@ -45,6 +48,8 @@ export const useGameLevel = ({ gameId, savedLevelState, maxLevel, canChooseLevel
     };
 
     const registerRoundResult = (roundStars: number) => {
+        grantReward(getRoundReward({ level, stars: roundStars, isVictory: isPerfectRound(roundStars) }));
+
         if (canChooseLevel) {
             const chosenLevelRound = applyChosenLevelRound(levelState, level, roundStars, maxLevel);
 

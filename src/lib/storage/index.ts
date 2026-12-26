@@ -1,6 +1,7 @@
 export { DEFAULT_GAME_LEVELS, completeGameLevels } from "./game-level-state";
 export { getGameLevels, saveGameLevel } from "./game-levels";
 export { getProgressHistory, recordRound, markDailySessionCompleted } from "./progress";
+export { addReward, addRewardAmounts, getRewardTotals, sumRewards } from "./rewards";
 export { mergeRemoteSaveIntoLocal, resetAllProgress } from "./player-save";
 export { keepHistorySince } from "./player-save-merge";
 export {

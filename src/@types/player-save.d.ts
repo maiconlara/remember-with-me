@@ -9,5 +9,6 @@ type TSavedGameLevels = Partial<Record<TGameId, Partial<TGameLevelState>>>;
 type TPlayerSave = {
     gameLevels: TSavedGameLevels;
     progress: TProgressHistory;
+    rewards: TRewardsByPhone;
     resetAt: number;
 };

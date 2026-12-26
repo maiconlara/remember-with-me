@@ -68,6 +68,23 @@ Cada rodada vale de 1 a 3 estrelas: 3 sem nenhum erro, 2 com um erro só e 1 por
 
 Cada nível guarda o melhor resultado, e com 2 estrelas o nível seguinte abre. Errar nunca tira estrelas nem fecha níveis. Quando a rodada abre o próximo nível, o botão **Próximo nível** leva direto a ele, e o botão **Níveis** volta para a grade. As rodadas do Treino também valem estrelas.
 
+### Amendoins e experiência
+
+Cada rodada terminada dá um prêmio, tanto em Jogos como no Treino:
+
+| Prêmio          | Quando ganha                         | Quanto                                                                         |
+| --------------- | ------------------------------------ | ------------------------------------------------------------------------------ |
+| **Amendoins**   | Só na vitória (rodada de 3 estrelas) | 10 no nível 1 do jogo e mais 2 a cada nível: 12 no nível 2, até 28 no nível 10 |
+| **Experiência** | Em toda rodada terminada             | 10 pontos por estrela                                                          |
+
+A experiência faz subir o nível do jogador, que aparece dentro da estrela verde e não muda a dificuldade dos jogos. O primeiro nível pede 100 pontos, e cada um dos seguintes pede 50 a mais que o anterior.
+
+O nível do jogador, a barra de experiência e o total de amendoins ficam no topo da tela inicial e do resultado de cada rodada. Na vitória, os amendoins saltam do cartão e caem um a um no contador, com som e vibração. Depois a barra de experiência enche e, se chegar ao fim, a estrela sobe de nível com outro som. Se o celular estiver configurado para reduzir animações, os valores finais aparecem direto.
+
+A barra de baixo da tela inicial leva para a Conta, a Loja, os Ajustes e, no Android, a saída do jogo. A loja ainda não existe: o botão abre um aviso de que ela chega em breve.
+
+As regras ficam em `src/features/rewards/round-reward.ts` e `src/features/rewards/player-level.ts`.
+
 ### Evolução
 
 A tela **Evolução** mostra:
@@ -83,29 +100,29 @@ Na Evolução, o jogador gera uma imagem no tamanho dos Stories e do Status (108
 
 ### Progresso guardado na conta Google
 
-No app do celular, quem ainda não entrou vê uma janela com o botão **Continuar com o Google** ao abrir o jogo. Se a pessoa tocar em **Agora não**, a janela só volta a abrir sozinha depois de 7 dias. O botão redondo do Google, à esquerda na tela inicial, abre a mesma janela a qualquer momento: sem login, ele tem um balão escrito "Entrar"; com login, ganha um sinal de certo e mostra qual conta está conectada. O cartão da tela de Evolução também permite entrar, sair e apagar a conta. Depois de entrar, os níveis, as estrelas e o histórico ganham uma cópia na conta Google da pessoa. Se ela trocar de celular ou reinstalar o app, é só entrar com a mesma conta para continuar de onde parou.
+No app do celular, quem ainda não entrou vê uma janela com o botão **Continuar com o Google** ao abrir o jogo. Se a pessoa tocar em **Agora não**, a janela só volta a abrir sozinha depois de 7 dias. O botão **Conta**, na barra de baixo da tela inicial, abre a mesma janela a qualquer momento. Com a conta conectada, a janela mostra o nome e o e-mail; sem login, convida a pessoa a entrar. O cartão da tela de Evolução também permite entrar, sair e apagar a conta. Depois de entrar, os níveis, as estrelas, os amendoins, a experiência e o histórico ganham uma cópia na conta Google da pessoa. Se ela trocar de celular ou reinstalar o app, é só entrar com a mesma conta para continuar de onde parou.
 
 - O jogo continua salvando tudo no aparelho, como antes. A cópia na conta é atualizada alguns minutos depois de cada rodada, ao terminar o treino do dia e quando o app vai para o segundo plano.
 - Sem internet, nada se perde: a cópia é enviada sozinha quando a internet voltar.
-- Com dois celulares na mesma conta, as cópias se juntam: as estrelas e os níveis abertos ficam com o melhor dos dois, e os dias jogados em cada um aparecem na Evolução.
+- Com dois celulares na mesma conta, as cópias se juntam: as estrelas e os níveis abertos ficam com o melhor dos dois, e os dias jogados em cada um aparecem na Evolução. Os amendoins e a experiência ganhos em cada celular são somados.
 - Depois de 3 treinos concluídos, a tela de fim do treino convida a pessoa a entrar, se ela ainda não entrou.
 - Se a conta for apagada pelo site ou em outro celular, o jogo percebe na próxima vez que guardar o progresso, sai da conta sozinho e não envia a cópia de novo.
 - No cartão da Evolução dá para sair da conta ou apagar a conta. Apagar a conta remove a cópia guardada na internet, e o progresso continua no aparelho.
-- Apagar o histórico na Evolução também apaga a cópia da conta, em todos os celulares.
+- Apagar o histórico na Evolução também zera os amendoins e a experiência e apaga a cópia da conta, em todos os celulares.
 
-O login não aparece na versão web nem no Expo Go, que não têm o Firebase. Veja [Login e cópia do progresso](#login-e-cópia-do-progresso-firebase) para configurar.
+O login não aparece na versão web nem no Expo Go, que não têm o Firebase. Neles, o botão **Conta** só avisa que o progresso está salvo no aparelho. Veja [Login e cópia do progresso](#login-e-cópia-do-progresso-firebase) para configurar.
 
 ### Ajustes
 
-O botão de engrenagem na tela inicial abre os **Ajustes**, com dois controles deslizantes: um para o volume da música de fundo e outro para o som dos botões. A música começa baixa para não atrapalhar, toca mesmo com o celular no silencioso e pode ser desligada levando o controle até o fim. A mesma janela avisa que o jogo não é um tratamento médico e não faz diagnóstico.
+O botão de engrenagem na tela inicial abre os **Ajustes**, com dois controles deslizantes: um para o volume da música de fundo e outro para os sons do jogo (os botões e os prêmios). A música começa baixa para não atrapalhar, toca mesmo com o celular no silencioso e pode ser desligada levando o controle até o fim. A mesma janela avisa que o jogo não é um tratamento médico e não faz diagnóstico.
 
-Cada toque num botão ou numa peça dos jogos faz um "bloop" curto e macio, com uma leve vibração no celular. O som começa no meio do controle, e ao soltar o controle ele toca uma vez no volume escolhido. Com o controle todo para a esquerda, os toques ficam em silêncio.
+Cada toque num botão ou numa peça dos jogos faz um "bloop" curto e macio, com uma leve vibração no celular. O som começa no meio do controle, e ao soltar o controle ele toca uma vez no volume escolhido. Com o controle todo para a esquerda, os toques e os prêmios ficam em silêncio.
 
 ### Privacidade
 
-Tudo fica salvo no próprio aparelho: níveis, histórico e ajustes. Sem entrar com o Google, o app não envia dados para nenhum servidor.
+Tudo fica salvo no próprio aparelho: níveis, amendoins, experiência, histórico e ajustes. Sem entrar com o Google, o app não envia dados para nenhum servidor.
 
-Quem entra com a conta Google guarda uma cópia dos níveis, das estrelas e do histórico de jogo (rodadas, acertos e tempos de cada dia) no Firebase, do Google. O Firebase também guarda o nome, o e-mail e o endereço da foto de perfil da conta. Os ajustes de volume não vão para a nuvem. Cada pessoa só consegue ler e gravar a própria cópia, como manda o arquivo `firestore.rules`.
+Quem entra com a conta Google guarda uma cópia dos níveis, das estrelas, dos amendoins, da experiência e do histórico de jogo (rodadas, acertos e tempos de cada dia) no Firebase, do Google. O Firebase também guarda o nome, o e-mail e o endereço da foto de perfil da conta. Os ajustes de volume não vão para a nuvem. Cada pessoa só consegue ler e gravar a própria cópia, como manda o arquivo `firestore.rules`.
 
 O histórico pode ser apagado a qualquer momento na tela de Evolução, e a conta pode ser apagada no cartão **Progresso guardado**, na mesma tela, ou pela página `site/apagar-conta.html`, mesmo sem o jogo instalado. A política de privacidade fica em `site/privacidade.html`, com um link nos Ajustes.
 
@@ -235,10 +252,10 @@ Antes do primeiro envio, registre um app da Web nas configurações do projeto d
 ```text
 src/
 ├── app/          Telas, uma por rota do Expo Router (home, jogos, treino, evolução, ajustes)
-├── features/     Cada parte do app: home, games, games-menu, session, progress, settings, cloud-save
+├── features/     Cada parte do app: home, games, games-menu, rewards, shop, session, progress, settings, cloud-save
 ├── shared/       Componentes, ilustrações, hooks e utilitários usados em vários lugares
 ├── services/     Hooks do TanStack Query que leem e gravam os dados
-├── lib/          Armazenamento no aparelho, cópia na nuvem, música de fundo, vibração e pré-carregamento de imagens
+├── lib/          Armazenamento no aparelho, cópia na nuvem, música de fundo, sons, vibração e pré-carregamento de imagens
 ├── providers/    Inicialização do app e tela de carregamento
 ├── assets/       Arte, fotos dos rostos, ilustrações, fontes, marca e música
 └── @types/       Tipos globais do jogo, da evolução e dos ajustes
@@ -264,4 +281,4 @@ A pasta `store/` tem as imagens nos tamanhos que cada loja pede:
 
 Jogo desenvolvido por [Maicon Lara](https://www.instagram.com/maiconlara1/), assets por Google Gemini.
 
-A música de fundo é uma faixa gratuita (`src/assets/audio/cyberwave-orchestra-puzzle-game-loop.mp3`). O som dos botões (`src/assets/audio/tap-bloop.wav`) foi criado para o jogo. Ele tem silêncio no final de propósito: sons com menos de 1 segundo, deixados prontos para tocar, saem mudos no Android.
+A música de fundo é uma faixa gratuita (`src/assets/audio/cyberwave-orchestra-puzzle-game-loop.mp3`). O som dos botões (`src/assets/audio/tap-bloop.wav`), o da chuva de amendoins (`src/assets/audio/peanut-shower.wav`) e o de subir de nível (`src/assets/audio/level-up.wav`) foram criados para o jogo. Na chuva, cada amendoim tem o seu "bloop", um pouco mais agudo que o anterior, no instante em que cai no contador, então os tempos do arquivo e de `src/features/rewards/peanut-shower-timing.ts` precisam mudar juntos. O som dos botões tem silêncio no final de propósito: sons com menos de 1 segundo, deixados prontos para tocar, saem mudos no Android.
