@@ -1,4 +1,7 @@
+import { type TOutfitItemId, keepOwnedPieces } from "@/shared/outfits";
+
 import { completeLevelState } from "./game-level-state";
+import { NO_SAVED_OUTFITS } from "./outfits";
 
 /**
  * Tells whether data saved at `updatedAt` survives the last erase of the
@@ -106,6 +109,13 @@ const mergeDayLogs = (
     return {
         dateKey: keptLocalDay.dateKey,
         isDailySessionCompleted: keptLocalDay.isDailySessionCompleted || keptRemoteDay.isDailySessionCompleted,
+        completedTrainingSteps: Math.max(
+            keptLocalDay.completedTrainingSteps ?? 0,
+            keptRemoteDay.completedTrainingSteps ?? 0,
+        ),
+        hasReceivedTrainingPrize: Boolean(
+            keptLocalDay.hasReceivedTrainingPrize || keptRemoteDay.hasReceivedTrainingPrize,
+        ),
         games,
         updatedAt: Math.max(keptLocalDay.updatedAt ?? 0, keptRemoteDay.updatedAt ?? 0),
     };
@@ -158,6 +168,51 @@ export const mergeRewardsByPhone = (
     }
 
     return mergedRewards;
+};
+
+/**
+ * Joins the accessories bought on both copies. One that is on both was paid
+ * once, on the day it was first bought.
+ */
+const mergePurchases = (
+    localPurchases: TPurchasesByItem,
+    remotePurchases: TPurchasesByItem,
+    resetAt: number,
+): TPurchasesByItem => {
+    const itemIds = Object.keys({ ...localPurchases, ...remotePurchases }) as TOutfitItemId[];
+    const mergedPurchases: TPurchasesByItem = {};
+
+    for (const itemId of itemIds) {
+        const [firstPurchase] = [localPurchases[itemId], remotePurchases[itemId]]
+            .filter((purchase) => purchase !== undefined)
+            .filter(({ boughtAt }) => isSavedAfterReset(boughtAt, resetAt))
+            .sort((purchase, otherPurchase) => purchase.boughtAt - otherPurchase.boughtAt);
+        if (firstPurchase) mergedPurchases[itemId] = firstPurchase;
+    }
+
+    return mergedPurchases;
+};
+
+/**
+ * Merges the accessories saved on the phone with the ones from the cloud:
+ * every one bought on either copy, with the elephant dressed as the player
+ * left it last.
+ *
+ * @param resetAt - Last erase of the history known by either copy.
+ */
+export const mergeSavedOutfits = (
+    localOutfits: TSavedOutfits,
+    remoteOutfits: TSavedOutfits,
+    resetAt: number,
+): TSavedOutfits => {
+    const purchasesByItem = mergePurchases(localOutfits.purchasesByItem, remoteOutfits.purchasesByItem, resetAt);
+    const latestOutfits =
+        remoteOutfits.wornOutfitUpdatedAt > localOutfits.wornOutfitUpdatedAt ? remoteOutfits : localOutfits;
+    const { wornOutfit, wornOutfitUpdatedAt } = isSavedAfterReset(latestOutfits.wornOutfitUpdatedAt, resetAt)
+        ? latestOutfits
+        : NO_SAVED_OUTFITS;
+
+    return { purchasesByItem, wornOutfit: keepOwnedPieces(wornOutfit, purchasesByItem), wornOutfitUpdatedAt };
 };
 
 /**

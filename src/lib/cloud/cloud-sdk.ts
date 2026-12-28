@@ -1,4 +1,6 @@
-import Constants, { ExecutionEnvironment } from "expo-constants";
+import { isRunningInExpoGo } from "expo";
+
+import Constants from "expo-constants";
 
 /**
  * Native libraries behind the cloud copy of the progress.
@@ -25,8 +27,7 @@ const readGoogleWebClientId = (): string | null => {
  * the native Firebase libraries, and builds made without
  * `google-services.json` have no Firebase project to talk to.
  */
-export const isCloudSaveConfigured = (): boolean =>
-    Constants.executionEnvironment !== ExecutionEnvironment.StoreClient && readGoogleWebClientId() !== null;
+export const isCloudSaveConfigured = (): boolean => !isRunningInExpoGo() && readGoogleWebClientId() !== null;
 
 const importCloudSdk = async (): Promise<ICloudSdk | null> => {
     const googleWebClientId = readGoogleWebClientId();

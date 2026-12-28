@@ -1,15 +1,16 @@
 import type { ReactNode } from "react";
 
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 
-import type { LucideIcon } from "lucide-react-native";
+import { X } from "lucide-react-native";
 import Animated, { type CSSAnimationKeyframes } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { colors } from "@/shared/utils";
+import { GOLDEN_TITLE_PLATE_HEIGHT, GoldenTitlePlate } from "./golden-title-plate";
+import { IconButton } from "./ui/icon-button";
+import { WoodenFrame } from "./wooden-frame";
 
 interface IGameModalProps {
-    icon: LucideIcon;
     title: string;
     onClose: () => void;
     closeLabel: string;
@@ -18,6 +19,12 @@ interface IGameModalProps {
 
 const MAX_CARD_WIDTH = 420;
 const MIN_SCREEN_MARGIN = 16;
+const FRAME_TOP = 32;
+const PLATE_SIDE_INSET = 50;
+const CLOSE_BUTTON_TOP = 16;
+const CLOSE_BUTTON_RIGHT = -8;
+const CLOSE_BUTTON_SIZE = 50;
+const CONTENT_PADDING_TOP = GOLDEN_TITLE_PLATE_HEIGHT - FRAME_TOP + 8;
 
 const CARD_POP_IN: CSSAnimationKeyframes = {
     from: { opacity: 0, transform: [{ scale: 0.9 }] },
@@ -25,13 +32,14 @@ const CARD_POP_IN: CSSAnimationKeyframes = {
 };
 
 /**
- * Cartoon window over a dimmed screen, with a round icon and a title on top.
- * Tapping the dimmed area outside the card calls `onClose`. On small or
- * rotated screens, or with large system text, the card content scrolls.
+ * Cartoon window over a dimmed screen: a wooden frame with the title on a
+ * golden plate and a red button that closes it. Tapping the dimmed area outside
+ * the frame also calls `onClose`. On small or rotated screens, or with large
+ * system text, the content scrolls.
  *
- * @param closeLabel - What a screen reader says for the dimmed area.
+ * @param closeLabel - What a screen reader says for the close button.
  */
-export const GameModal = ({ icon: Icon, title, onClose, closeLabel, children }: IGameModalProps) => {
+export const GameModal = ({ title, onClose, closeLabel, children }: IGameModalProps) => {
     const insets = useSafeAreaInsets();
 
     return (
@@ -43,10 +51,11 @@ export const GameModal = ({ icon: Icon, title, onClose, closeLabel, children }: 
             }}
         >
             <Pressable
-                className="absolute inset-0 bg-[#2A1608]/60"
+                className="absolute inset-0 bg-[#281002]/60"
                 onPress={onClose}
-                accessibilityRole="button"
-                accessibilityLabel={closeLabel}
+                accessible={false}
+                aria-hidden
+                tabIndex={-1}
             />
 
             <Animated.View
@@ -55,31 +64,36 @@ export const GameModal = ({ icon: Icon, title, onClose, closeLabel, children }: 
                     width: "100%",
                     maxWidth: MAX_CARD_WIDTH,
                     flexShrink: 1,
+                    paddingTop: FRAME_TOP,
                     animationName: CARD_POP_IN,
                     animationDuration: "220ms",
                     animationTimingFunction: "ease-out",
                 }}
             >
-                <View className="shrink overflow-hidden rounded-[28px] border-[3px] border-outline bg-[#FFF8EC]">
+                <WoodenFrame>
                     <ScrollView
                         className="grow-0"
-                        contentContainerClassName="gap-6 px-6 pb-6 pt-5"
+                        contentContainerClassName="gap-5 px-5 pb-6"
+                        contentContainerStyle={{ paddingTop: CONTENT_PADDING_TOP }}
                         alwaysBounceVertical={false}
                     >
-                        <View className="flex-row items-center gap-3">
-                            <View className="h-14 w-14 items-center justify-center rounded-full border-[3px] border-outline bg-jade">
-                                <Icon size={34} color={colors.outline} fill="#FFF8EC" strokeWidth={2.2} />
-                            </View>
-                            <Text
-                                className="flex-1 font-display text-[28px] leading-8 text-outline"
-                                accessibilityRole="header"
-                            >
-                                {title}
-                            </Text>
-                        </View>
-
                         {children}
                     </ScrollView>
+                </WoodenFrame>
+
+                <View className="absolute top-0" style={{ left: PLATE_SIDE_INSET, right: PLATE_SIDE_INSET }}>
+                    <GoldenTitlePlate title={title} />
+                </View>
+
+                <View className="absolute" style={{ top: CLOSE_BUTTON_TOP, right: CLOSE_BUTTON_RIGHT }}>
+                    <IconButton
+                        icon={X}
+                        tone="red"
+                        size={CLOSE_BUTTON_SIZE}
+                        onPress={onClose}
+                        accessibilityLabel={closeLabel}
+                        testID="window-close"
+                    />
                 </View>
             </Animated.View>
         </View>

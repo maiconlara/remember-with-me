@@ -1,47 +1,64 @@
-import { Text, View, useWindowDimensions } from "react-native";
+import { useState } from "react";
 
-import { PageLayout } from "@/shared/components";
-import { getGridCellWidth } from "@/shared/hooks";
+import { View, useWindowDimensions } from "react-native";
+
+import { getGridCellWidth, useContentWidth } from "@/shared/hooks";
 
 import { useGetGameLevels } from "@/services";
 
-import { GAME_ORDER } from "@/features/games/shared";
+import { GAME_ORDER, countEarnedStars } from "@/features/games/shared";
+import { MainScreenLayout } from "@/features/main-tabs";
 
 import { GameCard } from "./game-card";
+import { GAME_CARD, getCoverHeight } from "./game-card-measures";
 
-const SCREEN_PADDING = 24;
-const MAX_CONTENT_WIDTH = 712;
-const CARD_GAP = 16;
+const COLUMN_GAP = 12;
+const ROW_GAP = 12;
 const MAX_CARD_WIDTH = 300;
-const MIN_WIDTH_FOR_ONE_ROW = 600;
+const ESTIMATED_CHROME_HEIGHT = 220;
+const MIN_WIDTH_FOR_ONE_ROW = 640;
 
 /**
- * Free play page: every game as a painted card, to play any time.
+ * Free play screen: every game as a painted card with its stars, to play any
+ * time. The covers grow with the screen, so the four games are seen at once.
  */
 export const GamesMenu = () => {
     const { data: gameLevels } = useGetGameLevels();
-    const { width: windowWidth } = useWindowDimensions();
+    const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+    const contentWidth = useContentWidth();
+    const [contentAreaHeight, setContentAreaHeight] = useState<number | null>(null);
 
-    const contentWidth = Math.min(windowWidth - SCREEN_PADDING * 2, MAX_CONTENT_WIDTH);
-    const columns = contentWidth >= MIN_WIDTH_FOR_ONE_ROW ? GAME_ORDER.length : 2;
-    const cardWidth = getGridCellWidth(contentWidth, columns, CARD_GAP, MAX_CARD_WIDTH);
+    const isWideAndShort = windowWidth > windowHeight && contentWidth >= MIN_WIDTH_FOR_ONE_ROW;
+    const columns = isWideAndShort ? GAME_ORDER.length : 2;
+    const cardWidth = getGridCellWidth(contentWidth, columns, COLUMN_GAP, MAX_CARD_WIDTH);
+    const coverHeight = getCoverHeight({
+        cardWidth,
+        rows: GAME_ORDER.length / columns,
+        rowGap: ROW_GAP,
+        availableHeight: contentAreaHeight ?? windowHeight - ESTIMATED_CHROME_HEIGHT,
+    });
 
     return (
-        <PageLayout title="Jogos">
-            <Text className="mb-5 font-medium text-[17px] leading-6 text-ink-soft">
-                Escolha um jogo e o nível. Cada rodada vale até 3 estrelas.
-            </Text>
-
-            <View className="flex-row flex-wrap" style={{ gap: CARD_GAP }}>
+        <MainScreenLayout screenTab="games" onContentAreaHeightChange={setContentAreaHeight}>
+            <View
+                className="flex-1 flex-row flex-wrap content-center justify-center self-center"
+                style={{
+                    columnGap: COLUMN_GAP,
+                    rowGap: ROW_GAP + GAME_CARD.pillRise,
+                    paddingTop: GAME_CARD.pillRise,
+                    width: cardWidth * columns + COLUMN_GAP * (columns - 1),
+                }}
+            >
                 {GAME_ORDER.map((gameId) => (
                     <GameCard
                         key={gameId}
                         gameId={gameId}
-                        level={gameLevels?.[gameId].highestUnlockedLevel ?? 1}
+                        earnedStars={gameLevels ? countEarnedStars(gameLevels[gameId]) : 0}
                         width={cardWidth}
+                        coverHeight={coverHeight}
                     />
                 ))}
             </View>
-        </PageLayout>
+        </MainScreenLayout>
     );
 };

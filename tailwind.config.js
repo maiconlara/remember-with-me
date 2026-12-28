@@ -1,12 +1,13 @@
 /** @type {import('tailwindcss').Config} */
 const theme = {
     fontFamily: {
-        sans: ["PlusJakartaSans_400Regular"],
-        medium: ["PlusJakartaSans_500Medium"],
-        semibold: ["PlusJakartaSans_600SemiBold"],
-        bold: ["PlusJakartaSans_700Bold"],
-        display: ["Fredoka_700Bold"],
-        rounded: ["Fredoka_600SemiBold"],
+        sans: ["DynaPuff_500Medium"],
+        medium: ["DynaPuff_500Medium"],
+        semibold: ["DynaPuff_600SemiBold"],
+        bold: ["DynaPuff_700Bold"],
+        display: ["DynaPuff_700Bold"],
+        rounded: ["DynaPuff_600SemiBold"],
+        counter: ["Fredoka_700Bold"],
     },
     colors: {
         white: "#FFFFFF",

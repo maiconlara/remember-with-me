@@ -2,14 +2,17 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 
 import {
     DEFAULT_GAME_LEVELS,
+    NO_SAVED_OUTFITS,
     QUERY_KEYS,
     flushCloudSync,
     getProgressHistory,
     markDailySessionCompleted,
+    markTrainingPrizeReceived,
     queryClient,
     recordRound,
     requestCloudSync,
     resetAllProgress,
+    saveCompletedTrainingSteps,
     sumRewards,
     syncDailyReminders,
 } from "@/lib";
@@ -21,6 +24,31 @@ export const useGetProgressHistory = () => useQuery({ queryKey: QUERY_KEYS.progr
 export const useRecordRound = () =>
     useMutation({
         mutationFn: recordRound,
+        onSuccess: (history) => {
+            storeProgressInCache(history);
+            requestCloudSync();
+        },
+    });
+
+/**
+ * Saves how many games of today's training are done.
+ */
+export const useSaveCompletedTrainingSteps = () =>
+    useMutation({
+        mutationFn: saveCompletedTrainingSteps,
+        onSuccess: (history) => {
+            storeProgressInCache(history);
+            requestCloudSync();
+        },
+    });
+
+/**
+ * Remembers that the chest of today's training was opened, so its prize is
+ * given only once a day.
+ */
+export const useMarkTrainingPrizeReceived = () =>
+    useMutation({
+        mutationFn: markTrainingPrizeReceived,
         onSuccess: (history) => {
             storeProgressInCache(history);
             requestCloudSync();
@@ -43,8 +71,9 @@ export const useMarkDailySessionCompleted = () =>
     });
 
 /**
- * Erases the history, the levels and the rewards, here and in the cloud copy.
- * Today's noon reminder comes back, since the training of today is erased too.
+ * Erases the history, the levels, the rewards and the accessories, here and in
+ * the cloud copy. Today's noon reminder comes back, since the training of today
+ * is erased too.
  */
 export const useResetAllProgress = () =>
     useMutation({
@@ -53,6 +82,7 @@ export const useResetAllProgress = () =>
             storeProgressInCache({});
             queryClient.setQueryData(QUERY_KEYS.gameLevels, DEFAULT_GAME_LEVELS);
             queryClient.setQueryData(QUERY_KEYS.rewardTotals, sumRewards({}));
+            queryClient.setQueryData(QUERY_KEYS.outfits, NO_SAVED_OUTFITS);
             void syncDailyReminders();
             void flushCloudSync();
         },

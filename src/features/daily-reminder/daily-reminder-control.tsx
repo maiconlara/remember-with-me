@@ -1,12 +1,9 @@
 import { Linking, Text, View } from "react-native";
 
-import { BellRing } from "lucide-react-native";
-
 import { DAILY_REMINDER_HOUR, DEFAULT_APP_SETTINGS, isDailyReminderAvailable } from "@/lib";
 
-import { PressableScale, SectionLabel } from "@/shared/components";
+import { ArtPicture, PressableScale, SectionLabel, WindowCard } from "@/shared/components";
 import { Button, ToggleSwitch } from "@/shared/components/ui";
-import { colors } from "@/shared/utils";
 
 import {
     useDisableDailyReminder,
@@ -15,12 +12,14 @@ import {
     useGetNotificationPermission,
 } from "@/services";
 
+const ICON_SIZE = 38;
+
 const openPhoneSettings = () => {
     Linking.openSettings().catch(() => undefined);
 };
 
 /**
- * Switch of the noon reminder in the settings window. The whole card toggles
+ * Switch of the noon reminder in the settings window. The whole row toggles
  * it. When the reminder is on but the phone blocks the game's notifications,
  * it says so and offers to open the phone settings. Hidden where reminders are
  * not available, such as the web version.
@@ -46,39 +45,30 @@ export const DailyReminderControl = () => {
     };
 
     return (
-        <View className="gap-3 rounded-[22px] border-2 border-[#EAD7B7] bg-white/70 p-4">
+        <WindowCard className="gap-3">
             <PressableScale
                 onPress={toggleReminder}
                 isDisabled={isSaving}
                 hasTapFeedback
                 accessibilityRole="switch"
                 accessibilityState={{ checked: isReminderEnabled, disabled: isSaving }}
-                accessibilityLabel="Lembrete do treino"
-                className="gap-1"
+                accessibilityLabel={`Lembrete do treino, todo dia, às ${DAILY_REMINDER_HOUR} horas`}
+                className="flex-row items-center gap-3"
                 testID="daily-reminder-switch"
             >
-                <View className="flex-row items-center gap-2">
-                    <BellRing size={22} color={colors.outline} strokeWidth={2.6} />
-                    <SectionLabel className="flex-1">Lembrete do treino</SectionLabel>
-                    <Text className="font-rounded text-xl text-jade-deep" testID="daily-reminder-state">
-                        {isReminderEnabled ? "Ligado" : "Desligado"}
+                <ArtPicture artName="bellIcon" size={ICON_SIZE} />
+                <View className="flex-1">
+                    <SectionLabel>Lembrete</SectionLabel>
+                    <Text className="font-medium text-base leading-5 text-outline">
+                        todo dia, às {DAILY_REMINDER_HOUR}h
                     </Text>
                 </View>
-
-                <View className="flex-row items-center gap-3">
-                    <Text className="flex-1 font-medium text-base leading-[22px] text-ink-soft">
-                        Avisa às {DAILY_REMINDER_HOUR}h nos dias em que o treino ainda não foi feito.
-                    </Text>
-                    <ToggleSwitch isOn={isReminderEnabled} />
-                </View>
+                <ToggleSwitch isOn={isReminderEnabled} />
             </PressableScale>
 
             {isBlockedByPhone ? (
-                <View className="gap-3">
-                    <Text
-                        className="font-semibold text-base leading-[22px] text-red-400"
-                        testID="daily-reminder-blocked"
-                    >
+                <View className="gap-3 pb-1">
+                    <Text className="font-semibold text-base leading-5 text-outline" testID="daily-reminder-blocked">
                         O celular está bloqueando os avisos do jogo. Libere as notificações nos ajustes do celular.
                     </Text>
                     <Button
@@ -91,6 +81,6 @@ export const DailyReminderControl = () => {
                     </Button>
                 </View>
             ) : null}
-        </View>
+        </WindowCard>
     );
 };

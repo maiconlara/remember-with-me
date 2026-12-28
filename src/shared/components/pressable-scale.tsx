@@ -13,6 +13,7 @@ interface IPressableScaleProps {
     scaleTo?: number;
     hasTapFeedback?: boolean;
     accessibilityLabel?: string;
+    accessibilityHint?: string;
     accessibilityRole?: AccessibilityRole;
     accessibilityState?: AccessibilityState;
     testID?: string;
@@ -36,6 +37,7 @@ export const PressableScale = ({
     scaleTo = 0.97,
     hasTapFeedback = false,
     accessibilityLabel,
+    accessibilityHint,
     accessibilityRole = "button",
     accessibilityState,
     testID,
@@ -58,6 +60,7 @@ export const PressableScale = ({
             accessibilityRole={accessibilityRole}
             accessibilityState={accessibilityState}
             accessibilityLabel={accessibilityLabel}
+            accessibilityHint={accessibilityHint}
             testID={testID}
         >
             {children}

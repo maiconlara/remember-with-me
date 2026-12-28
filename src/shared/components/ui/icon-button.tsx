@@ -1,45 +1,91 @@
-import { View } from "react-native";
+import { Text, View } from "react-native";
 
 import type { LucideIcon } from "lucide-react-native";
 
-import { cn } from "@/shared/utils";
+import { cn, colors } from "@/shared/utils";
 
 import { PressableDepth } from "../pressable-depth";
 
+type TIconButtonTone = "jade" | "red" | "cream";
+
 interface IIconButtonProps {
-    icon: LucideIcon;
+    icon: LucideIcon | string;
     onPress?: () => void;
     accessibilityLabel: string;
+    tone?: TIconButtonTone;
     size?: number;
     depth?: number;
     isDisabled?: boolean;
     testID?: string;
 }
 
-const DEFAULT_SIZE = 52;
+export const ICON_BUTTON_SIZE = 52;
+
 const DEFAULT_DEPTH = 5;
 const ICON_SIZE_RATIO = 0.5;
 const ICON_STROKE_WIDTH = 3.2;
-const ICON_COLOR = "#FFF8EC";
+const SYMBOL_SIZE_RATIO = 0.54;
 const SHINE_SIZE_RATIO = 0.3;
 const SHINE_HEIGHT_RATIO = 0.6;
 const SHINE_OFFSET_RATIO = 0.14;
 
+const FACE_CLASS_NAMES: Record<TIconButtonTone, string> = {
+    jade: "bg-jade",
+    red: "bg-red-300",
+    cream: "bg-[#FFF4DC]",
+};
+
+const EDGE_CLASS_NAMES: Record<TIconButtonTone, string> = {
+    jade: "bg-jade-deep",
+    red: "bg-red-500",
+    cream: "bg-[#E0C08E]",
+};
+
+const ICON_COLORS: Record<TIconButtonTone, string> = {
+    jade: "#FFF8EC",
+    red: "#FFF8EC",
+    cream: colors.outline,
+};
+
 /**
- * Round cartoon button in the green of the logo, holding a single icon drawn
- * as cream lines, such as the arrow that goes back.
+ * Round cartoon button holding a single icon, such as the arrow that goes back.
+ *
+ * @param icon - A line icon, or a character written with the font of the game,
+ *               such as the question mark that opens the help.
+ * @param tone - The green of the logo, cream for the help, or the red kept for
+ *               closing a window.
  */
 export const IconButton = ({
-    icon: Icon,
+    icon,
     onPress,
     accessibilityLabel,
-    size = DEFAULT_SIZE,
+    tone = "jade",
+    size = ICON_BUTTON_SIZE,
     depth = DEFAULT_DEPTH,
     isDisabled = false,
     testID,
 }: IIconButtonProps) => {
     const shineSize = Math.round(size * SHINE_SIZE_RATIO);
     const shineOffset = Math.round(size * SHINE_OFFSET_RATIO);
+
+    const renderIcon = () => {
+        if (typeof icon === "string") {
+            return (
+                <Text
+                    className="font-display text-outline"
+                    style={{ fontSize: Math.round(size * SYMBOL_SIZE_RATIO) }}
+                    allowFontScaling={false}
+                >
+                    {icon}
+                </Text>
+            );
+        }
+
+        const Icon = icon;
+        return (
+            <Icon size={Math.round(size * ICON_SIZE_RATIO)} color={ICON_COLORS[tone]} strokeWidth={ICON_STROKE_WIDTH} />
+        );
+    };
 
     return (
         <PressableDepth
@@ -49,9 +95,9 @@ export const IconButton = ({
             accessibilityLabel={accessibilityLabel}
             radius={size / 2}
             depth={depth}
-            faceClassName="items-center justify-center border-[3px] border-outline bg-jade"
+            faceClassName={cn("items-center justify-center border-[3px] border-outline", FACE_CLASS_NAMES[tone])}
             faceStyle={{ width: size, height: size }}
-            edgeClassName="border-[3px] border-outline bg-jade-deep"
+            edgeClassName={cn("border-[3px] border-outline", EDGE_CLASS_NAMES[tone])}
             className={cn(isDisabled && "opacity-50")}
             testID={testID}
         >
@@ -65,7 +111,7 @@ export const IconButton = ({
                     transform: [{ rotate: "-30deg" }],
                 }}
             />
-            <Icon size={Math.round(size * ICON_SIZE_RATIO)} color={ICON_COLOR} strokeWidth={ICON_STROKE_WIDTH} />
+            {renderIcon()}
         </PressableDepth>
     );
 };

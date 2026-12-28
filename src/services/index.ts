@@ -3,9 +3,19 @@ export {
     useGetProgressHistory,
     useRecordRound,
     useMarkDailySessionCompleted,
+    useMarkTrainingPrizeReceived,
     useResetAllProgress,
+    useSaveCompletedTrainingSteps,
 } from "./use-progress";
 export { useGetRewardTotals, useGrantReward } from "./use-rewards";
+export {
+    useBuyOutfitItem,
+    useGetOutfits,
+    useGetPeanutBalance,
+    useGetSavedOutfits,
+    useTakeOffOutfitItem,
+    useWearOutfitItem,
+} from "./use-outfits";
 export { usePreloadLoadingScreenImages, usePreloadScreenImages, usePreloadGameImages } from "./use-preload-images";
 export {
     useGetAppSettings,

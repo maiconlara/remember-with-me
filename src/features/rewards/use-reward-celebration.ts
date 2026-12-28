@@ -8,12 +8,18 @@ import { playLevelUpSound, playPeanutShowerSound, playSuccessHaptic, playTapHapt
 
 import { useScheduledTimeouts } from "@/shared/hooks";
 
-import { useGetRewardTotals } from "@/services";
+import { useGetPeanutBalance, useGetRewardTotals } from "@/services";
 
 import type { IPeanutFlightPath, IPoint } from "./flying-peanuts";
 import { FLYING_PEANUT_COUNT, getPeanutLandingMs } from "./peanut-shower-timing";
 import { type IPlayerLevel, getExperienceBarSteps, getPlayerLevel } from "./player-level";
 import { EXPERIENCE_FILL_MS } from "./player-status-bar";
+
+interface IUseRewardCelebrationOptions {
+    reward: TRewardAmounts;
+    startDelayMs: number;
+    isRewardSaved: boolean;
+}
 
 interface IMeasuredFrame extends IPoint {
     width: number;
@@ -23,6 +29,7 @@ interface IMeasuredFrame extends IPoint {
 const CHIPS_POP_IN_MS = 520;
 const PAUSE_BEFORE_EXPERIENCE_MS = 160;
 const EMPTY_BAR_MS = 90;
+const NO_REWARD: TRewardAmounts = { peanuts: 0, experience: 0 };
 
 const measureFrame = (viewRef: RefObject<HostInstance | null>): Promise<IMeasuredFrame | null> =>
     new Promise((resolve) => {
@@ -39,25 +46,33 @@ const getCenterInside = (frame: IMeasuredFrame, stage: IMeasuredFrame): IPoint =
 });
 
 /**
- * Runs the show at the end of a round. The reward is already saved, so the
- * counters start from what the player had before it: the peanuts burst out of
- * the card and fall one by one into the counter, with sound and vibration,
- * then the experience bar fills and, if it gets to the end, the player goes
- * up a level. Phones set to reduce motion skip straight to the final amounts.
+ * Runs the show of a reward. The counters start from what the player had
+ * before it: the peanuts burst out of the card and fall one by one into the
+ * counter, with sound and vibration, then the experience bar fills and, if it
+ * gets to the end, the player goes up a level. Phones set to reduce motion skip
+ * straight to the final amounts.
  *
- * @param reward - What the round gave.
+ * @param options.reward - What the player won.
+ * @param options.startDelayMs - How long the show waits before the chips pop in.
+ * @param options.isRewardSaved - Whether the totals already count the reward
+ *             when the screen opens, as they do after a round.
  * @returns Refs of the views the peanuts fly between, the amounts to show at
- *          each moment and `startCelebration`, for the `onLayout` of the stage.
+ *          each moment and `startCelebration`, which runs only once.
  */
-export const useRewardCelebration = (reward: TRewardAmounts) => {
+export const useRewardCelebration = ({ reward, startDelayMs, isRewardSaved }: IUseRewardCelebrationOptions) => {
     const { data: rewardTotals = reward } = useGetRewardTotals();
+    const peanutBalance = useGetPeanutBalance();
     const { scheduleTimeout } = useScheduledTimeouts();
     const isMotionReduced = useReducedMotion();
 
-    const [totalsBefore] = useState<TRewardAmounts>(() => ({
-        peanuts: Math.max(rewardTotals.peanuts - reward.peanuts, 0),
-        experience: Math.max(rewardTotals.experience - reward.experience, 0),
-    }));
+    const [totalsBefore] = useState<TRewardAmounts>(() => {
+        const alreadyCounted = isRewardSaved ? reward : NO_REWARD;
+
+        return {
+            peanuts: Math.max(peanutBalance - alreadyCounted.peanuts, 0),
+            experience: Math.max(rewardTotals.experience - alreadyCounted.experience, 0),
+        };
+    });
     const [landedPeanuts, setLandedPeanuts] = useState(0);
     const [playerLevel, setPlayerLevel] = useState<IPlayerLevel>(() => getPlayerLevel(totalsBefore.experience));
     const [flightPath, setFlightPath] = useState<IPeanutFlightPath | null>(null);
@@ -129,17 +144,18 @@ export const useRewardCelebration = (reward: TRewardAmounts) => {
 
         if (isMotionReduced) {
             if (hasPeanuts) playPeanutShowerSound();
-            scheduleTimeout(showFinalAmounts, hasPeanuts ? getPeanutLandingMs(0) : 0);
+            scheduleTimeout(showFinalAmounts, startDelayMs + (hasPeanuts ? getPeanutLandingMs(0) : 0));
             return;
         }
 
+        const chipsShownMs = startDelayMs + CHIPS_POP_IN_MS;
         if (!hasPeanuts) {
-            scheduleExperience(CHIPS_POP_IN_MS);
+            scheduleExperience(chipsShownMs);
             return;
         }
 
-        const lastLandingMs = CHIPS_POP_IN_MS + getPeanutLandingMs(FLYING_PEANUT_COUNT - 1);
-        scheduleTimeout(startPeanutShower, CHIPS_POP_IN_MS);
+        const lastLandingMs = chipsShownMs + getPeanutLandingMs(FLYING_PEANUT_COUNT - 1);
+        scheduleTimeout(startPeanutShower, chipsShownMs);
         scheduleExperience(lastLandingMs + PAUSE_BEFORE_EXPERIENCE_MS);
     };
 
@@ -152,6 +168,7 @@ export const useRewardCelebration = (reward: TRewardAmounts) => {
         playerLevel,
         hasLeveledUp: playerLevel.level > levelBefore,
         landedPeanuts,
+        haveAllPeanutsLanded: landedPeanuts === FLYING_PEANUT_COUNT,
         shownPeanuts: totalsBefore.peanuts + Math.round((reward.peanuts * landedPeanuts) / FLYING_PEANUT_COUNT),
     };
 };

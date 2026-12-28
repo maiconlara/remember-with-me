@@ -6,6 +6,7 @@ export const QUERY_KEYS = {
     gameLevels: ["game-levels"],
     progress: ["progress"],
     rewardTotals: ["reward-totals"],
+    outfits: ["outfits"],
     appSettings: ["app-settings"],
     notificationPermission: ["notification-permission"],
     cloudAccount: ["cloud-account"],

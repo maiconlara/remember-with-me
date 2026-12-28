@@ -2,25 +2,26 @@ import { Text, View } from "react-native";
 
 import { DAILY_REMINDER_HOUR, isDailyReminderAvailable } from "@/lib";
 
-import { SectionLabel } from "@/shared/components";
+import { ArtPicture, NoticeBoard, SectionLabel } from "@/shared/components";
 import { Button } from "@/shared/components/ui";
-import { shadows } from "@/shared/utils";
 
 import { useDisableDailyReminder, useEnableDailyReminder, useGetAppSettings } from "@/services";
 
-const CARD_CLASS_NAME = "w-full gap-3 rounded-[28px] border-[3px] border-outline bg-[#FFF8EC] p-5";
+const ICON_SIZE = 64;
 
-interface IReminderAnswerCardProps {
+interface IReminderAnswerProps {
     message: string;
-    testID: string;
 }
 
-const ReminderAnswerCard = ({ message, testID }: IReminderAnswerCardProps) => (
-    <View className={CARD_CLASS_NAME} style={shadows.card}>
-        <Text className="text-center font-semibold text-lg leading-7 text-jade-deep" testID={testID}>
+const ReminderAnswer = ({ message }: IReminderAnswerProps) => (
+    <NoticeBoard>
+        <Text
+            className="text-center font-semibold text-lg leading-6 text-outline"
+            testID="daily-reminder-invite-answer"
+        >
             {message}
         </Text>
-    </View>
+    </NoticeBoard>
 );
 
 /**
@@ -38,54 +39,53 @@ export const DailyReminderInvite = () => {
 
     if (enableDailyReminder.data !== undefined) {
         return (
-            <ReminderAnswerCard
+            <ReminderAnswer
                 message={
                     enableDailyReminder.data
                         ? `Combinado! Às ${DAILY_REMINDER_HOUR}h o celular avisa nos dias em que o treino ainda não foi feito.`
-                        : "O celular não deixou o jogo mandar avisos. Para liberar, toque na engrenagem da tela inicial."
+                        : "O celular não deixou o jogo mandar avisos. Para liberar, abra Ajustes na barra de baixo."
                 }
-                testID="daily-reminder-invite-answer"
             />
         );
     }
 
     if (disableDailyReminder.isPending || disableDailyReminder.isSuccess) {
-        return (
-            <ReminderAnswerCard
-                message="Tudo bem. Se mudar de ideia, é só ligar o lembrete na engrenagem da tela inicial."
-                testID="daily-reminder-invite-answer"
-            />
-        );
+        return <ReminderAnswer message="Tudo bem. Se mudar de ideia, é só ligar o lembrete em Ajustes." />;
     }
 
     const isAnswering = enableDailyReminder.isPending;
     if (appSettings.dailyReminderChoice !== "undecided" && !isAnswering) return null;
 
     return (
-        <View className={CARD_CLASS_NAME} style={shadows.card}>
-            <View className="gap-1">
-                <SectionLabel>Quer um lembrete?</SectionLabel>
-                <Text className="font-medium text-base leading-[22px] text-ink-soft">
-                    O celular pode avisar às {DAILY_REMINDER_HOUR}h nos dias em que o treino ainda não foi feito.
-                </Text>
+        <NoticeBoard>
+            <View className="flex-row items-center gap-3">
+                <ArtPicture artName="bellIcon" size={ICON_SIZE} />
+                <View className="flex-1 gap-1">
+                    <SectionLabel>Quer um lembrete?</SectionLabel>
+                    <Text className="font-medium text-base leading-5 text-outline">
+                        O celular avisa às {DAILY_REMINDER_HOUR}h nos dias em que o treino ainda não foi feito.
+                    </Text>
+                </View>
             </View>
 
-            <Button
-                onPress={() => enableDailyReminder.mutate()}
-                isDisabled={isAnswering}
-                testID="daily-reminder-invite-accept"
-            >
-                Quero o lembrete
-            </Button>
-            <Button
-                variant="ghost"
-                height={52}
-                onPress={() => disableDailyReminder.mutate()}
-                isDisabled={isAnswering}
-                testID="daily-reminder-invite-decline"
-            >
-                Agora não
-            </Button>
-        </View>
+            <View className="gap-2.5">
+                <Button
+                    onPress={() => enableDailyReminder.mutate()}
+                    isDisabled={isAnswering}
+                    testID="daily-reminder-invite-accept"
+                >
+                    Quero o lembrete
+                </Button>
+                <Button
+                    variant="outline"
+                    height={56}
+                    onPress={() => disableDailyReminder.mutate()}
+                    isDisabled={isAnswering}
+                    testID="daily-reminder-invite-decline"
+                >
+                    Agora não
+                </Button>
+            </View>
+        </NoticeBoard>
     );
 };

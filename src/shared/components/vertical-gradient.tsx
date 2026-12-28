@@ -1,8 +1,4 @@
-import { useId } from "react";
-
-import { StyleSheet } from "react-native";
-
-import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { StyleSheet, View } from "react-native";
 
 export interface IGradientStop {
     offset: number;
@@ -13,24 +9,18 @@ interface IVerticalGradientProps {
     stops: readonly IGradientStop[];
 }
 
+const buildGradient = (stops: readonly IGradientStop[]): string => {
+    const colorStops = stops.map(({ offset, color }) => `${color} ${offset * 100}%`);
+    return `linear-gradient(to bottom, ${colorStops.join(", ")})`;
+};
+
 /**
- * Fills its parent with colors that blend from top to bottom.
+ * Fills its parent, padding included, with colors that blend from top to
+ * bottom. The phone paints it as the background of a view, so it always
+ * follows the size of the parent, which an SVG drawing does not on Android.
  *
  * @param stops - Colors and where each one sits, from 0 (top) to 1 (bottom).
  */
-export const VerticalGradient = ({ stops }: IVerticalGradientProps) => {
-    const gradientId = useId();
-
-    return (
-        <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
-            <Defs>
-                <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                    {stops.map(({ offset, color }) => (
-                        <Stop key={offset} offset={offset} stopColor={color} />
-                    ))}
-                </LinearGradient>
-            </Defs>
-            <Rect width="100%" height="100%" fill={`url(#${gradientId})`} />
-        </Svg>
-    );
-};
+export const VerticalGradient = ({ stops }: IVerticalGradientProps) => (
+    <View style={[StyleSheet.absoluteFill, { backgroundImage: buildGradient(stops) }]} pointerEvents="none" />
+);

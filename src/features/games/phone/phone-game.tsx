@@ -1,31 +1,20 @@
-import { ReactNode, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
-import { Animated, Easing, Text, View } from "react-native";
+import { Animated, Easing, Platform, Text, View } from "react-native";
 
-import { playSuccessHaptic } from "@/lib";
-
-import { SectionLabel } from "@/shared/components";
+import { GlossyFill, StripedMeter, WoodenFrame } from "@/shared/components";
 import { Button } from "@/shared/components/ui";
 import { useScheduledTimeouts } from "@/shared/hooks";
-import { colors, shadows } from "@/shared/utils";
 
 import { useRecordRound } from "@/services";
 
-import {
-    FreePlayResultActions,
-    GameLayout,
-    LevelPicker,
-    RoundResult,
-    StartPanel,
-    getAlmostTitle,
-    getSuccessTitle,
-    useGameLevel,
-    useGameSession,
-} from "../shared";
+import { MascotSpeech } from "@/features/mascot";
+
+import { GameLayout, GameStartScreen, RoundResult, useGameLevel, useGameSession } from "../shared";
 import { PhoneDigits } from "./phone-digits";
 import { PhoneKeypad } from "./phone-keypad";
 import { PHONE_LEVELS } from "./phone-levels";
-import { type IPhoneRound, buildPhoneRound } from "./phone-number";
+import { type IPhoneContact, type IPhoneRound, buildPhoneRound } from "./phone-number";
 import { getPhoneRoundStars } from "./phone-stars";
 
 type TPhonePhase = "start" | "study" | "recall" | "result";
@@ -34,38 +23,44 @@ interface IPhoneGameProps {
     savedLevelState: TGameLevelState;
 }
 
-const CHECK_DELAY_MS = 400;
+const CHECK_DELAY_MS = 450;
+const DIGITS_FONT_SIZE = 58;
+const RESULT_DIGITS_FONT_SIZE = 40;
+const TIME_BAR_HEIGHT = 24;
 
 const countDigitsInPlace = (typedDigits: number[], digits: number[]) =>
     digits.filter((digit, index) => typedDigits[index] === digit).length;
 
+const addArticle = ({ name, gender }: IPhoneContact) => `${gender === "female" ? "a" : "o"} ${name}`;
+
+/**
+ * Phone number: the player looks at the number of someone for a few seconds,
+ * then types it on the keys of a phone.
+ */
 export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
     const session = useGameSession("phone");
-    const isFreePlay = !session.isSessionMode;
     const recordRound = useRecordRound();
     const { level, levelState, chooseLevel, registerRoundResult } = useGameLevel({
         gameId: "phone",
         savedLevelState,
         maxLevel: PHONE_LEVELS.length,
-        canChooseLevel: isFreePlay,
+        canChooseLevel: !session.isTraining,
     });
     const { scheduleTimeout, clearScheduledTimeouts } = useScheduledTimeouts();
 
     const [phase, setPhase] = useState<TPhonePhase>("start");
     const [round, setRound] = useState<IPhoneRound | null>(null);
     const [typedDigits, setTypedDigits] = useState<number[]>([]);
-    const [finishedRounds, setFinishedRounds] = useState(0);
-    const [resultTitle, setResultTitle] = useState("");
     const [remainingView] = useState(() => new Animated.Value(1));
+    const pausedRemainingViewRef = useRef(1);
     const roundStartedAtRef = useRef(0);
     const recallStartedAtRef = useRef(0);
 
-    const digitCount = round?.digits.length ?? 0;
-    const digitsInPlace = round ? countDigitsInPlace(typedDigits, round.digits) : 0;
-    const isRoundCorrect = round !== null && digitsInPlace === digitCount;
-    const roundStars = getPhoneRoundStars(digitCount, digitsInPlace);
-
-    const showLevelPicker = () => setPhase("start");
+    const showLevels = () => {
+        clearScheduledTimeouts();
+        remainingView.stopAnimation();
+        setPhase("start");
+    };
 
     const finishStudy = () => {
         clearScheduledTimeouts();
@@ -74,48 +69,113 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
         recallStartedAtRef.current = Date.now();
     };
 
-    const startRound = () => {
-        const nextRound = buildPhoneRound(level);
+    const runViewCountdown = (remainingRatio: number, viewMs: number) => {
+        const remainingMs = remainingRatio * viewMs;
 
+        remainingView.setValue(remainingRatio);
+        Animated.timing(remainingView, {
+            toValue: 0,
+            duration: remainingMs,
+            easing: Easing.linear,
+            useNativeDriver: Platform.OS !== "web",
+        }).start();
+        scheduleTimeout(finishStudy, remainingMs);
+    };
+
+    const playLevel = (levelToPlay: number) => {
+        const nextRound = buildPhoneRound(levelToPlay);
+
+        chooseLevel(levelToPlay);
         setRound(nextRound);
         setTypedDigits([]);
         setPhase("study");
         roundStartedAtRef.current = Date.now();
+        runViewCountdown(1, nextRound.viewMs);
+    };
 
-        remainingView.setValue(1);
-        Animated.timing(remainingView, {
-            toValue: 0,
-            duration: nextRound.viewMs,
-            easing: Easing.linear,
-            useNativeDriver: false,
-        }).start();
-        scheduleTimeout(finishStudy, nextRound.viewMs);
+    if (phase === "start" || !round) {
+        return (
+            <GameStartScreen
+                gameId="phone"
+                session={session}
+                levelState={levelState}
+                selectedLevel={level}
+                onSelectLevel={chooseLevel}
+                onStart={() => playLevel(level)}
+            />
+        );
+    }
+
+    const digitCount = round.digits.length;
+    const digitsInPlace = countDigitsInPlace(typedDigits, round.digits);
+    const personWithArticle = addArticle(round.contact);
+    const spokenNumber = round.digits.join(" ");
+
+    if (phase === "result") {
+        return (
+            <RoundResult
+                gameId="phone"
+                session={session}
+                playedLevel={round.level}
+                nextLevel={level}
+                stars={getPhoneRoundStars(digitCount, digitsInPlace)}
+                detail={
+                    digitsInPlace === digitCount
+                        ? "Você lembrou o número todo."
+                        : `Você acertou ${digitsInPlace} dos ${digitCount} números.`
+                }
+                onPlayLevel={playLevel}
+                onShowLevels={showLevels}
+            >
+                <View className="w-full gap-1.5">
+                    <Text className="text-center font-medium text-base leading-5 text-outline">
+                        O telefone d{personWithArticle} era
+                    </Text>
+                    <PhoneDigits
+                        digitCount={digitCount}
+                        largestFontSize={RESULT_DIGITS_FONT_SIZE}
+                        accessibilityLabel={spokenNumber}
+                        getDigitText={(digitIndex) => String(round.digits[digitIndex])}
+                        getDigitCellClassName={(digitIndex) =>
+                            typedDigits[digitIndex] === round.digits[digitIndex] ? "bg-[#CFEBC6]" : "bg-[#EAD3B4]"
+                        }
+                    />
+                </View>
+            </RoundResult>
+        );
+    }
+
+    const pauseStudyWhileHelpIsOpen = (isHelpOpen: boolean) => {
+        if (phase !== "study") return;
+
+        if (isHelpOpen) {
+            clearScheduledTimeouts();
+            remainingView.stopAnimation((remainingRatio) => {
+                pausedRemainingViewRef.current = remainingRatio;
+            });
+            return;
+        }
+        runViewCountdown(pausedRemainingViewRef.current, round.viewMs);
     };
 
     const finishRound = (finalTypedDigits: number[]) => {
-        if (!round) return;
-
         const finalDigitsInPlace = countDigitsInPlace(finalTypedDigits, round.digits);
-        const isCorrect = finalDigitsInPlace === round.digits.length;
         const now = Date.now();
 
         recordRound.mutate({
             gameId: "phone",
             level: round.level,
-            measure: round.digits.length,
-            isCorrect,
+            measure: digitCount,
+            isCorrect: finalDigitsInPlace === digitCount,
             responseMs: now - recallStartedAtRef.current,
             durationMs: now - roundStartedAtRef.current,
         });
-        registerRoundResult(getPhoneRoundStars(round.digits.length, finalDigitsInPlace));
-        setFinishedRounds((count) => count + 1);
-        setResultTitle(isCorrect ? getSuccessTitle() : getAlmostTitle());
+        registerRoundResult(getPhoneRoundStars(digitCount, finalDigitsInPlace));
+        session.countFinishedRound();
         setPhase("result");
-
-        if (isCorrect) playSuccessHaptic();
     };
 
-    const handleDigitPress = (digit: number) => {
+    const typeDigit = (digit: number) => {
         if (phase !== "recall" || typedDigits.length >= digitCount) return;
 
         const nextTypedDigits = [...typedDigits, digit];
@@ -126,166 +186,96 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
         }
     };
 
-    const footerByPhase: Record<TPhonePhase, ReactNode> = {
-        start: (
-            <Button onPress={startRound} testID="phone-start">
-                {isFreePlay ? `Jogar nível ${level}` : "Começar"}
-            </Button>
-        ),
-        study: (
-            <Button onPress={finishStudy} testID="phone-finish-study">
-                Já decorei
-            </Button>
-        ),
-        recall: null,
-        result: isFreePlay ? (
-            <FreePlayResultActions
-                gameId="phone"
-                playedLevel={round?.level ?? level}
-                nextLevel={level}
-                wasRoundCorrect={isRoundCorrect}
-                onPlayNextLevel={startRound}
-                onShowLevelPicker={showLevelPicker}
-            />
-        ) : (
-            <Button onPress={() => session.continueAfterRound(finishedRounds, startRound)} testID="phone-continue">
-                {session.getContinueLabel(finishedRounds)}
-            </Button>
-        ),
-    };
-
     return (
         <GameLayout
             gameId="phone"
-            roundLabel={
-                isFreePlay && phase === "start" ? undefined : session.getRoundLabel(finishedRounds, phase === "result")
+            subtitle={session.describeRound(round.level)}
+            level={round.level}
+            isTraining={session.isTraining}
+            phaseKey={phase}
+            onGoBack={session.isTraining ? session.exitGame : showLevels}
+            goBackLabel={session.isTraining ? "Sair do treino" : "Voltar às fases"}
+            onHelpOpenChange={pauseStudyWhileHelpIsOpen}
+            shelf={
+                phase === "study" ? (
+                    <Button onPress={finishStudy} testID="phone-finish-study">
+                        Já decorei
+                    </Button>
+                ) : null
             }
-            level={phase === "start" ? level : (round?.level ?? level)}
-            onExit={session.exitGame}
-            footer={footerByPhase[phase]}
             dock={
                 phase === "recall" ? (
                     <PhoneKeypad
                         isDisabled={typedDigits.length >= digitCount}
-                        onDigitPress={handleDigitPress}
+                        onDigitPress={typeDigit}
                         onDeletePress={() => setTypedDigits(typedDigits.slice(0, -1))}
                         onClearPress={() => setTypedDigits([])}
                     />
                 ) : null
             }
         >
-            {phase === "start" ? (
-                <StartPanel
-                    gameId="phone"
-                    levelPicker={
-                        isFreePlay ? (
-                            <LevelPicker
-                                gameId="phone"
-                                levelState={levelState}
-                                selectedLevel={level}
-                                onSelectLevel={chooseLevel}
-                            />
-                        ) : undefined
-                    }
-                />
-            ) : null}
-
-            {phase === "study" && round ? (
+            {phase === "study" ? (
                 <View className="gap-4">
-                    <View className="gap-1">
-                        <SectionLabel>Guarde este número</SectionLabel>
-                        <Text className="font-sans text-[17px] leading-6 text-ink-soft">
-                            Ele some em alguns segundos. Se já tiver guardado, toque em Já decorei.
-                        </Text>
-                    </View>
+                    <MascotSpeech pose="pointingUp">Guarde este número. Ele some logo.</MascotSpeech>
 
-                    <View
-                        className="items-center gap-6 rounded-[28px] border-[3px] border-outline bg-[#FFF8EC] px-4 py-8"
-                        style={shadows.card}
-                    >
-                        <PhoneDigits
-                            digitCount={digitCount}
-                            getDigitText={(digitIndex) => String(round.digits[digitIndex])}
-                        />
-
-                        <View className="h-3 w-full overflow-hidden rounded-full bg-cream">
-                            <Animated.View
-                                style={{
-                                    height: "100%",
-                                    borderRadius: 999,
-                                    backgroundColor: colors.brick,
-                                    width: remainingView.interpolate({
-                                        inputRange: [0, 1],
-                                        outputRange: ["0%", "100%"],
-                                    }),
-                                }}
-                            />
-                        </View>
-                    </View>
-                </View>
-            ) : null}
-
-            {phase === "recall" && round ? (
-                <View className="flex-1 items-center justify-center gap-4 py-6">
-                    <SectionLabel>Digite o número</SectionLabel>
-                    <PhoneDigits
-                        isLarge
-                        hasPlaceholderDigits
-                        digitCount={digitCount}
-                        getDigitText={(digitIndex) =>
-                            typedDigits[digitIndex] === undefined ? "_" : String(typedDigits[digitIndex])
-                        }
-                        getDigitClassName={(digitIndex) =>
-                            typedDigits[digitIndex] === undefined ? "text-ink-muted" : "text-ink"
-                        }
-                    />
-                    <Text className="font-medium text-[15px] text-ink-soft">
-                        {typedDigits.length} de {digitCount} dígitos
-                    </Text>
-                </View>
-            ) : null}
-
-            {phase === "result" && round ? (
-                <RoundResult
-                    isCorrect={isRoundCorrect}
-                    title={resultTitle}
-                    level={round.level}
-                    stars={roundStars}
-                    detail={
-                        isRoundCorrect
-                            ? `Você lembrou os ${digitCount} dígitos.`
-                            : `Você acertou ${digitsInPlace} de ${digitCount} dígitos no lugar certo.`
-                    }
-                >
-                    <View className="gap-4 rounded-2xl bg-surface p-5" style={shadows.card}>
-                        <View className="items-center gap-1">
-                            <SectionLabel>O número era</SectionLabel>
+                    <View className="w-full max-w-[520px] self-center">
+                        <WoodenFrame size="board" paperStyle={{ padding: 16, gap: 10 }}>
+                            <Text className="text-center font-semibold text-xl text-outline">
+                                Ligue para {personWithArticle}
+                            </Text>
                             <PhoneDigits
                                 digitCount={digitCount}
+                                largestFontSize={DIGITS_FONT_SIZE}
+                                accessibilityLabel={spokenNumber}
                                 getDigitText={(digitIndex) => String(round.digits[digitIndex])}
                             />
-                        </View>
-
-                        {isRoundCorrect ? null : (
-                            <>
-                                <View className="h-px bg-line" />
-                                <View className="items-center gap-1">
-                                    <SectionLabel>Você digitou</SectionLabel>
-                                    <PhoneDigits
-                                        digitCount={digitCount}
-                                        getDigitText={(digitIndex) => String(typedDigits[digitIndex] ?? "_")}
-                                        getDigitClassName={(digitIndex) =>
-                                            typedDigits[digitIndex] === round.digits[digitIndex]
-                                                ? "text-green-400"
-                                                : "text-red-400 bg-red-200"
-                                        }
+                            <StripedMeter
+                                height={TIME_BAR_HEIGHT}
+                                renderFill={(trackWidth) => (
+                                    <GlossyFill
+                                        fullWidth={trackWidth}
+                                        renderSlide={(content, direction) => (
+                                            <Animated.View
+                                                style={{
+                                                    width: trackWidth,
+                                                    height: "100%",
+                                                    transform: [
+                                                        {
+                                                            translateX: remainingView.interpolate({
+                                                                inputRange: [0, 1],
+                                                                outputRange: [direction * trackWidth, 0],
+                                                            }),
+                                                        },
+                                                    ],
+                                                }}
+                                            >
+                                                {content}
+                                            </Animated.View>
+                                        )}
                                     />
-                                </View>
-                            </>
-                        )}
+                                )}
+                            />
+                        </WoodenFrame>
                     </View>
-                </RoundResult>
-            ) : null}
+                </View>
+            ) : (
+                <View className="flex-1 justify-evenly gap-3">
+                    <MascotSpeech pose="thinking">Qual era o número d{personWithArticle}?</MascotSpeech>
+
+                    <View className="w-full max-w-[520px] self-center">
+                        <WoodenFrame size="board" paperStyle={{ paddingHorizontal: 16, paddingVertical: 18 }}>
+                            <PhoneDigits
+                                digitCount={digitCount}
+                                largestFontSize={DIGITS_FONT_SIZE}
+                                accessibilityLabel={`${typedDigits.length} de ${digitCount} números digitados: ${typedDigits.join(" ")}`}
+                                getDigitText={(digitIndex) =>
+                                    typedDigits[digitIndex] === undefined ? null : String(typedDigits[digitIndex])
+                                }
+                            />
+                        </WoodenFrame>
+                    </View>
+                </View>
+            )}
         </GameLayout>
     );
 };
