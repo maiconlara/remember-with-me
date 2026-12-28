@@ -18,7 +18,6 @@ import {
 } from "@/features/rewards";
 
 import { getResultTitle } from "./feedback-messages";
-import { GAME_CATALOG } from "./game-catalog";
 import { isPerfectRound } from "./level-progress";
 import { ResultActions } from "./result-actions";
 import { ResultStars } from "./result-stars";
@@ -92,7 +91,6 @@ export const RoundResult = ({
 
     return (
         <CelebrationScreen
-            background={GAME_CATALOG[gameId].scene}
             mascotPose={isPerfect ? "cheering" : "encouraging"}
             largestMascotSize={LARGEST_MASCOT_SIZE}
             title={title}

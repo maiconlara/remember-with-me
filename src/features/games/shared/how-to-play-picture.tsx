@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
 import { AnswerBadge, ArtPicture, BundledImage } from "@/shared/components";
-import { Illustration, type TIllustrationName } from "@/shared/illustrations";
+import { ILLUSTRATIONS, Illustration, type TIllustrationName } from "@/shared/illustrations";
 import { cn } from "@/shared/utils";
 
 import { FACE_PHOTOS } from "../names/face-photos";
@@ -26,10 +26,21 @@ const FACE_SIZE = 46;
 const FIGURE_SIZE = 26;
 const BADGE_SIZE = 20;
 const MINI_KEYS = ["1", "2", "3", "4", "5", "6"];
+const SAMPLE_PHOTO = FACE_PHOTOS.female[0];
+
+/** Pictures of the steps, to have them ready before the player opens them. */
+export const HOW_TO_PLAY_IMAGES: number[] = [
+    SAMPLE_PHOTO,
+    ILLUSTRATIONS.apple,
+    ILLUSTRATIONS.bread,
+    ILLUSTRATIONS.cake,
+    ILLUSTRATIONS.cherry,
+    ILLUSTRATIONS.kiwi,
+];
 
 const SampleFace = () => (
     <BundledImage
-        source={FACE_PHOTOS.female[0]}
+        source={SAMPLE_PHOTO}
         contentFit="cover"
         style={{ width: FACE_SIZE, height: FACE_SIZE, borderRadius: 8 }}
         accessible={false}

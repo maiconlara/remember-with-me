@@ -1,4 +1,6 @@
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View } from "react-native";
+
+import { useGetGameScreenSize } from "@/shared/hooks";
 
 import { type IGradientStop, VerticalGradient } from "./vertical-gradient";
 
@@ -14,7 +16,7 @@ const WALL_STOPS: readonly IGradientStop[] = [
  * Wall of upright wooden planks that fills its parent.
  */
 export const PlankWall = () => {
-    const { width } = useWindowDimensions();
+    const { width } = useGetGameScreenSize();
     const gapCount = Math.floor(width / PLANK_WIDTH);
 
     return (

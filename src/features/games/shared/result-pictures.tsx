@@ -1,9 +1,9 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 
 import { type LayoutChangeEvent, Text, View } from "react-native";
 
 import { AnswerBadge } from "@/shared/components";
-import { useFontScale } from "@/shared/hooks";
+import { useFontScale, useRememberedMeasure } from "@/shared/hooks";
 import { getFittingFontSize } from "@/shared/utils";
 
 export interface IResultPicture {
@@ -41,7 +41,7 @@ const getPicturesPerRow = (pictureCount: number): number => {
  * are so many pictures that the letters would be too small to read.
  */
 export const ResultPictures = ({ pictures, pictureSize }: IResultPicturesProps) => {
-    const [rowWidth, setRowWidth] = useState<number | null>(null);
+    const { measure: rowWidth, storeMeasure: setRowWidth } = useRememberedMeasure("result-pictures");
     const nameFontScale = useFontScale(NAME_MAX_FONT_SCALE);
 
     const columnWidth = Math.min((rowWidth ?? 0) / getPicturesPerRow(pictures.length), MAX_COLUMN_WIDTH);

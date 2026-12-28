@@ -1,3 +1,4 @@
+import { ILLUSTRATIONS } from "@/shared/illustrations";
 import { createId, pickOne, pickRandom, shuffle } from "@/shared/utils";
 
 import { type IPairsFigure, PAIRS_FIGURES, type TPairsFigureCategory } from "./pairs-figures";
@@ -34,6 +35,10 @@ const pickFigures = (pairCount: number, hasSameCategoryFigures: boolean): IPairs
         pairCount,
     );
 };
+
+export const listPairsRoundPictures = ({ cards }: IPairsRound): number[] => [
+    ...new Set(cards.map(({ figure }) => ILLUSTRATIONS[figure.id])),
+];
 
 /**
  * Creates a shuffled board with two cards of each figure.

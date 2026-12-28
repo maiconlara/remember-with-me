@@ -7,6 +7,7 @@ import { useFontScale } from "@/shared/hooks";
 import { cn, colors, getFittingFontSize } from "@/shared/utils";
 
 import { CREAM_FACE_STOPS } from "../shared/answer-gradients";
+import { FACE_BACKDROP_COLOR } from "./face-photos";
 import { PORTRAIT_HOOK_HEIGHT, PORTRAIT_PLATE_HEIGHT, PORTRAIT_PLATE_OVERLAP } from "./portrait-measures";
 
 interface IHangingPortraitProps {
@@ -91,8 +92,12 @@ export const HangingPortrait = ({
                         style={{ borderRadius: FRAME_RADIUS - OUTLINE_WIDTH }}
                     />
                     <View
-                        className="flex-1 overflow-hidden border-outline bg-cream"
-                        style={{ borderWidth: OUTLINE_WIDTH, borderRadius: PHOTO_RADIUS }}
+                        className="flex-1 overflow-hidden border-outline"
+                        style={{
+                            borderWidth: OUTLINE_WIDTH,
+                            borderRadius: PHOTO_RADIUS,
+                            backgroundColor: FACE_BACKDROP_COLOR,
+                        }}
                     >
                         <BundledImage source={photo} contentFit="cover" style={{ flex: 1 }} accessible={false} />
                     </View>

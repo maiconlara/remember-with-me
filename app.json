@@ -7,7 +7,7 @@
         "orientation": "portrait",
         "userInterfaceStyle": "light",
         "icon": "./src/assets/brand/icon.png",
-        "backgroundColor": "#F2F0EB",
+        "backgroundColor": "#F8C39A",
         "ios": {
             "supportsTablet": true,
             "bundleIdentifier": "br.com.lembracomigo"
@@ -97,7 +97,8 @@
             ]
         ],
         "experiments": {
-            "typedRoutes": true
+            "typedRoutes": true,
+            "reactCompiler": true
         },
         "extra": {
             "router": {

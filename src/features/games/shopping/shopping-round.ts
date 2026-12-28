@@ -1,3 +1,4 @@
+import { ILLUSTRATIONS } from "@/shared/illustrations";
 import { pickRandom, shuffle } from "@/shared/utils";
 
 import { type IShoppingItem, SHOPPING_ITEMS } from "./shopping-items";
@@ -8,6 +9,9 @@ export interface IShoppingRound {
     listItems: IShoppingItem[];
     options: IShoppingItem[];
 }
+
+export const listShoppingRoundPictures = ({ options }: IShoppingRound): number[] =>
+    options.map(({ illustration }) => ILLUSTRATIONS[illustration]);
 
 /**
  * Creates a fresh shopping list and the options shown when she has to

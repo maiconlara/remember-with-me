@@ -1,4 +1,4 @@
-import { View, useWindowDimensions } from "react-native";
+import { View } from "react-native";
 
 import { usePathname, useRouter } from "expo-router";
 
@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { TArtName } from "@/shared/art";
 import { ArtPicture, OutlinedText, PressableScale, WoodenShelfBackground } from "@/shared/components";
-import { useFontScale } from "@/shared/hooks";
+import { useFontScale, useGetGameScreenSize } from "@/shared/hooks";
 import { getFittingFontSize } from "@/shared/utils";
 
 import { TAB_LABEL_HEIGHT, getMainTabBarLayout } from "./main-tab-bar-layout";
@@ -66,7 +66,7 @@ export const MainTabBar = ({ screenTab }: IMainTabBarProps) => {
     const router = useRouter();
     const pathname = usePathname();
     const insets = useSafeAreaInsets();
-    const { width } = useWindowDimensions();
+    const { width } = useGetGameScreenSize();
     const labelFontScale = useFontScale(LABEL_MAX_FONT_SCALE);
 
     const { iconSize, selectedIconSize, itemsWidth, shelfTop, height } = getMainTabBarLayout(width, insets.bottom);

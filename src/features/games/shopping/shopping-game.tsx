@@ -19,11 +19,12 @@ import {
     useGameAreaHeight,
     useGameLevel,
     useGameSession,
+    usePreparedRounds,
 } from "../shared";
 import type { IShoppingItem } from "./shopping-items";
 import { SHOPPING_LEVELS } from "./shopping-levels";
 import { ShoppingListClipboard } from "./shopping-list-clipboard";
-import { type IShoppingRound, buildShoppingRound } from "./shopping-round";
+import { type IShoppingRound, buildShoppingRound, listShoppingRoundPictures } from "./shopping-round";
 import { ShoppingShelves } from "./shopping-shelves";
 import { getShoppingRoundStars } from "./shopping-stars";
 
@@ -65,14 +66,22 @@ export const ShoppingGame = ({ savedLevelState }: IShoppingGameProps) => {
         canChooseLevel: !session.isTraining,
     });
     const { scheduleTimeout, clearScheduledTimeouts } = useScheduledTimeouts();
-    const { gameAreaHeight, storeGameAreaHeight } = useGameAreaHeight();
 
     const [phase, setPhase] = useState<TShoppingPhase>("start");
+    const { gameAreaHeight, storeGameAreaHeight } = useGameAreaHeight(`shopping-${phase}`);
     const [round, setRound] = useState<IShoppingRound | null>(null);
     const [foundIds, setFoundIds] = useState<string[]>([]);
     const [wrongIds, setWrongIds] = useState<string[]>([]);
     const roundStartedAtRef = useRef(0);
     const recallStartedAtRef = useRef(0);
+
+    const takeRound = usePreparedRounds({
+        gameId: "shopping",
+        levels: phase === "result" && round ? [level, round.level] : [level],
+        isWaitingToPlay: phase === "start" || phase === "result",
+        buildRound: buildShoppingRound,
+        listRoundPictures: listShoppingRoundPictures,
+    });
 
     const showLevels = () => {
         clearScheduledTimeouts();
@@ -81,7 +90,7 @@ export const ShoppingGame = ({ savedLevelState }: IShoppingGameProps) => {
 
     const playLevel = (levelToPlay: number) => {
         chooseLevel(levelToPlay);
-        setRound(buildShoppingRound(levelToPlay));
+        setRound(takeRound(levelToPlay));
         setFoundIds([]);
         setWrongIds([]);
         setPhase("study");
@@ -175,6 +184,7 @@ export const ShoppingGame = ({ savedLevelState }: IShoppingGameProps) => {
             subtitle={session.describeRound(round.level)}
             level={round.level}
             isTraining={session.isTraining}
+            isRoundRunning
             phaseKey={phase}
             onGoBack={session.isTraining ? session.exitGame : showLevels}
             goBackLabel={session.isTraining ? "Sair do treino" : "Voltar às fases"}

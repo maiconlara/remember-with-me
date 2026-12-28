@@ -36,7 +36,7 @@ export const LevelSelectScreen = ({
     onStart,
     onExit,
 }: ILevelSelectScreenProps) => {
-    const { gameAreaHeight, storeGameAreaHeight } = useGameAreaHeight();
+    const { gameAreaHeight, storeGameAreaHeight } = useGameAreaHeight("levels");
     const { maxLevel, describeLevel } = GAME_CATALOG[gameId];
 
     return (
@@ -45,6 +45,7 @@ export const LevelSelectScreen = ({
             subtitle={`${countEarnedStars(levelState)} de ${maxLevel * MAX_STARS_PER_LEVEL} estrelas`}
             level={selectedLevel}
             isTraining={false}
+            isRoundRunning={false}
             phaseKey="levels"
             onGoBack={onExit}
             goBackLabel="Voltar aos jogos"

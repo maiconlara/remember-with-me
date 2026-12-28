@@ -134,7 +134,7 @@ export const Shop = () => {
     };
 
     return (
-        <PaintedBackground source={ART.scenePark}>
+        <PaintedBackground sceneName="scenePark">
             <PlayerStatusHeader />
 
             <View className="flex-1 self-center pb-2" style={{ width: contentWidth }}>

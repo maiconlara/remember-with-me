@@ -6,8 +6,8 @@ import { useRouter } from "expo-router";
 
 import { ArtPicture, Confetti } from "@/shared/components";
 import { Button } from "@/shared/components/ui";
-import { useAndroidBackPress } from "@/shared/hooks";
-import { toDateKey } from "@/shared/utils";
+import { useAndroidBackPress, useGetTodayKey } from "@/shared/hooks";
+import { fromDateKey } from "@/shared/utils";
 
 import { useGrantReward, useMarkTrainingPrizeReceived } from "@/services";
 
@@ -40,12 +40,12 @@ export const TrainingCompleted = ({ history }: ITrainingCompletedProps) => {
     const grantReward = useGrantReward();
     const markTrainingPrizeReceived = useMarkTrainingPrizeReceived();
 
-    const today = new Date();
-    const todayLog = history[toDateKey(today)];
+    const todayKey = useGetTodayKey();
+    const todayLog = history[todayKey];
     const [hadPrizeWaiting] = useState(() => getTrainingProgress(todayLog).hasPrizeWaiting);
     const [hasTakenPrize, setHasTakenPrize] = useState(false);
 
-    const trainingStreak = countTrainingStreak(history, today);
+    const trainingStreak = countTrainingStreak(history, fromDateKey(todayKey));
     const completedTrainingDays = Object.values(history).filter((dayLog) => dayLog.isDailySessionCompleted).length;
 
     const {
@@ -75,7 +75,6 @@ export const TrainingCompleted = ({ history }: ITrainingCompletedProps) => {
 
     return (
         <CelebrationScreen
-            background="scenePark"
             mascotPose="trophy"
             largestMascotSize={LARGEST_MASCOT_SIZE}
             title="Treino completo!"

@@ -6,4 +6,5 @@ export const STORAGE_KEYS = {
     APP_SETTINGS: "lembra-comigo:v2:app-settings",
     PROGRESS_RESET: "lembra-comigo:v2:progress-reset",
     SIGN_IN_INVITE: "lembra-comigo:v2:sign-in-invite",
+    IMAGES_INSTALLED_AT: "lembra-comigo:v2:images-installed-at",
 };

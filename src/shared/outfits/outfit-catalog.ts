@@ -386,3 +386,12 @@ export const STARTING_OUTFIT: TWornOutfit = { neck: "orange-scarf" };
 
 export const getOutfitItem = (itemId: TOutfitItemId): IOutfitItem & { id: TOutfitItemId } =>
     OUTFIT_ITEMS.find(({ id }) => id === itemId) ?? OUTFIT_ITEMS[0];
+
+/**
+ * Pictures drawn on the elephant for the accessories it wears.
+ */
+export const listOutfitPictures = (outfit: TWornOutfit): number[] =>
+    Object.values(outfit).flatMap((itemId) => {
+        const { picture, behindBody } = getOutfitItem(itemId);
+        return behindBody ? [picture, behindBody.picture] : [picture];
+    });

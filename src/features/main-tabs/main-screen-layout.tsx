@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 
 import { type LayoutChangeEvent, ScrollView, View } from "react-native";
 
-import { ART } from "@/shared/art";
 import { PaintedBackground } from "@/shared/components";
 
 import { PlayerStatusHeader } from "@/features/rewards";
@@ -31,7 +30,7 @@ export const MainScreenLayout = ({ screenTab, children, onContentAreaHeightChang
         onContentAreaHeightChange?.(event.nativeEvent.layout.height - CONTENT_PADDING_TOP - CONTENT_PADDING_BOTTOM);
 
     return (
-        <PaintedBackground source={ART.scenePark}>
+        <PaintedBackground sceneName="scenePark">
             <PlayerStatusHeader />
 
             <ScrollView

@@ -23,7 +23,7 @@ export const colors = {
         soft: "#5A5A52",
         muted: "#6E6E64",
     },
-    background: "#F2F0EB",
+    background: "#D5B895",
     surface: "#FFFFFF",
     cream: "#E8E4DC",
     line: "#D8D4CC",

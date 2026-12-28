@@ -79,7 +79,7 @@ Cada rodada terminada dá um prêmio, tanto em Jogos como no Treino:
 
 Os pontos fazem subir o nível do jogador, que aparece dentro da estrela verde e não muda a dificuldade dos jogos. O primeiro nível pede 100 pontos, e cada um dos seguintes pede 50 a mais que o anterior.
 
-O nível do jogador, a barra de pontos e os amendoins que a pessoa tem para gastar ficam no topo das telas principais e do resultado de cada rodada. No resultado, as estrelas caem uma a uma, cada uma com um sino. Na vitória, os amendoins saltam do cartão e caem um a um no contador, com som e vibração. Depois a barra de pontos enche e, se chegar ao fim, a estrela sobe de nível com outro som. Se o celular estiver configurado para reduzir animações, os valores finais aparecem direto.
+O nível do jogador, a barra de pontos e os amendoins que a pessoa tem para gastar ficam no topo das telas principais e do resultado de cada rodada. No resultado, as estrelas caem uma a uma, cada uma com uma vibração curta. Na vitória, os amendoins saltam do cartão e caem um a um no contador, com som e vibração. Depois a barra de pontos enche e, se chegar ao fim, a estrela sobe de nível com outro som. Se o celular estiver configurado para reduzir animações, os valores finais aparecem direto.
 
 As regras dos prêmios ficam em `src/features/rewards/round-reward.ts` e `src/features/rewards/player-level.ts`.
 
@@ -126,6 +126,8 @@ O login não aparece na versão web nem no Expo Go, que não têm o Firebase. Ne
 ### Ajustes
 
 A aba com a engrenagem abre os **Ajustes**, com dois controles deslizantes: um para o volume da música de fundo e outro para os sons do jogo (os botões e os prêmios). A música começa baixa para não atrapalhar, toca mesmo com o celular no silencioso e pode ser desligada levando o controle até o fim. A mesma janela avisa que o jogo não é um tratamento médico e não faz diagnóstico.
+
+A música toca nos menus, na escolha da fase e no resultado. Durante a rodada ela fica muda, para não atrapalhar quem está memorizando: some aos poucos quando a rodada começa e volta devagar, de onde parou, depois que o resultado aparece.
 
 Cada toque num botão ou numa peça dos jogos faz um "bloop" curto e macio, com uma leve vibração no celular. O som começa no meio do controle, e ao soltar o controle ele toca uma vez no volume escolhido. Com o controle todo para a esquerda, os toques e os prêmios ficam em silêncio.
 
@@ -174,9 +176,23 @@ Outros comandos:
 | `pnpm web`                  | Abre o jogo no navegador                                                      |
 | `pnpm android` / `pnpm ios` | Gera e instala um build nativo no emulador ou no aparelho                     |
 | `pnpm export:web`           | Gera a versão web estática                                                    |
+| `pnpm deploy:web`           | Publica a versão web sem passar pelo GitHub                                   |
 | `pnpm typecheck`            | Confere os tipos do TypeScript                                                |
 | `pnpm lint`                 | Roda o ESLint                                                                 |
 | `pnpm format`               | Corrige o lint e formata o código com o Prettier                              |
+
+### Versão web
+
+O jogo no navegador fica em `https://lembracomigo.maiconlara.com.br`, em um projeto da Vercel chamado `lembra-comigo`. O projeto está ligado a este repositório:
+
+- **Push ou merge na `main`:** a Vercel monta o jogo e publica no endereço oficial.
+- **Push em outra branch ou pull request:** a Vercel cria um endereço de teste e deixa o oficial como está.
+
+O jeito de montar (instalação, comando e pasta final) fica no `vercel.json`, na raiz do projeto. Nenhuma chave é necessária, porque a versão web não tem login.
+
+Para publicar sem passar pelo GitHub, de qualquer computador, entre na sua conta com `npx vercel@latest login` (só na primeira vez) e rode `pnpm deploy:web`. O comando manda os arquivos do jeito que estão na pasta, mesmo sem commit, e o próximo push na `main` publica por cima.
+
+No computador, o jogo aparece no meio da janela, com a largura de um celular grande, sobre tábuas da mesma madeira da barra de baixo. O navegador só libera o som depois de um toque, então a tela de abertura termina em um botão **Jogar**, e a música começa nele. O título, os ícones, as tábuas e a imagem que aparece ao mandar o link ficam em `src/app/+html.tsx` e na pasta `public/`.
 
 > No Expo Go, a tela de abertura é a do próprio Expo Go. A tela de abertura do app (fundo pêssego com a logo) só aparece num build instalado.
 
@@ -270,6 +286,7 @@ src/
 ├── providers/    Inicialização do app e tela de carregamento
 ├── assets/       Arte, fotos dos rostos, ilustrações, fontes, marca e música
 └── @types/       Tipos globais do jogo, do progresso e dos ajustes
+public/           Ícones, fundo de tábuas e imagem do link, só da versão web
 site/             Página inicial, política de privacidade e página para apagar a conta (Firebase Hosting)
 store/            Imagens para a App Store, o Google Play e redes sociais, e os textos do Google Play
 ```
