@@ -1,7 +1,16 @@
+import { pickOne } from "@/shared/utils";
+
+import { PERSON_NAMES, type TPersonGender } from "../names/person-names";
 import { PHONE_LEVELS, getPhoneViewMs } from "./phone-levels";
+
+export interface IPhoneContact {
+    name: string;
+    gender: TPersonGender;
+}
 
 export interface IPhoneRound {
     level: number;
+    contact: IPhoneContact;
     digits: number[];
     viewMs: number;
 }
@@ -48,11 +57,23 @@ export const generatePhoneDigits = (digitCount: number): number[] => {
     return digits;
 };
 
+const pickContact = (): IPhoneContact => {
+    const gender = pickOne<TPersonGender>(["female", "male"]);
+    return { name: pickOne(PERSON_NAMES[gender]), gender };
+};
+
+/**
+ * Creates a fresh phone round: whose number it is, the number and how long it
+ * stays on screen.
+ *
+ * @param level - Difficulty level, starting at 1.
+ */
 export const buildPhoneRound = (level: number): IPhoneRound => {
     const phoneLevel = PHONE_LEVELS[level - 1];
 
     return {
         level,
+        contact: pickContact(),
         digits: generatePhoneDigits(phoneLevel.digitCount),
         viewMs: getPhoneViewMs(phoneLevel),
     };

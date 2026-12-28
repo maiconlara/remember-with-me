@@ -19,6 +19,25 @@ export interface ISoundEffect {
 }
 
 const MAX_PLAYER_REPLACEMENTS = 8;
+const PLAYER_CREATION_GAP_MS = 60;
+
+let lastPlayerCreationTurn: Promise<void> = Promise.resolve();
+
+/**
+ * Lets one player of all the sounds be created at a time, with a pause after
+ * it. Android builds each one on the thread that draws the screen, so creating
+ * them together freezes the game for a moment.
+ */
+const waitTurnToCreatePlayer = (): Promise<void> => {
+    const currentTurn = lastPlayerCreationTurn;
+    lastPlayerCreationTurn = currentTurn.then(
+        () =>
+            new Promise((resolve) => {
+                setTimeout(resolve, PLAYER_CREATION_GAP_MS);
+            }),
+    );
+    return currentTurn;
+};
 
 /**
  * Creates a short sound of the game, ready to play the moment it is asked for.
@@ -48,7 +67,7 @@ export const createSoundEffect = ({
     loudestPlayerVolume,
     startingVolume,
 }: ISoundEffectOptions): ISoundEffect => {
-    let players: AudioPlayer[] = [];
+    const players: AudioPlayer[] = [];
     let isLoadStarted = false;
     let nextPlayerIndex = 0;
     let appliedVolume = startingVolume;
@@ -86,6 +105,13 @@ export const createSoundEffect = ({
         failedPlayer.remove();
     };
 
+    const createMissingPlayers = async (soundUri: string) => {
+        while (players.length < playerCount) {
+            await waitTurnToCreatePlayer();
+            players.push(createPlayer(soundUri));
+        }
+    };
+
     const loadPlayers = () => {
         if (isLoadStarted) return;
         isLoadStarted = true;
@@ -93,10 +119,7 @@ export const createSoundEffect = ({
 
         Asset.fromModule(soundFile)
             .downloadAsync()
-            .then((downloadedFile) => {
-                const soundUri = downloadedFile.localUri ?? downloadedFile.uri;
-                players = Array.from({ length: playerCount }, () => createPlayer(soundUri));
-            })
+            .then((downloadedFile) => createMissingPlayers(downloadedFile.localUri ?? downloadedFile.uri))
             .catch((error: unknown) => {
                 isLoadStarted = false;
                 console.warn(`Could not load the ${name}: ${String(error)}`);
@@ -118,7 +141,7 @@ export const createSoundEffect = ({
      */
     const play = () => {
         if (appliedVolume === 0) return;
-        if (players.length === 0) {
+        if (players.length < playerCount) {
             loadPlayers();
             return;
         }

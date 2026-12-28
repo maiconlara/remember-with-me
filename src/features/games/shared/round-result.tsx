@@ -1,43 +1,76 @@
-import { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
-import { Text, View, useWindowDimensions } from "react-native";
+import { Text } from "react-native";
 
-import { ART } from "@/shared/art";
-import { BundledImage } from "@/shared/components";
-import { cn, shadows } from "@/shared/utils";
+import { useReducedMotion } from "react-native-reanimated";
 
-import { FlyingPeanuts, PlayerStatusBar, RewardChips, getRoundReward, useRewardCelebration } from "@/features/rewards";
+import { Confetti } from "@/shared/components";
+import { Button } from "@/shared/components/ui";
+import { useAndroidBackPress } from "@/shared/hooks";
 
-import { MAX_STARS_PER_LEVEL } from "./level-progress";
-import { LevelStars } from "./level-stars";
+import {
+    CelebrationScreen,
+    FlyingPeanuts,
+    PlayerStatusBar,
+    RewardChips,
+    getRoundReward,
+    useRewardCelebration,
+} from "@/features/rewards";
+
+import { getResultTitle } from "./feedback-messages";
+import { GAME_CATALOG } from "./game-catalog";
+import { isPerfectRound } from "./level-progress";
+import { ResultActions } from "./result-actions";
+import { ResultStars } from "./result-stars";
+import { getStarsShowMs } from "./result-stars-timing";
+import type { TGameSession } from "./use-game-session";
+import { useStarLandings } from "./use-star-landings";
 
 interface IRoundResultProps {
-    isCorrect: boolean;
-    title: string;
-    detail: string;
-    level: number;
+    gameId: TGameId;
+    session: TGameSession;
+    playedLevel: number;
+    nextLevel: number;
     stars: number;
+    detail: string;
     children?: ReactNode;
+    onPlayLevel: (level: number) => void;
+    onShowLevels: () => void;
 }
 
-const MIN_MASCOT_SIZE = 72;
-const MAX_MASCOT_SIZE = 132;
-const HEIGHT_AROUND_MASCOT = 556;
-const STAR_SIZE = 30;
-const EMPTY_STAR_FILL_COLOR = "#FFF8EC";
+const LARGEST_MASCOT_SIZE = 200;
+const LARGEST_TITLE_SIZE = 46;
 
 /**
- * Result card shown when a round ends: the mascot celebrating when everything
- * was right, or encouraging when something was missed, always with a kind
- * title, the stars this round earned and its reward. The reward goes up to
- * the player status on top, with the peanuts of a victory flying there. The
- * mascot shrinks on short screens, so the reward shows without scrolling.
+ * Screen shown when a round ends, always kind: the mascot, a title, the stars
+ * that fall one by one, what was remembered and the reward, which goes up to
+ * the level and the peanuts on top. A perfect round also gets confetti. In the
+ * daily training a single button goes on; in free play the player picks between
+ * the next level, trying again and the path.
+ *
+ * @param playedLevel - Level of the round that just ended.
+ * @param nextLevel - Level offered next, the same one when none was opened.
+ * @param children - What was asked in the round and how it was answered.
  */
-export const RoundResult = ({ isCorrect, title, detail, level, stars, children }: IRoundResultProps) => {
-    const { height: windowHeight } = useWindowDimensions();
-    const mascotSize = Math.min(Math.max(windowHeight - HEIGHT_AROUND_MASCOT, MIN_MASCOT_SIZE), MAX_MASCOT_SIZE);
+export const RoundResult = ({
+    gameId,
+    session,
+    playedLevel,
+    nextLevel,
+    stars,
+    detail,
+    children,
+    onPlayLevel,
+    onShowLevels,
+}: IRoundResultProps) => {
+    const isMotionReduced = useReducedMotion();
+    const [title] = useState(() => getResultTitle(stars));
 
-    const reward = getRoundReward({ level, stars, isVictory: isCorrect });
+    const isPerfect = isPerfectRound(stars);
+    const reward = getRoundReward({ level: playedLevel, stars, isVictory: isPerfect });
+    const chipsDelayMs = isMotionReduced ? 0 : getStarsShowMs(stars);
+
+    const { startStarLandings } = useStarLandings(stars);
     const {
         stageRef,
         peanutChipRef,
@@ -48,58 +81,67 @@ export const RoundResult = ({ isCorrect, title, detail, level, stars, children }
         hasLeveledUp,
         landedPeanuts,
         shownPeanuts,
-    } = useRewardCelebration(reward);
+    } = useRewardCelebration({ reward, startDelayMs: chipsDelayMs, isRewardSaved: true });
+
+    useAndroidBackPress(session.isTraining ? session.exitGame : onShowLevels);
+
+    const startShow = () => {
+        startStarLandings();
+        startCelebration();
+    };
 
     return (
-        <View ref={stageRef} collapsable={false} className="gap-4" onLayout={startCelebration}>
-            <PlayerStatusBar
-                playerLevel={playerLevel}
-                peanuts={shownPeanuts}
-                peanutLandingCount={landedPeanuts}
-                peanutIconRef={peanutCounterRef}
-            />
-
-            <View
-                className={cn(
-                    "items-center gap-3 rounded-[28px] border-[3px] px-5 pb-6 pt-4",
-                    isCorrect ? "border-green-300 bg-green-200" : "border-red-300 bg-red-200",
-                )}
-                style={shadows.card}
-            >
-                <BundledImage
-                    source={isCorrect ? ART.mascotCheering : ART.mascotEncouraging}
-                    style={{ width: mascotSize, height: mascotSize }}
-                    contentFit="contain"
-                    accessible={false}
+        <CelebrationScreen
+            background={GAME_CATALOG[gameId].scene}
+            mascotPose={isPerfect ? "cheering" : "encouraging"}
+            largestMascotSize={LARGEST_MASCOT_SIZE}
+            title={title}
+            largestTitleSize={LARGEST_TITLE_SIZE}
+            stageRef={stageRef}
+            onStageLayout={startShow}
+            statusBar={
+                <PlayerStatusBar
+                    playerLevel={playerLevel}
+                    peanuts={shownPeanuts}
+                    peanutLandingCount={landedPeanuts}
+                    peanutIconRef={peanutCounterRef}
                 />
-
-                <View className="items-center gap-1.5">
-                    <Text
-                        className={cn(
-                            "text-center font-display text-[28px] leading-9",
-                            isCorrect ? "text-green-400" : "text-red-400",
-                        )}
+            }
+            shelf={
+                session.isTraining ? (
+                    <Button
+                        onPress={() => session.continueAfterRound(() => onPlayLevel(nextLevel))}
+                        testID={`${gameId}-continue`}
                     >
-                        {title}
-                    </Text>
-                    <Text className="text-center font-medium text-[17px] leading-6 text-ink">{detail}</Text>
-                </View>
-
-                <View
-                    className="flex-row items-center gap-2.5 rounded-full bg-white/70 py-1.5 pl-4 pr-3"
-                    accessible
-                    accessibilityLabel={`Nível ${level}: ${stars} de ${MAX_STARS_PER_LEVEL} estrelas nesta rodada`}
-                >
-                    <Text className="font-rounded text-[17px] text-outline">Nível {level}</Text>
-                    <LevelStars stars={stars} size={STAR_SIZE} emptyFillColor={EMPTY_STAR_FILL_COLOR} gap={2} />
-                </View>
-
-                <RewardChips reward={reward} hasLeveledUp={hasLeveledUp} peanutIconRef={peanutChipRef} />
-            </View>
-
+                        {session.continueLabel}
+                    </Button>
+                ) : (
+                    <ResultActions
+                        gameId={gameId}
+                        playedLevel={playedLevel}
+                        nextLevel={nextLevel}
+                        stars={stars}
+                        onPlayLevel={onPlayLevel}
+                        onShowLevels={onShowLevels}
+                    />
+                )
+            }
+            overlay={
+                <>
+                    {isPerfect ? <Confetti /> : null}
+                    {flightPath ? <FlyingPeanuts path={flightPath} /> : null}
+                </>
+            }
+        >
+            <ResultStars level={playedLevel} stars={stars} />
+            <Text className="text-center font-semibold text-[19px] leading-6 text-outline">{detail}</Text>
             {children}
-
-            {flightPath ? <FlyingPeanuts path={flightPath} /> : null}
-        </View>
+            <RewardChips
+                reward={reward}
+                hasLeveledUp={hasLeveledUp}
+                peanutIconRef={peanutChipRef}
+                startDelayMs={chipsDelayMs}
+            />
+        </CelebrationScreen>
     );
 };

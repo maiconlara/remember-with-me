@@ -1,22 +1,19 @@
 import { ReactNode } from "react";
 
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 
-import {
-    PlusJakartaSans_400Regular,
-    PlusJakartaSans_500Medium,
-    PlusJakartaSans_600SemiBold,
-    PlusJakartaSans_700Bold,
-    PlusJakartaSans_800ExtraBold,
-} from "@expo-google-fonts/plus-jakarta-sans";
+import { DynaPuff_500Medium } from "@expo-google-fonts/dynapuff/500Medium";
+import { DynaPuff_600SemiBold } from "@expo-google-fonts/dynapuff/600SemiBold";
+import { DynaPuff_700Bold } from "@expo-google-fonts/dynapuff/700Bold";
 
 import { applyMusicVolume, applyRewardSoundsVolume, applyTapSoundVolume, resumeBackgroundMusicIfStopped } from "@/lib";
 
 import {
     useGetAppSettings,
+    useGetSavedOutfits,
     usePreloadGameImages,
     usePreloadLoadingScreenImages,
     usePreloadScreenImages,
@@ -30,6 +27,8 @@ interface IAppReadyGateProps {
     children: ReactNode;
 }
 
+const IS_WEB = Platform.OS === "web";
+
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 const hideSplashScreen = () => {
@@ -42,32 +41,30 @@ const resumeMusicOnTouch = () => {
 };
 
 /**
- * Keeps the native splash screen up until the loading screen art is cached,
- * then shows the painted loading screen until the fonts and the screen art
- * are ready. The game pictures load in the background after that, and the
- * background music starts at the saved volume once the game shows up, when
- * the button and reward sounds also get their saved volume. Every touch also
- * restarts the music if the system stopped it (on the web, sound only starts
- * after the first tap).
+ * Keeps the native splash screen up until the loading screen art is ready,
+ * then shows the painted loading screen until the fonts and the art of every
+ * screen are ready too. On the web the game pictures load in the background
+ * after that; phones open them from the app itself. The background music
+ * starts at the saved volume once the game shows up, when the other sounds
+ * also get theirs. Every touch also restarts the music if the system stopped
+ * it (on the web, sound only starts after the first tap).
  */
 export const AppReadyGate = ({ children }: IAppReadyGateProps) => {
     const [areFontsLoaded, fontLoadError] = useFonts({
-        PlusJakartaSans_400Regular,
-        PlusJakartaSans_500Medium,
-        PlusJakartaSans_600SemiBold,
-        PlusJakartaSans_700Bold,
-        PlusJakartaSans_800ExtraBold,
-        Fredoka_600SemiBold: require("../assets/fonts/Fredoka_600SemiBold.ttf"),
+        DynaPuff_500Medium,
+        DynaPuff_600SemiBold,
+        DynaPuff_700Bold,
         Fredoka_700Bold: require("../assets/fonts/Fredoka_700Bold.ttf"),
     });
     const { isPending: isLoadingLoadingScreenImages } = usePreloadLoadingScreenImages(LOADING_SCREEN_IMAGES);
     const { isPending: isLoadingScreenImages } = usePreloadScreenImages(SCREEN_IMAGES);
-    usePreloadGameImages(GAME_IMAGES, !isLoadingScreenImages);
+    usePreloadGameImages(GAME_IMAGES, IS_WEB && !isLoadingScreenImages);
     const { data: appSettings } = useGetAppSettings();
+    const { isPending: isLoadingOutfits } = useGetSavedOutfits();
 
     const areFontsSettled = areFontsLoaded || Boolean(fontLoadError);
 
-    if (isLoadingLoadingScreenImages) {
+    if (isLoadingLoadingScreenImages || isLoadingOutfits) {
         return null;
     }
 

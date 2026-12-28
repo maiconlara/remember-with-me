@@ -12,9 +12,9 @@ interface ISliderProps {
     testID?: string;
 }
 
-const THUMB_SIZE = 48;
-const TOUCH_AREA_HEIGHT = 64;
-const TRACK_HEIGHT = 20;
+const THUMB_SIZE = 38;
+const TOUCH_AREA_HEIGHT = 56;
+const TRACK_HEIGHT = 18;
 const TRACK_BORDER_WIDTH = 3;
 const ACCESSIBILITY_STEP = 0.1;
 const SLIDER_ACCESSIBILITY_ACTIONS = [{ name: "increment" }, { name: "decrement" }];
@@ -126,7 +126,7 @@ export const Slider = ({
             testID={testID}
         >
             <View
-                className="overflow-hidden rounded-full border-outline bg-[#F3E6CF]"
+                className="overflow-hidden rounded-full border-outline bg-[#EAD7B7]"
                 style={{ height: TRACK_HEIGHT, borderWidth: TRACK_BORDER_WIDTH }}
             >
                 <View
@@ -136,16 +136,14 @@ export const Slider = ({
             </View>
 
             <View
-                className="absolute items-center justify-center rounded-full border-[3px] border-outline bg-[#FFF8EC]"
+                className="absolute rounded-full border-[3px] border-outline bg-white"
                 style={{
                     left: thumbLeft,
                     top: (TOUCH_AREA_HEIGHT - THUMB_SIZE) / 2,
                     width: THUMB_SIZE,
                     height: THUMB_SIZE,
                 }}
-            >
-                <View className="h-4 w-4 rounded-full bg-jade" />
-            </View>
+            />
         </View>
     );
 };

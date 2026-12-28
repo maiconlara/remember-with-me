@@ -8,6 +8,8 @@ import { ART, LOGO_ASPECT_RATIO, getShareCardSceneFrame } from "@/shared/art";
 import { BundledImage } from "@/shared/components";
 import { cn, fromDateKey, getWeekdayShortName } from "@/shared/utils";
 
+import { Mascot, useGetHatRoomRatio } from "@/features/mascot";
+
 import { hasPlayedOn } from "./progress-metrics";
 
 interface IShareCardProps {
@@ -29,6 +31,7 @@ const LOGO_WIDTH = 186;
 const WEEK_PANEL_HEIGHT = 160;
 const CALL_TO_ACTION_HEIGHT = 62;
 const BOTTOM_GAP = 10;
+const MASCOT_FEET_BEHIND_PANEL = 5;
 
 /**
  * Portrait card in the Stories and Status format (9:16): the painted park
@@ -40,6 +43,7 @@ const BOTTOM_GAP = 10;
  * the phone's text size setting, so the picture always keeps its layout.
  */
 export const ShareCard = ({ ref, width, history, weekDateKeys, daysPlayed }: IShareCardProps) => {
+    const hatRoomRatio = useGetHatRoomRatio("waving");
     const unit = width / BASE_WIDTH;
     const scale = (value: number) => value * unit;
 
@@ -48,17 +52,28 @@ export const ShareCard = ({ ref, width, history, weekDateKeys, daysPlayed }: ISh
     const logoBottom = scale(SAFE_TOP) + logoWidth / LOGO_ASPECT_RATIO;
     const weekPanelTop = scale(BASE_HEIGHT - SAFE_BOTTOM - CALL_TO_ACTION_HEIGHT - BOTTOM_GAP - WEEK_PANEL_HEIGHT);
     const sceneFrame = getShareCardSceneFrame({ width, height }, { top: logoBottom, bottom: weekPanelTop });
+    const mascotFeet = weekPanelTop + scale(MASCOT_FEET_BEHIND_PANEL);
+    const mascotSize = (mascotFeet - logoBottom) / (1 + hatRoomRatio);
     const dayCircleSize = scale(26);
     const hasPlayedThisWeek = daysPlayed > 0;
 
     return (
         <View ref={ref} collapsable={false} className="overflow-hidden bg-background" style={{ width, height }}>
             <BundledImage
-                source={ART.shareCardBackground}
+                source={ART.scenePark}
                 contentFit="cover"
                 style={{ position: "absolute", ...sceneFrame }}
                 accessible={false}
             />
+            <View
+                className="absolute"
+                style={{
+                    left: (width - mascotSize) / 2,
+                    top: mascotFeet - mascotSize,
+                }}
+            >
+                <Mascot pose="waving" size={mascotSize} />
+            </View>
 
             <View
                 className="flex-1 items-center justify-between"

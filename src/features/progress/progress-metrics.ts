@@ -1,19 +1,18 @@
 import { getLastDateKeys, toDateKey } from "@/shared/utils";
 
-const WEEK_DAY_COUNT = 7;
-const MS_PER_MINUTE = 60_000;
+import { GAME_ORDER } from "@/features/games/shared";
+
+export const WEEK_DAY_COUNT = 7;
 
 export interface IGamePeriodSummary {
     rounds: number;
-    correctRounds: number;
-    accuracyPercent: number | null;
     bestCorrectMeasure: number | null;
 }
 
-export interface IOverallPeriodSummary {
-    daysPlayed: number;
-    completedSessions: number;
-    minutesPlayed: number;
+export interface IWeekHighlight {
+    gameId: TGameId;
+    bestMeasure: number;
+    previousBestMeasure: number | null;
 }
 
 export interface IReportPeriods {
@@ -43,31 +42,50 @@ export const summarizeGamePeriod = (
         .filter((stats): stats is TGameDayStats => Boolean(stats && stats.rounds > 0));
 
     const rounds = periodStats.reduce((total, stats) => total + stats.rounds, 0);
-    const correctRounds = periodStats.reduce((total, stats) => total + stats.correctRounds, 0);
     const bestCorrectMeasure = periodStats.reduce((best, stats) => Math.max(best, stats.bestCorrectMeasure), 0);
 
     return {
         rounds,
-        correctRounds,
-        accuracyPercent: rounds > 0 ? Math.round((correctRounds / rounds) * 100) : null,
         bestCorrectMeasure: rounds > 0 ? bestCorrectMeasure : null,
     };
 };
 
-export const summarizeOverallPeriod = (history: TProgressHistory, dateKeys: string[]): IOverallPeriodSummary => {
-    const dayLogs = dateKeys.map((dateKey) => history[dateKey]).filter((dayLog): dayLog is TDayLog => Boolean(dayLog));
+/**
+ * Counts the days of a period with at least one round played.
+ */
+export const countDaysPlayed = (history: TProgressHistory, dateKeys: string[]): number =>
+    dateKeys.filter((dateKey) => hasPlayedOn(history[dateKey])).length;
 
-    const playMs = dayLogs.reduce(
-        (total, dayLog) =>
-            total + Object.values(dayLog.games).reduce((dayTotal, stats) => dayTotal + (stats?.playMs ?? 0), 0),
-        0,
+/**
+ * Picks the best news of the week: the game whose best result grew the most
+ * since the week before or, when none grew, the most played one with a right
+ * round.
+ *
+ * @returns The game and its best results, or `null` before the first right
+ *          round of the week.
+ */
+export const getWeekHighlight = (
+    history: TProgressHistory,
+    { currentWeekDateKeys, previousWeekDateKeys }: IReportPeriods,
+): IWeekHighlight | null => {
+    const candidates = GAME_ORDER.flatMap((gameId) => {
+        const currentWeek = summarizeGamePeriod(history, gameId, currentWeekDateKeys);
+        if (!currentWeek.bestCorrectMeasure) return [];
+
+        const previousBestMeasure = summarizeGamePeriod(history, gameId, previousWeekDateKeys).bestCorrectMeasure;
+        return [
+            {
+                highlight: { gameId, bestMeasure: currentWeek.bestCorrectMeasure, previousBestMeasure },
+                growth: previousBestMeasure ? Math.max(currentWeek.bestCorrectMeasure - previousBestMeasure, 0) : 0,
+                rounds: currentWeek.rounds,
+            },
+        ];
+    });
+
+    const [bestCandidate] = candidates.sort(
+        (first, second) => second.growth - first.growth || second.rounds - first.rounds,
     );
-
-    return {
-        daysPlayed: dayLogs.filter(hasPlayedOn).length,
-        completedSessions: dayLogs.filter((dayLog) => dayLog.isDailySessionCompleted).length,
-        minutesPlayed: Math.round(playMs / MS_PER_MINUTE),
-    };
+    return bestCandidate?.highlight ?? null;
 };
 
 /**

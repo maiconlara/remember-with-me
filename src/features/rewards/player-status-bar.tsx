@@ -2,15 +2,17 @@ import { type Ref, useState } from "react";
 
 import { type HostInstance, type LayoutChangeEvent, Text, View } from "react-native";
 
-import Animated from "react-native-reanimated";
-
 import { ART } from "@/shared/art";
-import { OutlinedText } from "@/shared/components";
+import {
+    GOLDEN_FRAME_BORDER,
+    GOLDEN_FRAME_HEIGHT,
+    GlossyAmountFill,
+    GoldenFrame,
+    OutlinedText,
+} from "@/shared/components";
 import { useFontScale } from "@/shared/hooks";
 import { cartoonLabelShadow, getFittingFontSize } from "@/shared/utils";
 
-import { GlossyFill } from "./glossy-fill";
-import { GOLDEN_FRAME_BORDER, GOLDEN_FRAME_HEIGHT, GoldenFrame } from "./golden-frame";
 import type { IPlayerLevel } from "./player-level";
 import { RewardIcon } from "./reward-icon";
 
@@ -69,7 +71,7 @@ export const PlayerStatusBar = ({
             ? AMOUNT_FONT_SIZE
             : getFittingFontSize({
                   text: experienceText,
-                  font: "display",
+                  font: "counter",
                   availableWidth: experienceAreaWidth - AMOUNT_SIDE_PADDING * 2,
                   largestFontSize: AMOUNT_FONT_SIZE,
                   fontScale: textFontScale,
@@ -87,7 +89,7 @@ export const PlayerStatusBar = ({
                 className="flex-1"
                 style={{ height: PLAYER_STATUS_BAR_HEIGHT, maxWidth: MAX_EXPERIENCE_WIDTH }}
                 accessible
-                accessibilityLabel={`Você está no nível ${level} de jogador, com ${levelExperience} de ${levelGoal} pontos de experiência`}
+                accessibilityLabel={`Você está no nível ${level} de jogador, com ${levelExperience} de ${levelGoal} pontos`}
                 testID="player-experience"
             >
                 <View style={{ marginLeft: FRAME_LEFT, marginTop: FRAME_TOP }}>
@@ -97,30 +99,23 @@ export const PlayerStatusBar = ({
                             style={{ marginLeft: CHANNEL_WIDTH_UNDER_ICON }}
                             onLayout={storeExperienceAreaWidth}
                         >
-                            <Animated.View
-                                key={level}
-                                style={{
-                                    position: "absolute",
-                                    left: 0,
-                                    top: 0,
-                                    bottom: 0,
-                                    width: `${(levelExperience / levelGoal) * 100}%`,
-                                    transitionProperty: "width",
-                                    transitionDuration: EXPERIENCE_FILL_MS,
-                                    transitionTimingFunction: "ease-out",
-                                }}
-                            >
-                                {levelExperience > 0 ? (
-                                    <View
-                                        className="absolute bottom-0 right-0 top-0"
-                                        style={{ left: -CHANNEL_WIDTH_UNDER_ICON }}
-                                    >
-                                        <GlossyFill fullWidth={CHANNEL_WIDTH_UNDER_ICON + (experienceAreaWidth ?? 0)} />
-                                    </View>
-                                ) : null}
-                            </Animated.View>
+                            {experienceAreaWidth === null ? null : (
+                                <View
+                                    key={level}
+                                    className="absolute bottom-0 right-0 top-0"
+                                    style={{ left: -CHANNEL_WIDTH_UNDER_ICON }}
+                                >
+                                    <GlossyAmountFill
+                                        fullWidth={CHANNEL_WIDTH_UNDER_ICON + experienceAreaWidth}
+                                        filledRatio={levelExperience / levelGoal}
+                                        fillMs={EXPERIENCE_FILL_MS}
+                                        widthAlwaysFilled={CHANNEL_WIDTH_UNDER_ICON}
+                                    />
+                                </View>
+                            )}
                             <OutlinedText
                                 text={experienceText}
+                                font="counter"
                                 fontSize={experienceFontSize}
                                 maxFontSizeMultiplier={TEXT_MAX_FONT_SCALE}
                             />
@@ -131,7 +126,7 @@ export const PlayerStatusBar = ({
                 <View className="absolute left-0" style={{ top: -STAR_LIFT }}>
                     <RewardIcon picture={ART.experienceStar} size={ICON_SIZE} jumpCount={level - firstShownLevel}>
                         <Text
-                            className="font-display text-white"
+                            className="font-counter text-white"
                             style={[
                                 {
                                     marginTop: 2 * STAR_LIFT,
@@ -165,6 +160,7 @@ export const PlayerStatusBar = ({
                         >
                             <OutlinedText
                                 text={formatAmount(peanuts)}
+                                font="counter"
                                 fontSize={AMOUNT_FONT_SIZE}
                                 maxFontSizeMultiplier={TEXT_MAX_FONT_SCALE}
                             />

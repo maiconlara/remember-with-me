@@ -1,3 +1,4 @@
+import { NO_SAVED_OUTFITS } from "../storage";
 import type { ICloudSdk } from "./cloud-sdk";
 import { withTimeout } from "./with-timeout";
 
@@ -29,6 +30,7 @@ export const fetchRemotePlayerSave = async (cloudSdk: ICloudSdk, playerId: strin
         gameLevels: playerSaveDocument.gameLevels ?? {},
         progress: playerSaveDocument.progress ?? {},
         rewards: playerSaveDocument.rewards ?? {},
+        outfits: { ...NO_SAVED_OUTFITS, ...playerSaveDocument.outfits },
         resetAt: typeof playerSaveDocument.resetAt === "number" ? playerSaveDocument.resetAt : 0,
     };
 };
@@ -47,6 +49,7 @@ export const uploadRemotePlayerSave = (cloudSdk: ICloudSdk, playerId: string, pl
             gameLevels: playerSave.gameLevels,
             progress: playerSave.progress,
             rewards: playerSave.rewards,
+            outfits: playerSave.outfits,
             resetAt: playerSave.resetAt,
             updatedAt: serverTimestamp(),
         }),

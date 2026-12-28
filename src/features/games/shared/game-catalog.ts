@@ -9,109 +9,83 @@ export const GAME_ORDER: TGameId[] = ["names", "shopping", "phone", "pairs"];
 
 type TGamePathname = "/games/names" | "/games/shopping" | "/games/phone" | "/games/pairs";
 
-/**
- * What earns three, two and one star in a game, shown under the level picker.
- */
-interface IStarGoals {
-    perfect: string;
-    almostPerfect: string;
-    finished: string;
+/** Sentence about a record, split around its amount so it can stand out. */
+interface IRecordSentence {
+    beforeAmount: string;
+    afterAmount: string;
 }
 
 interface IGameCatalogEntry {
     title: string;
-    description: string;
     cover: TArtName;
-    howToPlaySteps: string[];
-    starGoals: IStarGoals;
+    scene: TArtName;
+    howToPlaySteps: readonly string[];
     pathname: TGamePathname;
     maxLevel: number;
-    progressMetricTitle: string;
+    describeLevel: (level: number) => string;
+    describePerfectRound: (level: number) => string;
     formatMeasure: (measure: number) => string;
-    formatRecord: (measure: number) => string;
+    recordSentence: IRecordSentence;
 }
 
 const pluralize = (count: number, singular: string, plural: string) => `${count} ${count === 1 ? singular : plural}`;
 
+const formatNames = (count: number) => pluralize(count, "nome", "nomes");
+const formatItems = (count: number) => pluralize(count, "item", "itens");
+const formatDigits = (count: number) => pluralize(count, "número", "números");
+const formatPairs = (count: number) => pluralize(count, "par", "pares");
+
+/**
+ * What the screens need to know about each game: names, art, rules and how to
+ * say its amounts.
+ */
 export const GAME_CATALOG: Record<TGameId, IGameCatalogEntry> = {
     names: {
         title: "Nomes e rostos",
-        description: "Decorar o nome de cada pessoa",
         cover: "coverNames",
-        howToPlaySteps: [
-            "Veja as pessoas e o nome de cada uma.",
-            "Quando tiver decorado, toque em Já decorei.",
-            "Depois, escolha o nome certo de cada rosto.",
-        ],
-        starGoals: {
-            perfect: "Acertar todos os nomes",
-            almostPerfect: "Errar só um nome",
-            finished: "Terminar a rodada",
-        },
+        scene: "sceneNames",
+        howToPlaySteps: ["Veja o rosto e o nome de cada pessoa.", "Os nomes somem.", "Toque no nome certo."],
         pathname: "/games/names",
         maxLevel: NAMES_LEVELS.length,
-        progressMetricTitle: "Nomes lembrados de uma vez",
-        formatMeasure: (measure) => pluralize(measure, "nome", "nomes"),
-        formatRecord: (measure) => `Lembrou ${pluralize(measure, "nome", "nomes")} de uma vez`,
+        describeLevel: (level) => formatNames(NAMES_LEVELS[level - 1].peopleCount),
+        describePerfectRound: () => "Acerte todos os nomes",
+        formatMeasure: formatNames,
+        recordSentence: { beforeAmount: "Você lembrou", afterAmount: " de uma vez." },
     },
     shopping: {
         title: "Lista de compras",
-        description: "Lembrar o que estava na lista",
         cover: "coverShopping",
-        howToPlaySteps: [
-            "Leia a lista de compras com calma.",
-            "Quando tiver guardado, toque em Já decorei.",
-            "Depois, toque em tudo o que estava na lista.",
-        ],
-        starGoals: {
-            perfect: "Lembrar tudo sem errar",
-            almostPerfect: "Esquecer ou errar só um item",
-            finished: "Terminar a rodada",
-        },
+        scene: "sceneShopping",
+        howToPlaySteps: ["Leia a lista com calma.", "Memorize os itens.", "Toque no que estava nela."],
         pathname: "/games/shopping",
         maxLevel: SHOPPING_LEVELS.length,
-        progressMetricTitle: "Itens lembrados de uma vez",
-        formatMeasure: (measure) => pluralize(measure, "item", "itens"),
-        formatRecord: (measure) => `Lembrou ${pluralize(measure, "item", "itens")} da lista`,
+        describeLevel: (level) => formatItems(SHOPPING_LEVELS[level - 1].listSize),
+        describePerfectRound: () => "Lembre a lista toda, sem errar",
+        formatMeasure: formatItems,
+        recordSentence: { beforeAmount: "Você lembrou", afterAmount: " da lista." },
     },
     phone: {
         title: "Número de telefone",
-        description: "Guardar um número e digitar",
         cover: "coverPhone",
-        howToPlaySteps: [
-            "Um número aparece por alguns segundos.",
-            "Guarde de cabeça, sem anotar.",
-            "Depois, digite o número no teclado.",
-        ],
-        starGoals: {
-            perfect: "Acertar o número todo",
-            almostPerfect: "Errar só um dígito",
-            finished: "Terminar a rodada",
-        },
+        scene: "scenePhone",
+        howToPlaySteps: ["Veja o número por alguns segundos.", "Memorize o número.", "Digite o número no teclado."],
         pathname: "/games/phone",
         maxLevel: PHONE_LEVELS.length,
-        progressMetricTitle: "Maior número lembrado",
-        formatMeasure: (measure) => pluralize(measure, "dígito", "dígitos"),
-        formatRecord: (measure) => `Lembrou um número de ${pluralize(measure, "dígito", "dígitos")}`,
+        describeLevel: (level) => formatDigits(PHONE_LEVELS[level - 1].digitCount),
+        describePerfectRound: () => "Acerte o número todo",
+        formatMeasure: formatDigits,
+        recordSentence: { beforeAmount: "Você lembrou um telefone de", afterAmount: "." },
     },
     pairs: {
         title: "Jogo da memória",
-        description: "Achar os pares de figuras iguais",
         cover: "coverPairs",
-        howToPlaySteps: [
-            "As cartas começam viradas para baixo.",
-            "Toque em duas cartas para ver as figuras.",
-            "Se forem iguais, ficam abertas. Ache todos os pares.",
-        ],
-        starGoals: {
-            perfect: "Achar tudo dentro da meta de tentativas",
-            almostPerfect: "Passar um pouco da meta",
-            finished: "Achar todos os pares",
-        },
+        scene: "scenePairs",
+        howToPlaySteps: ["As cartas ficam viradas.", "Abra duas de cada vez.", "Ache os pares."],
         pathname: "/games/pairs",
         maxLevel: PAIRS_LEVELS.length,
-        progressMetricTitle: "Pares achados dentro da meta",
-        formatMeasure: (measure) => pluralize(measure, "par", "pares"),
-        formatRecord: (measure) => `Completou um jogo de ${pluralize(measure, "par", "pares")}`,
+        describeLevel: (level) => formatPairs(PAIRS_LEVELS[level - 1].pairCount),
+        describePerfectRound: (level) => `Ache todos os pares em até ${PAIRS_LEVELS[level - 1].maxAttempts} jogadas`,
+        formatMeasure: formatPairs,
+        recordSentence: { beforeAmount: "Você completou um jogo de", afterAmount: "." },
     },
 };

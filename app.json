@@ -54,7 +54,17 @@
                     }
                 }
             ],
-            "expo-font",
+            [
+                "expo-font",
+                {
+                    "fonts": [
+                        "./node_modules/@expo-google-fonts/dynapuff/500Medium/DynaPuff_500Medium.ttf",
+                        "./node_modules/@expo-google-fonts/dynapuff/600SemiBold/DynaPuff_600SemiBold.ttf",
+                        "./node_modules/@expo-google-fonts/dynapuff/700Bold/DynaPuff_700Bold.ttf",
+                        "./src/assets/fonts/Fredoka_700Bold.ttf"
+                    ]
+                }
+            ],
             [
                 "expo-notifications",
                 {

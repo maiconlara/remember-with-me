@@ -1,14 +1,20 @@
+import { useState } from "react";
+
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-import { useMarkDailySessionCompleted } from "@/services";
+import { useMarkDailySessionCompleted, useSaveCompletedTrainingSteps } from "@/services";
 
 import { DAILY_SESSION_STEPS } from "./daily-session";
 import { GAME_CATALOG } from "./game-catalog";
+
+export type TGameSession = ReturnType<typeof useGameSession>;
 
 /**
  * Connects a game screen to today's training. When the screen was opened as
  * a step of the training (`?step=N`), it exposes how many rounds to play and
  * moves on to the next game once they are done; otherwise the game is endless.
+ * A game of the training counts as done as soon as its last round ends, even
+ * when the player leaves before going to the next one.
  *
  * @param gameId - Game rendered by the screen.
  */
@@ -16,54 +22,61 @@ export const useGameSession = (gameId: TGameId) => {
     const router = useRouter();
     const { step } = useLocalSearchParams<{ step?: string }>();
     const markDailySessionCompleted = useMarkDailySessionCompleted();
+    const saveCompletedTrainingSteps = useSaveCompletedTrainingSteps();
+    const [finishedRounds, setFinishedRounds] = useState(0);
 
     const stepIndex = step === undefined ? -1 : Number(step);
     const currentStep = DAILY_SESSION_STEPS[stepIndex];
-    const isSessionMode = currentStep?.gameId === gameId;
-    const roundsGoal = isSessionMode ? currentStep.roundsGoal : null;
-    const nextStep = isSessionMode ? DAILY_SESSION_STEPS[stepIndex + 1] : undefined;
+    const isTraining = currentStep?.gameId === gameId;
+    const roundsGoal = isTraining ? currentStep.roundsGoal : null;
+    const nextStep = isTraining ? DAILY_SESSION_STEPS[stepIndex + 1] : undefined;
 
-    const hasReachedRoundsGoal = (finishedRounds: number) => roundsGoal !== null && finishedRounds >= roundsGoal;
+    const hasReachedRoundsGoal = roundsGoal !== null && finishedRounds >= roundsGoal;
 
-    const goToNextSessionStep = () => {
+    const countFinishedRound = () => {
+        const nextFinishedRounds = finishedRounds + 1;
+        setFinishedRounds(nextFinishedRounds);
+        if (nextFinishedRounds !== roundsGoal) return;
+
         if (nextStep) {
-            router.replace({
-                pathname: GAME_CATALOG[nextStep.gameId].pathname,
-                params: { step: String(stepIndex + 1) },
-            });
+            saveCompletedTrainingSteps.mutate(stepIndex + 1);
             return;
         }
-
         markDailySessionCompleted.mutate();
-        router.replace("/session/done");
-    };
-
-    const getContinueLabel = (finishedRounds: number): string => {
-        if (!hasReachedRoundsGoal(finishedRounds)) return "Próxima rodada";
-        return nextStep ? "Próximo jogo" : "Concluir treino";
     };
 
     /**
      * Starts the next round, or moves to the next game when the training goal of this one was reached.
      */
-    const continueAfterRound = (finishedRounds: number, startNextRound: () => void) => {
-        if (hasReachedRoundsGoal(finishedRounds)) {
-            goToNextSessionStep();
+    const continueAfterRound = (startNextRound: () => void) => {
+        if (!hasReachedRoundsGoal) {
+            startNextRound();
             return;
         }
 
-        startNextRound();
+        if (!nextStep) {
+            router.replace("/session/done");
+            return;
+        }
+
+        router.replace({
+            pathname: GAME_CATALOG[nextStep.gameId].pathname,
+            params: { step: String(stepIndex + 1) },
+        });
+    };
+
+    const getContinueLabel = (): string => {
+        if (!hasReachedRoundsGoal) return "Próxima rodada";
+        return nextStep ? "Próximo jogo" : "Concluir treino";
     };
 
     /**
-     * Label of the round on screen. While a round result is shown it still
-     * counts that round, so the number never runs ahead of what she sees.
+     * Line under the name of the game while a round is played: the level and,
+     * in the training, which round it is.
      */
-    const getRoundLabel = (finishedRounds: number, isShowingResult: boolean): string => {
-        const roundNumber = Math.max(isShowingResult ? finishedRounds : finishedRounds + 1, 1);
-
-        if (roundsGoal !== null) return `Rodada ${Math.min(roundNumber, roundsGoal)} de ${roundsGoal}`;
-        return `Rodada ${roundNumber}`;
+    const describeRound = (level: number): string => {
+        if (roundsGoal === null) return `Fase ${level}`;
+        return `Fase ${level}, rodada ${Math.min(finishedRounds + 1, roundsGoal)} de ${roundsGoal}`;
     };
 
     const exitGame = () => {
@@ -76,10 +89,12 @@ export const useGameSession = (gameId: TGameId) => {
     };
 
     return {
-        isSessionMode,
-        getContinueLabel,
+        isTraining,
+        trainingGameLabel: `jogo ${stepIndex + 1} de ${DAILY_SESSION_STEPS.length}`,
+        continueLabel: getContinueLabel(),
+        countFinishedRound,
         continueAfterRound,
-        getRoundLabel,
+        describeRound,
         exitGame,
     };
 };

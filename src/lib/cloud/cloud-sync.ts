@@ -4,7 +4,13 @@ import { getLastDateKeys } from "@/shared/utils";
 
 import { syncDailyReminders } from "../daily-reminder";
 import { QUERY_KEYS, queryClient } from "../react-query";
-import { completeGameLevels, keepHistorySince, mergeRemoteSaveIntoLocal, sumRewards } from "../storage";
+import {
+    NO_SAVED_OUTFITS,
+    completeGameLevels,
+    keepHistorySince,
+    mergeRemoteSaveIntoLocal,
+    sumRewards,
+} from "../storage";
 import {
     type ICloudAccount,
     confirmCloudAccountExists,
@@ -33,7 +39,13 @@ export interface ICloudSyncStatus {
 
 const CLOUD_SYNC_DELAY_MS = 3 * 60 * 1000;
 const CLOUD_HISTORY_DAY_COUNT = 400;
-const EMPTY_PLAYER_SAVE: TPlayerSave = { gameLevels: {}, progress: {}, rewards: {}, resetAt: 0 };
+const EMPTY_PLAYER_SAVE: TPlayerSave = {
+    gameLevels: {},
+    progress: {},
+    rewards: {},
+    outfits: NO_SAVED_OUTFITS,
+    resetAt: 0,
+};
 const IDLE_SYNC_STATUS: ICloudSyncStatus = { state: "idle", lastSavedAt: null };
 
 let hasStartedCloudSync = false;
@@ -62,6 +74,7 @@ const applyMergedSave = (mergedSave: TPlayerSave) => {
     queryClient.setQueryData(QUERY_KEYS.gameLevels, completeGameLevels(mergedSave.gameLevels));
     queryClient.setQueryData(QUERY_KEYS.progress, mergedSave.progress);
     queryClient.setQueryData(QUERY_KEYS.rewardTotals, sumRewards(mergedSave.rewards));
+    queryClient.setQueryData(QUERY_KEYS.outfits, mergedSave.outfits);
     void syncDailyReminders();
 };
 

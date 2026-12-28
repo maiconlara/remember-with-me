@@ -10,5 +10,6 @@ type TPlayerSave = {
     gameLevels: TSavedGameLevels;
     progress: TProgressHistory;
     rewards: TRewardsByPhone;
+    outfits: TSavedOutfits;
     resetAt: number;
 };

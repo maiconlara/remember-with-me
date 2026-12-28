@@ -23,7 +23,7 @@ interface IUseGameLevelOptions {
  *
  * @returns The level of the next round, the saved progress (stars and
  *          unlocked levels), `chooseLevel` and `registerRoundResult`, which
- *          applies the stars of a finished round and gives its reward.
+ *          applies the stars of the level just played and gives its reward.
  */
 export const useGameLevel = ({ gameId, savedLevelState, maxLevel, canChooseLevel }: IUseGameLevelOptions) => {
     const saveGameLevel = useSaveGameLevel();

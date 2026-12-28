@@ -9,6 +9,7 @@ interface IGetPairsBoardLayoutParams {
     availableWidth: number;
     availableHeight: number;
     gap: number;
+    cardDepth: number;
 }
 
 interface IPairsBoardOption extends IPairsBoardLayout {
@@ -42,19 +43,21 @@ const pickShortestBoard = (options: IPairsBoardOption[]) =>
  *
  * @param params.cardCount - Cards on the board.
  * @param params.availableWidth - Width of the content column.
- * @param params.availableHeight - Height left for the board after the header and stats.
+ * @param params.availableHeight - Height left for the cards after everything around them.
  * @param params.gap - Space between cards.
+ * @param params.cardDepth - Height of the edge visible under each card.
  */
 export const getPairsBoardLayout = ({
     cardCount,
     availableWidth,
     availableHeight,
     gap,
+    cardDepth,
 }: IGetPairsBoardLayoutParams): IPairsBoardLayout => {
     const options = COLUMN_OPTIONS.filter((columns) => cardCount % columns === 0).map((columns) => {
         const rows = cardCount / columns;
         const widthThatFitsRow = Math.min((availableWidth - gap * (columns - 1)) / columns, MAX_CARD_WIDTH);
-        const widthThatFitsColumn = (availableHeight - gap * (rows - 1)) / rows / CARD_HEIGHT_RATIO;
+        const widthThatFitsColumn = ((availableHeight - gap * (rows - 1)) / rows - cardDepth) / CARD_HEIGHT_RATIO;
         const cardWidth = Math.floor(
             Math.min(
                 widthThatFitsRow,
@@ -63,7 +66,7 @@ export const getPairsBoardLayout = ({
         );
         const cardHeight = Math.round(cardWidth * CARD_HEIGHT_RATIO);
 
-        return { columns, cardWidth, cardHeight, boardHeight: rows * cardHeight + gap * (rows - 1) };
+        return { columns, cardWidth, cardHeight, boardHeight: rows * (cardHeight + cardDepth) + gap * (rows - 1) };
     });
 
     const comfortableOptions = options.filter(({ cardWidth }) => cardWidth >= SMALLEST_CARD_WIDTH);

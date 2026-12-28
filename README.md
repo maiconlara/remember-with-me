@@ -11,7 +11,7 @@
 
 ---
 
-O Lembra Comigo é um jogo de celular com quatro desafios de memória do dia a dia: guardar o nome de pessoas, lembrar uma lista de compras, decorar um número de telefone e achar pares de cartas. No treino diário a dificuldade se ajusta sozinha, em Jogos a pessoa escolhe o nível numa grade com estrelas, o treino leva cerca de 10 minutos e a tela de Evolução mostra a semana de forma simples e animadora.
+O Lembra Comigo é um jogo de celular com quatro desafios de memória do dia a dia: guardar o nome de pessoas, lembrar uma lista de compras, decorar um número de telefone e achar pares de cartas. No treino diário a dificuldade se ajusta sozinha, em Jogos a pessoa escolhe a fase num caminho com estrelas, o treino leva cerca de 10 minutos e a tela de Progresso mostra a semana de forma simples e animadora.
 
 Tudo foi pensado para quem tem pouca familiaridade com tecnologia: botões grandes, letras grandes, frases curtas, um mascote que acompanha o jogador e nenhum cadastro. Entrar com a conta Google é opcional e serve só para guardar o progresso.
 
@@ -27,7 +27,7 @@ Tudo foi pensado para quem tem pouca familiaridade com tecnologia: botões grand
   </tr>
   <tr>
     <td align="center"><img src="store/google-play/phone/04-names.png" alt="Nomes e rostos" width="250" /><br /><sub>Nomes e rostos</sub></td>
-    <td align="center"><img src="store/google-play/phone/05-progress.png" alt="Evolução da semana" width="250" /><br /><sub>Evolução da semana</sub></td>
+    <td align="center"><img src="store/google-play/phone/05-progress.png" alt="Progresso da semana" width="250" /><br /><sub>Progresso da semana</sub></td>
     <td align="center"><img src="store/google-play/phone/06-share.png" alt="Imagem para compartilhar" width="250" /><br /><sub>Imagem para compartilhar</sub></td>
   </tr>
 </table>
@@ -36,26 +36,26 @@ Tudo foi pensado para quem tem pouca familiaridade com tecnologia: botões grand
 
 ### Treino do dia
 
-O botão **Treino** monta uma sessão de cerca de 10 minutos que passa pelos quatro jogos em sequência: 2 rodadas de Nomes e rostos, 2 de Lista de compras, 3 de Número de telefone e 2 de Jogo da memória. Ao terminar, o dia fica marcado como feito na tela inicial e na Evolução.
+O quadro **Treino de hoje**, na tela inicial, monta uma sessão de cerca de 10 minutos que passa pelos quatro jogos em sequência: 2 rodadas de Nomes e rostos, 2 de Lista de compras, 3 de Número de telefone e 2 de Jogo da memória. O quadro mostra quais jogos já foram feitos, e quem para no meio continua de onde parou no mesmo dia. Ao terminar, o dia fica marcado como feito na tela inicial e no Progresso, e um baú dá 40 amendoins, uma vez por dia.
 
 ### Os quatro jogos
 
-Cada jogo tem 10 níveis e também pode ser jogado sozinho pelo botão **Jogos**.
+Cada jogo tem 10 fases e também pode ser jogado sozinho pela aba **Jogos**.
 
-| Jogo                   | O que o jogador faz                                                                                  | Do nível 1 ao 10                                                           |
+| Jogo                   | O que o jogador faz                                                                                  | Da fase 1 à 10                                                             |
 | ---------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| **Nomes e rostos**     | Vê pessoas com o nome de cada uma, toca em "Já decorei" e depois escolhe o nome certo de cada rosto. | De 2 a 8 pessoas, e nos níveis altos aparecem nomes parecidos.             |
+| **Nomes e rostos**     | Vê pessoas com o nome de cada uma, toca em "Já decorei" e depois escolhe o nome certo de cada rosto. | De 2 a 8 pessoas, e nas fases altas aparecem nomes parecidos.              |
 | **Lista de compras**   | Lê uma lista com calma e depois toca em tudo o que estava nela.                                      | De 3 a 10 itens, com opções erradas cada vez mais parecidas com as certas. |
 | **Número de telefone** | Vê um número por alguns segundos, guarda de cabeça e digita no teclado.                              | De 4 a 11 dígitos, com menos tempo para olhar.                             |
 | **Jogo da memória**    | Vira duas cartas por vez e acha todos os pares de figuras iguais.                                    | De 3 a 12 pares, com um limite de tentativas.                              |
 
 ### Dificuldade que se ajusta sozinha no Treino
 
-No Treino, ninguém precisa escolher o nível. No começo, cada acerto sobe um nível, para o jogo chegar rápido ao limite do jogador. Depois do primeiro erro, o nível sobe a cada 2 acertos seguidos e desce a cada erro. Assim a pessoa acerta a maior parte das rodadas e o desafio continua de verdade.
+No Treino, ninguém precisa escolher a fase. No começo, cada acerto sobe uma fase, para o jogo chegar rápido ao limite do jogador. Depois do primeiro erro, a fase sobe a cada 2 acertos seguidos e desce a cada erro. Assim a pessoa acerta a maior parte das rodadas e o desafio continua de verdade.
 
-### Escolha de nível em Jogos
+### Escolha de fase em Jogos
 
-Pelo botão **Jogos**, antes de começar, a pessoa escolhe o nível numa grade com os 10 níveis do jogo. Os níveis ainda fechados aparecem com um cadeado.
+Na aba **Jogos**, antes de começar, a pessoa escolhe a fase num caminho com as 10 pedras do jogo. O elefante fica na fase atual, e as fases ainda fechadas aparecem com um cadeado.
 
 Cada rodada vale de 1 a 3 estrelas: 3 sem nenhum erro, 2 com um erro só e 1 por terminar. O que conta como erro muda em cada jogo:
 
@@ -66,65 +66,76 @@ Cada rodada vale de 1 a 3 estrelas: 3 sem nenhum erro, 2 com um erro só e 1 por
 | **Número de telefone** | Acertar o número todo                   | Errar só um dígito                                                              | Terminar a rodada    |
 | **Jogo da memória**    | Achar tudo dentro da meta de tentativas | Passar um pouco da meta (até metade do número de pares, no mínimo 2 tentativas) | Achar todos os pares |
 
-Cada nível guarda o melhor resultado, e com 2 estrelas o nível seguinte abre. Errar nunca tira estrelas nem fecha níveis. Quando a rodada abre o próximo nível, o botão **Próximo nível** leva direto a ele, e o botão **Níveis** volta para a grade. As rodadas do Treino também valem estrelas.
+Cada fase guarda o melhor resultado, e com 2 estrelas a fase seguinte abre. Errar nunca tira estrelas nem fecha fases. Quando a rodada abre a próxima fase, o botão **Próxima fase** leva direto a ela. As rodadas do Treino também valem estrelas.
 
-### Amendoins e experiência
+### Amendoins e pontos
 
 Cada rodada terminada dá um prêmio, tanto em Jogos como no Treino:
 
-| Prêmio          | Quando ganha                         | Quanto                                                                         |
-| --------------- | ------------------------------------ | ------------------------------------------------------------------------------ |
-| **Amendoins**   | Só na vitória (rodada de 3 estrelas) | 10 no nível 1 do jogo e mais 2 a cada nível: 12 no nível 2, até 28 no nível 10 |
-| **Experiência** | Em toda rodada terminada             | 10 pontos por estrela                                                          |
+| Prêmio        | Quando ganha                         | Quanto                                                                     |
+| ------------- | ------------------------------------ | -------------------------------------------------------------------------- |
+| **Amendoins** | Só na vitória (rodada de 3 estrelas) | 10 na fase 1 do jogo e mais 2 a cada fase: 12 na fase 2, até 28 na fase 10 |
+| **Pontos**    | Em toda rodada terminada             | 10 pontos por estrela                                                      |
 
-A experiência faz subir o nível do jogador, que aparece dentro da estrela verde e não muda a dificuldade dos jogos. O primeiro nível pede 100 pontos, e cada um dos seguintes pede 50 a mais que o anterior.
+Os pontos fazem subir o nível do jogador, que aparece dentro da estrela verde e não muda a dificuldade dos jogos. O primeiro nível pede 100 pontos, e cada um dos seguintes pede 50 a mais que o anterior.
 
-O nível do jogador, a barra de experiência e o total de amendoins ficam no topo da tela inicial e do resultado de cada rodada. Na vitória, os amendoins saltam do cartão e caem um a um no contador, com som e vibração. Depois a barra de experiência enche e, se chegar ao fim, a estrela sobe de nível com outro som. Se o celular estiver configurado para reduzir animações, os valores finais aparecem direto.
+O nível do jogador, a barra de pontos e os amendoins que a pessoa tem para gastar ficam no topo das telas principais e do resultado de cada rodada. No resultado, as estrelas caem uma a uma, cada uma com um sino. Na vitória, os amendoins saltam do cartão e caem um a um no contador, com som e vibração. Depois a barra de pontos enche e, se chegar ao fim, a estrela sobe de nível com outro som. Se o celular estiver configurado para reduzir animações, os valores finais aparecem direto.
 
-A barra de baixo da tela inicial leva para a Conta, a Loja, os Ajustes e, no Android, a saída do jogo. A loja ainda não existe: o botão abre um aviso de que ela chega em breve.
+As regras dos prêmios ficam em `src/features/rewards/round-reward.ts` e `src/features/rewards/player-level.ts`.
 
-As regras ficam em `src/features/rewards/round-reward.ts` e `src/features/rewards/player-level.ts`.
+A barra de baixo tem cinco abas: Início, Jogos, Progresso, Loja e Ajustes. A conta Google abre por um botão no Início e também pelos Ajustes, onde fica, no Android, a saída do jogo.
 
-### Evolução
+### Loja
 
-A tela **Evolução** mostra:
+Os amendoins compram roupas para o elefante. São 30 itens em três abas: 15 chapéus, 6 óculos e 9 roupas (cachecóis, gravatas, colares, medalha e capa). O cachecol laranja já é de todo jogador, e o elefante começa com ele.
+
+- Tocar num item veste o elefante na hora, sem gastar nada. As três partes ficam juntas, então dá para montar o visual inteiro e comprar só o que quiser. Tocar de novo tira a peça.
+- Um item comprado mostra **Adquirido** no lugar do preço e pode ser usado ou removido quando a pessoa quiser. Quando faltam amendoins, o botão **Ganhar amendoins** leva para os jogos.
+- O elefante aparece vestido em todas as telas do jogo. Só as capas dos jogos têm o cachecol pintado na imagem.
+- Uma compra nunca diminui o total ganho: o que sobra é sempre o que a pessoa ganhou menos o que pagou por cada item.
+
+Cada item é uma imagem só, que serve para todas as poses. Os itens, com preço e encaixe, ficam em `src/shared/outfits/outfit-catalog.ts`, e o lugar da cabeça, dos olhos e do pescoço em cada pose, em `src/features/mascot/mascot-poses.ts`.
+
+### Progresso
+
+A aba **Progresso** tem duas partes. Em **Semana** ficam:
 
 - os dias da semana em que a pessoa jogou e quantos dias seguidos ela está jogando;
-- até que nível a pessoa já chegou em cada jogo;
-- o melhor resultado da semana em cada jogo, por exemplo "Lembrou 4 nomes de uma vez";
-- se ela melhorou desde a semana passada, sempre com mensagens de incentivo.
+- o destaque da semana, por exemplo "Você lembrou 4 nomes de uma vez. Semana passada foram 3.".
+
+Em **Jogos** ficam a fase em que a pessoa já chegou em cada jogo e se ela melhorou desde a semana passada, sempre com mensagens de incentivo.
 
 ### Compartilhar com a família
 
-Na Evolução, o jogador gera uma imagem no tamanho dos Stories e do Status (1080 x 1920), com os dias em que treinou na semana, pronta para mandar no WhatsApp, no Instagram ou no Facebook.
+No Progresso, o botão **Mostrar para a família** gera uma imagem no tamanho dos Stories e do Status (1080 x 1920), com os dias em que treinou na semana, pronta para mandar no WhatsApp, no Instagram ou no Facebook.
 
 ### Progresso guardado na conta Google
 
-No app do celular, quem ainda não entrou vê uma janela com o botão **Continuar com o Google** ao abrir o jogo. Se a pessoa tocar em **Agora não**, a janela só volta a abrir sozinha depois de 7 dias. O botão **Conta**, na barra de baixo da tela inicial, abre a mesma janela a qualquer momento. Com a conta conectada, a janela mostra o nome e o e-mail; sem login, convida a pessoa a entrar. O cartão da tela de Evolução também permite entrar, sair e apagar a conta. Depois de entrar, os níveis, as estrelas, os amendoins, a experiência e o histórico ganham uma cópia na conta Google da pessoa. Se ela trocar de celular ou reinstalar o app, é só entrar com a mesma conta para continuar de onde parou.
+No app do celular, quem ainda não entrou vê uma janela com o botão **Continuar com o Google** ao abrir o jogo. Se a pessoa tocar em **Agora não**, a janela só volta a abrir sozinha depois de 7 dias. A linha **Conta Google**, nos Ajustes, abre a mesma janela a qualquer momento. Com a conta conectada, a janela mostra o nome e o e-mail e permite sair ou apagar a conta; sem login, convida a pessoa a entrar. Depois de entrar, as fases, as estrelas, os amendoins, os pontos, os itens da loja e o histórico ganham uma cópia na conta Google da pessoa. Se ela trocar de celular ou reinstalar o app, é só entrar com a mesma conta para continuar de onde parou.
 
 - O jogo continua salvando tudo no aparelho, como antes. A cópia na conta é atualizada alguns minutos depois de cada rodada, ao terminar o treino do dia e quando o app vai para o segundo plano.
 - Sem internet, nada se perde: a cópia é enviada sozinha quando a internet voltar.
-- Com dois celulares na mesma conta, as cópias se juntam: as estrelas e os níveis abertos ficam com o melhor dos dois, e os dias jogados em cada um aparecem na Evolução. Os amendoins e a experiência ganhos em cada celular são somados.
+- Com dois celulares na mesma conta, as cópias se juntam: as estrelas e as fases abertas ficam com o melhor dos dois, e os dias jogados em cada um aparecem no Progresso. Os amendoins e os pontos ganhos em cada celular são somados, e os itens comprados em um aparecem no outro.
 - Depois de 3 treinos concluídos, a tela de fim do treino convida a pessoa a entrar, se ela ainda não entrou.
 - Se a conta for apagada pelo site ou em outro celular, o jogo percebe na próxima vez que guardar o progresso, sai da conta sozinho e não envia a cópia de novo.
-- No cartão da Evolução dá para sair da conta ou apagar a conta. Apagar a conta remove a cópia guardada na internet, e o progresso continua no aparelho.
-- Apagar o histórico na Evolução também zera os amendoins e a experiência e apaga a cópia da conta, em todos os celulares.
+- Na janela da conta dá para sair ou apagar a conta. Apagar a conta remove a cópia guardada na internet, e o progresso continua no aparelho.
+- **Zerar jogo**, nos Ajustes, apaga o histórico, as fases, os amendoins, os pontos e os itens da loja e apaga a cópia da conta, em todos os celulares.
 
-O login não aparece na versão web nem no Expo Go, que não têm o Firebase. Neles, o botão **Conta** só avisa que o progresso está salvo no aparelho. Veja [Login e cópia do progresso](#login-e-cópia-do-progresso-firebase) para configurar.
+O login não aparece na versão web nem no Expo Go, que não têm o Firebase. Neles, a janela da conta só avisa que o progresso está salvo no aparelho. Veja [Login e cópia do progresso](#login-e-cópia-do-progresso-firebase) para configurar.
 
 ### Ajustes
 
-O botão de engrenagem na tela inicial abre os **Ajustes**, com dois controles deslizantes: um para o volume da música de fundo e outro para os sons do jogo (os botões e os prêmios). A música começa baixa para não atrapalhar, toca mesmo com o celular no silencioso e pode ser desligada levando o controle até o fim. A mesma janela avisa que o jogo não é um tratamento médico e não faz diagnóstico.
+A aba com a engrenagem abre os **Ajustes**, com dois controles deslizantes: um para o volume da música de fundo e outro para os sons do jogo (os botões e os prêmios). A música começa baixa para não atrapalhar, toca mesmo com o celular no silencioso e pode ser desligada levando o controle até o fim. A mesma janela avisa que o jogo não é um tratamento médico e não faz diagnóstico.
 
 Cada toque num botão ou numa peça dos jogos faz um "bloop" curto e macio, com uma leve vibração no celular. O som começa no meio do controle, e ao soltar o controle ele toca uma vez no volume escolhido. Com o controle todo para a esquerda, os toques e os prêmios ficam em silêncio.
 
 ### Privacidade
 
-Tudo fica salvo no próprio aparelho: níveis, amendoins, experiência, histórico e ajustes. Sem entrar com o Google, o app não envia dados para nenhum servidor.
+Tudo fica salvo no próprio aparelho: fases, amendoins, pontos, itens da loja, histórico e ajustes. Sem entrar com o Google, o app não envia dados para nenhum servidor.
 
-Quem entra com a conta Google guarda uma cópia dos níveis, das estrelas, dos amendoins, da experiência e do histórico de jogo (rodadas, acertos e tempos de cada dia) no Firebase, do Google. O Firebase também guarda o nome, o e-mail e o endereço da foto de perfil da conta. Os ajustes de volume não vão para a nuvem. Cada pessoa só consegue ler e gravar a própria cópia, como manda o arquivo `firestore.rules`.
+Quem entra com a conta Google guarda uma cópia das fases, das estrelas, dos amendoins, dos pontos, dos itens da loja e do histórico de jogo (rodadas, acertos e tempos de cada dia) no Firebase, do Google. O Firebase também guarda o nome, o e-mail e o endereço da foto de perfil da conta. Os ajustes de volume não vão para a nuvem. Cada pessoa só consegue ler e gravar a própria cópia, como manda o arquivo `firestore.rules`.
 
-O histórico pode ser apagado a qualquer momento na tela de Evolução, e a conta pode ser apagada no cartão **Progresso guardado**, na mesma tela, ou pela página `site/apagar-conta.html`, mesmo sem o jogo instalado. A política de privacidade fica em `site/privacidade.html`, com um link nos Ajustes.
+O histórico pode ser apagado a qualquer momento em **Zerar jogo**, nos Ajustes, e a conta pode ser apagada na janela **Conta Google**, também nos Ajustes, ou pela página `site/apagar-conta.html`, mesmo sem o jogo instalado. A política de privacidade fica em `site/privacidade.html`, com um link nos Ajustes.
 
 ## Tecnologia
 
@@ -251,14 +262,14 @@ Antes do primeiro envio, registre um app da Web nas configurações do projeto d
 
 ```text
 src/
-├── app/          Telas, uma por rota do Expo Router (home, jogos, treino, evolução, ajustes)
-├── features/     Cada parte do app: home, games, games-menu, rewards, shop, session, progress, settings, cloud-save
+├── app/          Telas, uma por rota do Expo Router (início, jogos, treino, progresso, ajustes)
+├── features/     Cada parte do app: home, games, games-menu, mascot, rewards, shop, session, progress, settings, cloud-save
 ├── shared/       Componentes, ilustrações, hooks e utilitários usados em vários lugares
 ├── services/     Hooks do TanStack Query que leem e gravam os dados
 ├── lib/          Armazenamento no aparelho, cópia na nuvem, música de fundo, sons, vibração e pré-carregamento de imagens
 ├── providers/    Inicialização do app e tela de carregamento
 ├── assets/       Arte, fotos dos rostos, ilustrações, fontes, marca e música
-└── @types/       Tipos globais do jogo, da evolução e dos ajustes
+└── @types/       Tipos globais do jogo, do progresso e dos ajustes
 site/             Página inicial, política de privacidade e página para apagar a conta (Firebase Hosting)
 store/            Imagens para a App Store, o Google Play e redes sociais, e os textos do Google Play
 ```

@@ -2,85 +2,64 @@ import { View } from "react-native";
 
 import { useRouter } from "expo-router";
 
-import { Button } from "@/shared/components/ui";
-import { toDateKey } from "@/shared/utils";
+import { useGetTodayKey } from "@/shared/hooks";
 
-import { useGetProgressHistory, useGetRewardTotals } from "@/services";
+import { useGetProgressHistory } from "@/services";
 
-import { useInviteToSignIn } from "@/features/cloud-save";
-import { DAILY_SESSION_STEPS, GAME_CATALOG } from "@/features/games/shared";
-import { PlayerStatusBar, getPlayerLevel } from "@/features/rewards";
+import { HomeGoogleAccountButton, useInviteToSignIn } from "@/features/cloud-save";
+import { DAILY_SESSION_STEPS, GAME_CATALOG, getTrainingProgress } from "@/features/games/shared";
+import { MainTabBar } from "@/features/main-tabs";
+import { PLAYER_STATUS_HEADER_MAX_WIDTH, PlayerStatusHeader } from "@/features/rewards";
 
-import { HomeBottomBar } from "./home-bottom-bar";
 import { TitleScene } from "./title-scene";
-import { MAX_MENU_WIDTH } from "./title-scene-layout";
-
-const MAIN_BUTTON_WIDTH = "88%";
-const SECONDARY_BUTTONS_WIDTH = "72%";
+import { TrainingBoard } from "./training-board";
 
 /**
  * Title screen: painted scene with the mascot, the player level and the
- * peanuts on top, the menu under the mascot and a bar at the bottom with the
- * account, the shop, the settings and the exit. The daily training is the big
- * button; free games and progress sit under it. A signed-out player is invited
- * to sign in when the game opens.
+ * peanuts on top with the button of the Google account under them, the board of
+ * the daily training under the mascot and the bar with the tabs. The training goes on from the first game still to do today. A
+ * signed-out player is invited to sign in when the game opens.
  */
 export const Home = () => {
     const router = useRouter();
+    const todayKey = useGetTodayKey();
     const { data: history = {} } = useGetProgressHistory();
-    const { data: rewardTotals } = useGetRewardTotals();
     const inviteToSignIn = useInviteToSignIn();
 
-    const isTrainingDoneToday = history[toDateKey(new Date())]?.isDailySessionCompleted ?? false;
+    const trainingProgress = getTrainingProgress(history[todayKey]);
 
-    const startTraining = () => {
-        const firstStep = DAILY_SESSION_STEPS[0];
-        router.push({ pathname: GAME_CATALOG[firstStep.gameId].pathname, params: { step: "0" } });
+    const continueTraining = () => {
+        if (trainingProgress.hasPrizeWaiting) {
+            router.push("/session/done");
+            return;
+        }
+
+        const stepIndex = trainingProgress.isCompleted ? 0 : trainingProgress.completedSteps;
+        const { gameId } = DAILY_SESSION_STEPS[stepIndex];
+        router.push({ pathname: GAME_CATALOG[gameId].pathname, params: { step: String(stepIndex) } });
     };
 
     return (
         <TitleScene
             onLayout={inviteToSignIn}
-            renderHeader={() =>
-                rewardTotals ? (
-                    <PlayerStatusBar
-                        playerLevel={getPlayerLevel(rewardTotals.experience)}
-                        peanuts={rewardTotals.peanuts}
-                    />
-                ) : null
+            header={
+                <>
+                    <PlayerStatusHeader />
+                    <View className="w-full items-center px-5 pt-2.5">
+                        <View
+                            className="w-full flex-row"
+                            style={{ maxWidth: PLAYER_STATUS_HEADER_MAX_WIDTH }}
+                            pointerEvents="box-none"
+                        >
+                            <HomeGoogleAccountButton />
+                        </View>
+                    </View>
+                </>
             }
-            renderMenu={({ mainButtonHeight, secondaryButtonHeight, buttonGap }) => (
-                <View className="w-full" style={{ maxWidth: MAX_MENU_WIDTH, gap: buttonGap }}>
-                    <View className="self-center" style={{ width: MAIN_BUTTON_WIDTH }}>
-                        <Button
-                            height={mainButtonHeight}
-                            onPress={startTraining}
-                            badgeLabel={isTrainingDoneToday ? "Feito hoje" : undefined}
-                            testID="home-training"
-                        >
-                            Treino
-                        </Button>
-                    </View>
-
-                    <View className="self-center" style={{ width: SECONDARY_BUTTONS_WIDTH, gap: buttonGap }}>
-                        <Button
-                            height={secondaryButtonHeight}
-                            onPress={() => router.push("/games")}
-                            testID="home-games"
-                        >
-                            Jogos
-                        </Button>
-                        <Button
-                            height={secondaryButtonHeight}
-                            onPress={() => router.push("/progress")}
-                            testID="home-progress"
-                        >
-                            Evolução
-                        </Button>
-                    </View>
-                </View>
+            renderBoard={() => (
+                <TrainingBoard trainingProgress={trainingProgress} onContinueTraining={continueTraining} />
             )}
-            renderBottomBar={({ bottomBarIconSize }) => <HomeBottomBar iconSize={bottomBarIconSize} />}
+            renderBottomBar={() => <MainTabBar screenTab="home" />}
         />
     );
 };

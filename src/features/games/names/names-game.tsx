@@ -1,33 +1,26 @@
-import { ReactNode, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
-import { Text, View, useWindowDimensions } from "react-native";
-
-import { playSuccessHaptic } from "@/lib";
-
-import { SectionLabel } from "@/shared/components";
-import { Button, Chip } from "@/shared/components/ui";
-import { getGridCellWidth, useContentWidth, useScheduledTimeouts } from "@/shared/hooks";
-import { shadows } from "@/shared/utils";
+import { BundledImage, type TProgressDotState } from "@/shared/components";
+import { Button } from "@/shared/components/ui";
+import { useScheduledTimeouts } from "@/shared/hooks";
 
 import { useRecordRound } from "@/services";
 
 import {
-    FreePlayResultActions,
     GameLayout,
-    LevelPicker,
+    GameStartScreen,
+    type IResultPicture,
+    ResultPictures,
     RoundResult,
-    StartPanel,
-    getAlmostTitle,
-    getSuccessTitle,
+    useGameAreaHeight,
     useGameLevel,
     useGameSession,
 } from "../shared";
-import { NameOptionButton, type TNameOptionState } from "./name-option-button";
 import { NAMES_LEVELS } from "./names-levels";
+import { NamesQuestion } from "./names-question";
 import { type INamesRound, buildNamesRound } from "./names-round";
 import { getNamesRoundStars } from "./names-stars";
-import { PersonCard } from "./person-card";
-import { PersonPhoto } from "./person-photo";
+import { NamesStudy } from "./names-study";
 
 type TNamesPhase = "start" | "study" | "recall" | "result";
 
@@ -41,55 +34,41 @@ interface INamesGameProps {
     savedLevelState: TGameLevelState;
 }
 
-const GRID_GAP = 12;
-const WIDE_LAYOUT_MIN_WIDTH = 560;
 const NEXT_QUESTION_DELAY_MS = 900;
-const MAX_RECALL_AVATAR_SIZE = 240;
-const MAX_OPTIONS_IN_ONE_COLUMN = 4;
+const RESULT_PHOTO_SIZE = 62;
 
+/**
+ * Names and faces: the player looks at portraits with their names, then picks
+ * the name of each face.
+ */
 export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
     const session = useGameSession("names");
-    const isFreePlay = !session.isSessionMode;
     const recordRound = useRecordRound();
     const { level, levelState, chooseLevel, registerRoundResult } = useGameLevel({
         gameId: "names",
         savedLevelState,
         maxLevel: NAMES_LEVELS.length,
-        canChooseLevel: isFreePlay,
+        canChooseLevel: !session.isTraining,
     });
-    const { scheduleTimeout } = useScheduledTimeouts();
-    const contentWidth = useContentWidth();
-    const { height: windowHeight } = useWindowDimensions();
+    const { scheduleTimeout, clearScheduledTimeouts } = useScheduledTimeouts();
+    const { gameAreaHeight, storeGameAreaHeight } = useGameAreaHeight();
 
     const [phase, setPhase] = useState<TNamesPhase>("start");
     const [round, setRound] = useState<INamesRound | null>(null);
     const [questionIndex, setQuestionIndex] = useState(0);
     const [answers, setAnswers] = useState<INamesAnswer[]>([]);
-    const [finishedRounds, setFinishedRounds] = useState(0);
-    const [resultTitle, setResultTitle] = useState("");
     const roundStartedAtRef = useRef(0);
     const questionShownAtRef = useRef(0);
     const responseMsSumRef = useRef(0);
 
-    const isWideLayout = contentWidth >= WIDE_LAYOUT_MIN_WIDTH;
-    const studyColumns = isWideLayout ? 4 : 2;
-    const studyCardWidth = getGridCellWidth(contentWidth, studyColumns, GRID_GAP, 220);
-    const recallAvatarSize = Math.min(contentWidth * 0.55, windowHeight * 0.27, MAX_RECALL_AVATAR_SIZE);
+    const showLevels = () => {
+        clearScheduledTimeouts();
+        setPhase("start");
+    };
 
-    const currentQuestion = round?.questions[questionIndex] ?? null;
-    const isOptionsInOneColumn = (currentQuestion?.options.length ?? 0) <= MAX_OPTIONS_IN_ONE_COLUMN;
-    const optionWidth = isOptionsInOneColumn ? contentWidth : getGridCellWidth(contentWidth, 2, GRID_GAP, 340);
-    const currentAnswer = currentQuestion
-        ? answers.find(({ personId }) => personId === currentQuestion.person.id)
-        : undefined;
-    const correctCount = answers.filter(({ isCorrect }) => isCorrect).length;
-    const isRoundCorrect = round !== null && correctCount === round.people.length;
-    const roundStars = getNamesRoundStars(answers);
-
-    const showLevelPicker = () => setPhase("start");
-
-    const startRound = () => {
-        setRound(buildNamesRound(level));
+    const playLevel = (levelToPlay: number) => {
+        chooseLevel(levelToPlay);
+        setRound(buildNamesRound(levelToPlay));
         setQuestionIndex(0);
         setAnswers([]);
         setPhase("study");
@@ -97,36 +76,80 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
         responseMsSumRef.current = 0;
     };
 
+    if (phase === "start" || !round) {
+        return (
+            <GameStartScreen
+                gameId="names"
+                session={session}
+                levelState={levelState}
+                selectedLevel={level}
+                onSelectLevel={chooseLevel}
+                onStart={() => playLevel(level)}
+            />
+        );
+    }
+
+    const peopleCount = round.people.length;
+    const correctCount = answers.filter(({ isCorrect }) => isCorrect).length;
+
+    if (phase === "result") {
+        const pictures: IResultPicture[] = round.people.map(({ id, name, photo }) => ({
+            id,
+            name,
+            isRight: answers.some(({ personId, isCorrect }) => personId === id && isCorrect),
+            picture: (
+                <BundledImage
+                    source={photo}
+                    contentFit="cover"
+                    style={{ flex: 1, borderRadius: RESULT_PHOTO_SIZE / 2, borderWidth: 3, borderColor: "#4A2511" }}
+                    accessible={false}
+                />
+            ),
+        }));
+
+        return (
+            <RoundResult
+                gameId="names"
+                session={session}
+                playedLevel={round.level}
+                nextLevel={level}
+                stars={getNamesRoundStars(answers)}
+                detail={
+                    correctCount === peopleCount
+                        ? `Você lembrou os ${peopleCount} nomes.`
+                        : `Você lembrou ${correctCount} dos ${peopleCount} nomes.`
+                }
+                onPlayLevel={playLevel}
+                onShowLevels={showLevels}
+            >
+                <ResultPictures pictures={pictures} pictureSize={RESULT_PHOTO_SIZE} />
+            </RoundResult>
+        );
+    }
+
+    const currentQuestion = round.questions[questionIndex];
+    const currentAnswer = answers.find(({ personId }) => personId === currentQuestion.person.id);
+
     const finishStudy = () => {
         setPhase("recall");
         questionShownAtRef.current = Date.now();
     };
 
     const finishRound = (finalAnswers: INamesAnswer[]) => {
-        if (!round) return;
-
-        const isCorrect = finalAnswers.every((answer) => answer.isCorrect);
-        const now = Date.now();
-
         recordRound.mutate({
             gameId: "names",
             level: round.level,
-            measure: round.people.length,
-            isCorrect,
+            measure: peopleCount,
+            isCorrect: finalAnswers.every(({ isCorrect }) => isCorrect),
             responseMs: responseMsSumRef.current / round.questions.length,
-            durationMs: now - roundStartedAtRef.current,
+            durationMs: Date.now() - roundStartedAtRef.current,
         });
         registerRoundResult(getNamesRoundStars(finalAnswers));
-        setFinishedRounds((count) => count + 1);
-        setResultTitle(isCorrect ? getSuccessTitle() : getAlmostTitle());
+        session.countFinishedRound();
         setPhase("result");
-
-        if (isCorrect) playSuccessHaptic();
     };
 
     const goToNextQuestion = (answersSoFar: INamesAnswer[]) => {
-        if (!round) return;
-
         if (questionIndex + 1 >= round.questions.length) {
             finishRound(answersSoFar);
             return;
@@ -136,8 +159,8 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
         questionShownAtRef.current = Date.now();
     };
 
-    const handleOptionPress = (chosenName: string) => {
-        if (!currentQuestion || currentAnswer) return;
+    const chooseName = (chosenName: string) => {
+        if (currentAnswer) return;
 
         const isCorrect = chosenName === currentQuestion.person.name;
         const nextAnswers = [...answers, { personId: currentQuestion.person.id, chosenName, isCorrect }];
@@ -145,159 +168,55 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
         responseMsSumRef.current += Date.now() - questionShownAtRef.current;
         setAnswers(nextAnswers);
 
-        if (isCorrect) {
-            scheduleTimeout(() => goToNextQuestion(nextAnswers), NEXT_QUESTION_DELAY_MS);
-        }
+        if (isCorrect) scheduleTimeout(() => goToNextQuestion(nextAnswers), NEXT_QUESTION_DELAY_MS);
     };
 
-    const getOptionState = (optionName: string): TNameOptionState => {
-        if (!currentQuestion || !currentAnswer) return "idle";
-        if (optionName === currentQuestion.person.name) return "correct";
-        if (optionName === currentAnswer.chosenName) return "chosen-wrong";
-        return "dimmed";
+    const getDotState = (dotIndex: number): TProgressDotState => {
+        const answer = answers[dotIndex];
+        if (answer) return answer.isCorrect ? "right" : "missed";
+        return dotIndex === questionIndex ? "current" : "pending";
     };
 
-    const footerByPhase: Record<TNamesPhase, ReactNode> = {
-        start: (
-            <Button onPress={startRound} testID="names-start">
-                {isFreePlay ? `Jogar nível ${level}` : "Começar"}
-            </Button>
-        ),
-        study: (
-            <Button onPress={finishStudy} testID="names-finish-study">
-                Já decorei
-            </Button>
-        ),
-        recall:
-            currentAnswer && !currentAnswer.isCorrect ? (
-                <Button onPress={() => goToNextQuestion(answers)} testID="names-next-question">
-                    Continuar
-                </Button>
-            ) : null,
-        result: isFreePlay ? (
-            <FreePlayResultActions
-                gameId="names"
-                playedLevel={round?.level ?? level}
-                nextLevel={level}
-                wasRoundCorrect={isRoundCorrect}
-                onPlayNextLevel={startRound}
-                onShowLevelPicker={showLevelPicker}
-            />
-        ) : (
-            <Button onPress={() => session.continueAfterRound(finishedRounds, startRound)} testID="names-continue">
-                {session.getContinueLabel(finishedRounds)}
-            </Button>
-        ),
+    const isWaitingToContinue = phase === "recall" && currentAnswer?.isCorrect === false;
+
+    const goForward = () => {
+        if (phase === "study") finishStudy();
+        else goToNextQuestion(answers);
     };
 
     return (
         <GameLayout
             gameId="names"
-            roundLabel={
-                isFreePlay && phase === "start" ? undefined : session.getRoundLabel(finishedRounds, phase === "result")
+            subtitle={session.describeRound(round.level)}
+            level={round.level}
+            isTraining={session.isTraining}
+            phaseKey={phase === "study" ? "study" : `question-${questionIndex}`}
+            onGoBack={session.isTraining ? session.exitGame : showLevels}
+            goBackLabel={session.isTraining ? "Sair do treino" : "Voltar às fases"}
+            shelf={
+                phase === "study" || isWaitingToContinue ? (
+                    <Button
+                        onPress={goForward}
+                        testID={phase === "study" ? "names-finish-study" : "names-next-question"}
+                    >
+                        {phase === "study" ? "Já decorei" : "Continuar"}
+                    </Button>
+                ) : null
             }
-            level={phase === "start" ? level : (round?.level ?? level)}
-            onExit={session.exitGame}
-            footer={footerByPhase[phase]}
+            onContentAreaHeightChange={storeGameAreaHeight}
         >
-            {phase === "start" ? (
-                <StartPanel
-                    gameId="names"
-                    levelPicker={
-                        isFreePlay ? (
-                            <LevelPicker
-                                gameId="names"
-                                levelState={levelState}
-                                selectedLevel={level}
-                                onSelectLevel={chooseLevel}
-                            />
-                        ) : undefined
-                    }
+            {phase === "study" ? (
+                <NamesStudy people={round.people} availableHeight={gameAreaHeight} />
+            ) : (
+                <NamesQuestion
+                    question={currentQuestion}
+                    chosenName={currentAnswer?.chosenName ?? null}
+                    dots={round.questions.map((_, dotIndex) => getDotState(dotIndex))}
+                    questionNumber={questionIndex + 1}
+                    availableHeight={gameAreaHeight}
+                    onChooseName={chooseName}
                 />
-            ) : null}
-
-            {phase === "study" && round ? (
-                <View className="gap-4">
-                    <View className="gap-1">
-                        <SectionLabel>Decore o nome de cada pessoa</SectionLabel>
-                        <Text className="font-sans text-[17px] leading-6 text-ink-soft">
-                            Sem pressa. Quando tiver decorado, toque em Já decorei.
-                        </Text>
-                    </View>
-
-                    <View className="flex-row flex-wrap" style={{ gap: GRID_GAP }}>
-                        {round.people.map((person) => (
-                            <PersonCard key={person.id} person={person} width={studyCardWidth} />
-                        ))}
-                    </View>
-                </View>
-            ) : null}
-
-            {phase === "recall" && round && currentQuestion ? (
-                <View className="gap-5">
-                    <View className="items-center gap-3 rounded-2xl bg-surface px-4 py-5" style={shadows.card}>
-                        <SectionLabel>{`Pessoa ${questionIndex + 1} de ${round.questions.length}`}</SectionLabel>
-                        <PersonPhoto photo={currentQuestion.person.photo} size={recallAvatarSize} />
-                        <Text className="text-center font-bold text-[26px] tracking-[-0.5px] text-ink">
-                            Qual é o nome?
-                        </Text>
-                    </View>
-
-                    <View className="flex-row flex-wrap justify-center" style={{ gap: GRID_GAP }}>
-                        {currentQuestion.options.map((optionName) => (
-                            <NameOptionButton
-                                key={optionName}
-                                name={optionName}
-                                width={optionWidth}
-                                state={getOptionState(optionName)}
-                                isDisabled={Boolean(currentAnswer)}
-                                onPress={handleOptionPress}
-                            />
-                        ))}
-                    </View>
-                </View>
-            ) : null}
-
-            {phase === "result" && round ? (
-                <RoundResult
-                    isCorrect={isRoundCorrect}
-                    title={resultTitle}
-                    level={round.level}
-                    stars={roundStars}
-                    detail={
-                        isRoundCorrect
-                            ? `Você lembrou os ${round.people.length} nomes.`
-                            : `Você lembrou ${correctCount} de ${round.people.length} nomes.`
-                    }
-                >
-                    <View className="gap-3 rounded-2xl bg-surface p-4" style={shadows.card}>
-                        <SectionLabel>Quem era quem</SectionLabel>
-
-                        {round.people.map((person) => {
-                            const answer = answers.find(({ personId }) => personId === person.id);
-
-                            return (
-                                <View key={person.id} className="flex-row items-center gap-3.5">
-                                    <PersonPhoto photo={person.photo} size={52} isRound />
-                                    <View className="flex-1">
-                                        <Text className="font-bold text-lg text-ink">{person.name}</Text>
-                                        {answer && !answer.isCorrect ? (
-                                            <Text className="font-sans text-[15px] text-ink-soft">
-                                                Você escolheu {answer.chosenName}
-                                            </Text>
-                                        ) : null}
-                                    </View>
-                                    <Chip
-                                        label={answer?.isCorrect ? "Lembrou" : "Errou"}
-                                        tone={answer?.isCorrect ? "green" : "red"}
-                                        hasDot
-                                    />
-                                </View>
-                            );
-                        })}
-                    </View>
-                </RoundResult>
-            ) : null}
+            )}
         </GameLayout>
     );
 };

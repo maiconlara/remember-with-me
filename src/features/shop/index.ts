@@ -1,1 +1,1 @@
-export { ShopModal } from "./shop-modal";
+export { Shop } from "./shop";

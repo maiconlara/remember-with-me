@@ -16,7 +16,7 @@ export const ToggleSwitch = ({ isOn }: IToggleSwitchProps) => (
     <View
         className={cn(
             "h-[38px] w-[66px] justify-center rounded-full border-[3px] border-outline px-[3px]",
-            isOn ? "items-end bg-jade" : "items-start bg-[#EAD7B7]",
+            isOn ? "items-end bg-leaf" : "items-start bg-[#EAD7B7]",
         )}
     >
         <View className="h-[26px] w-[26px] rounded-full border-[3px] border-outline bg-white" />

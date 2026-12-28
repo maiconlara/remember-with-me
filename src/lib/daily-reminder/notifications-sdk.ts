@@ -1,4 +1,4 @@
-import Constants, { ExecutionEnvironment } from "expo-constants";
+import { isRunningInExpoGo } from "expo";
 
 export type TNotificationsSdk = typeof import("expo-notifications");
 
@@ -9,8 +9,7 @@ let loadingNotificationsSdk: Promise<TNotificationsSdk | null> | null = null;
  * the notifications library on every start, so only development and store
  * builds load it.
  */
-export const isNotificationsSdkAvailable = (): boolean =>
-    Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
+export const isNotificationsSdkAvailable = (): boolean => !isRunningInExpoGo();
 
 /**
  * Loads the notifications library once, only in builds that can use it.

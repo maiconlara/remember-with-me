@@ -3,77 +3,89 @@ import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 
 import { ART } from "@/shared/art";
-import { BundledImage, PressableDepth } from "@/shared/components";
-import { useFontScale } from "@/shared/hooks";
-import { getFittingFontSize, getWidestLine, splitTextInTwoLines } from "@/shared/utils";
+import { ArtPicture, BundledImage, LetteringText, PressableDepth, WoodFill } from "@/shared/components";
+import { splitTextInTwoLines } from "@/shared/utils";
 
-import { GAME_CATALOG, LevelBadge } from "@/features/games/shared";
+import { GAME_CATALOG, MAX_STARS_PER_LEVEL } from "@/features/games/shared";
+
+import { GAME_CARD } from "./game-card-measures";
 
 interface IGameCardProps {
     gameId: TGameId;
-    level: number;
+    earnedStars: number;
     width: number;
+    coverHeight: number;
 }
 
-const CARD_RADIUS = 26;
-const CARD_PADDING = 8;
-const BORDER_WIDTH = 3;
-const COVER_RADIUS = 20;
-const TITLE_SIDE_PADDING = 4;
-const TITLE_FONT_SIZE = 20;
-const TITLE_LINE_HEIGHT_RATIO = 1.2;
-const TITLE_LINES = 2;
-const TITLE_MAX_FONT_SCALE = 1.3;
+const CARD_RADIUS = 24;
+const CARD_DEPTH = 6;
+const COVER_RADIUS = 16;
+const TITLE_FONT_SIZE = 21;
+const TITLE_MAX_FONT_SCALE = 1.15;
+const STAR_SIZE = 24;
+const STAR_PILL_MAX_FONT_SCALE = 1.15;
 
 /**
- * Raised outlined card of a game: its painted cover, name and level. The name
- * always fits in two lines, even with the bigger letters the phone may use.
+ * Wooden card of a game: its painted cover, its name in two lines and, on a
+ * pill over the top edge, the stars earned so far.
  */
-export const GameCard = ({ gameId, level, width }: IGameCardProps) => {
+export const GameCard = ({ gameId, earnedStars, width, coverHeight }: IGameCardProps) => {
     const router = useRouter();
-    const titleFontScale = useFontScale(TITLE_MAX_FONT_SCALE);
-    const { cover, title, pathname } = GAME_CATALOG[gameId];
-    const coverSize = width - (CARD_PADDING + BORDER_WIDTH) * 2;
-    const titleFontSize = getFittingFontSize({
-        text: getWidestLine(splitTextInTwoLines(title, "display"), "display"),
-        font: "display",
-        availableWidth: coverSize - TITLE_SIDE_PADDING * 2,
-        largestFontSize: TITLE_FONT_SIZE,
-        fontScale: titleFontScale,
-    });
-    const titleBoxHeight = Math.ceil(TITLE_LINES * TITLE_FONT_SIZE * TITLE_LINE_HEIGHT_RATIO * titleFontScale);
+    const { cover, title, pathname, maxLevel } = GAME_CATALOG[gameId];
+    const totalStars = maxLevel * MAX_STARS_PER_LEVEL;
 
     return (
-        <PressableDepth
-            onPress={() => router.push(pathname)}
-            hasTapFeedback
-            accessibilityLabel={`${title}, nível ${level}`}
-            radius={CARD_RADIUS}
-            depth={6}
-            faceClassName="items-center gap-2 border-outline bg-[#FFF8EC] pb-3"
-            faceStyle={{ padding: CARD_PADDING, borderWidth: BORDER_WIDTH }}
-            edgeClassName="bg-outline"
-            style={{ width }}
-            testID={`game-card-${gameId}`}
-        >
-            <BundledImage
-                source={ART[cover]}
-                style={{ width: coverSize, height: coverSize, borderRadius: COVER_RADIUS }}
-                contentFit="cover"
-            />
+        <View style={{ width }}>
+            <PressableDepth
+                onPress={() => router.push(pathname)}
+                hasTapFeedback
+                accessibilityLabel={`${title}, ${earnedStars} de ${totalStars} estrelas`}
+                radius={CARD_RADIUS}
+                depth={CARD_DEPTH}
+                faceClassName="overflow-hidden border-outline"
+                faceStyle={{ padding: GAME_CARD.padding, borderWidth: GAME_CARD.outlineWidth }}
+                edgeClassName="border-[3px] border-outline bg-[#6B2C08]"
+                testID={`game-card-${gameId}`}
+            >
+                <WoodFill />
+                <View
+                    className="absolute inset-0 border-2 border-[#F5BC48]"
+                    style={{ borderRadius: CARD_RADIUS - GAME_CARD.outlineWidth }}
+                />
 
-            <View className="justify-center" style={{ height: titleBoxHeight, paddingHorizontal: TITLE_SIDE_PADDING }}>
-                <Text
-                    className="text-center font-display text-outline"
-                    style={{ fontSize: titleFontSize, lineHeight: Math.round(titleFontSize * TITLE_LINE_HEIGHT_RATIO) }}
-                    numberOfLines={TITLE_LINES}
-                    maxFontSizeMultiplier={TITLE_MAX_FONT_SCALE}
+                <View
+                    className="overflow-hidden border-[3px] border-outline"
+                    style={{ height: coverHeight, borderRadius: COVER_RADIUS }}
                 >
-                    {title}
+                    <BundledImage source={ART[cover]} style={{ flex: 1 }} contentFit="cover" accessible={false} />
+                </View>
+
+                <View className="justify-center" style={{ height: GAME_CARD.titleHeight }}>
+                    {splitTextInTwoLines(title, "display").map((titleLine) => (
+                        <LetteringText
+                            key={titleLine}
+                            text={titleLine}
+                            largestFontSize={TITLE_FONT_SIZE}
+                            maxFontScale={TITLE_MAX_FONT_SCALE}
+                        />
+                    ))}
+                </View>
+            </PressableDepth>
+
+            <View
+                pointerEvents="none"
+                className="absolute flex-row items-center gap-1 self-center rounded-full border-[3px] border-outline bg-white pl-1.5 pr-3"
+                style={{ top: -GAME_CARD.pillRise, height: GAME_CARD.pillHeight }}
+            >
+                <ArtPicture artName="star" size={STAR_SIZE} />
+                <Text
+                    className="font-display text-lg leading-6 text-outline"
+                    maxFontSizeMultiplier={STAR_PILL_MAX_FONT_SCALE}
+                    numberOfLines={1}
+                >
+                    {earnedStars} de {totalStars}
                 </Text>
             </View>
-
-            <LevelBadge level={level} />
-        </PressableDepth>
+        </View>
     );
 };

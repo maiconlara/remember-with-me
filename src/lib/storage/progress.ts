@@ -38,26 +38,40 @@ export const addRoundToDayStats = (stats: TGameDayStats, round: TRoundResult): T
 
 export const getProgressHistory = (): Promise<TProgressHistory> => readJson(STORAGE_KEYS.PROGRESS, NO_PROGRESS);
 
-export const recordRound = (round: TRoundResult): Promise<TProgressHistory> =>
+/**
+ * Changes the log of today, starting one when nothing was played yet.
+ *
+ * @param changeDayLog - Pure function that returns the changed log.
+ */
+const updateTodayLog = (changeDayLog: (dayLog: TDayLog) => TDayLog): Promise<TProgressHistory> =>
     updateJson(STORAGE_KEYS.PROGRESS, NO_PROGRESS, (history) => {
         const dateKey = toDateKey(new Date());
         const dayLog = history[dateKey] ?? createEmptyDayLog(dateKey);
-        const gameStats = dayLog.games[round.gameId] ?? EMPTY_GAME_DAY_STATS;
 
-        return {
-            ...history,
-            [dateKey]: {
-                ...dayLog,
-                games: { ...dayLog.games, [round.gameId]: addRoundToDayStats(gameStats, round) },
-                updatedAt: Date.now(),
-            },
-        };
+        return { ...history, [dateKey]: { ...changeDayLog(dayLog), updatedAt: Date.now() } };
     });
+
+export const recordRound = (round: TRoundResult): Promise<TProgressHistory> =>
+    updateTodayLog((dayLog) => ({
+        ...dayLog,
+        games: {
+            ...dayLog.games,
+            [round.gameId]: addRoundToDayStats(dayLog.games[round.gameId] ?? EMPTY_GAME_DAY_STATS, round),
+        },
+    }));
+
+/**
+ * Saves how many games of today's training are done, so it can go on from
+ * there later. Training again on the same day never lowers the count.
+ */
+export const saveCompletedTrainingSteps = (completedTrainingSteps: number): Promise<TProgressHistory> =>
+    updateTodayLog((dayLog) => ({
+        ...dayLog,
+        completedTrainingSteps: Math.max(dayLog.completedTrainingSteps ?? 0, completedTrainingSteps),
+    }));
 
 export const markDailySessionCompleted = (): Promise<TProgressHistory> =>
-    updateJson(STORAGE_KEYS.PROGRESS, NO_PROGRESS, (history) => {
-        const dateKey = toDateKey(new Date());
-        const dayLog = history[dateKey] ?? createEmptyDayLog(dateKey);
+    updateTodayLog((dayLog) => ({ ...dayLog, isDailySessionCompleted: true }));
 
-        return { ...history, [dateKey]: { ...dayLog, isDailySessionCompleted: true, updatedAt: Date.now() } };
-    });
+export const markTrainingPrizeReceived = (): Promise<TProgressHistory> =>
+    updateTodayLog((dayLog) => ({ ...dayLog, hasReceivedTrainingPrize: true }));

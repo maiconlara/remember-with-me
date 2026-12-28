@@ -25,29 +25,31 @@ export const DeleteCloudAccountConfirmation = ({ accountEmail, onCancel }: IDele
     const deleteCloudAccount = useDeleteCloudAccount();
 
     return (
-        <View className="gap-3 rounded-[28px] border-2 border-red-300 bg-red-200 p-5">
-            <Text className="font-bold text-lg text-ink">Apagar sua conta?</Text>
-            <Text className="font-medium text-base leading-[22px] text-ink-soft">
-                A cópia do seu progresso guardada na internet é apagada e o jogo deixa de usar sua conta Google. O
+        <>
+            <Text className="text-center font-medium text-lg leading-6 text-outline">
+                A cópia do seu progresso guardada na internet é apagada, e o jogo deixa de usar sua conta Google. O
                 progresso continua neste celular. Para confirmar, escolha sua conta Google mais uma vez.
             </Text>
-            <Button
-                variant="danger"
-                onPress={() => deleteCloudAccount.mutate()}
-                isDisabled={deleteCloudAccount.isPending}
-                testID="cloud-save-confirm-deletion"
-            >
-                {deleteCloudAccount.isPending ? "Apagando..." : "Apagar conta"}
-            </Button>
-            <Button variant="outline" onPress={onCancel} isDisabled={deleteCloudAccount.isPending}>
-                Cancelar
-            </Button>
 
-            {deleteCloudAccount.isError ? (
-                <Text className="text-center font-semibold text-base leading-[22px] text-red-400">
-                    {describeDeletionError(deleteCloudAccount.error, accountEmail)}
-                </Text>
-            ) : null}
-        </View>
+            <View className="gap-2.5">
+                <Button onPress={onCancel} isDisabled={deleteCloudAccount.isPending} testID="cloud-save-keep-account">
+                    Manter minha conta
+                </Button>
+                <Button
+                    variant="outline"
+                    height={56}
+                    onPress={() => deleteCloudAccount.mutate()}
+                    isDisabled={deleteCloudAccount.isPending}
+                    testID="cloud-save-confirm-deletion"
+                >
+                    {deleteCloudAccount.isPending ? "Apagando..." : "Apagar conta"}
+                </Button>
+                {deleteCloudAccount.isError ? (
+                    <Text className="text-center font-semibold text-base leading-5 text-red-400">
+                        {describeDeletionError(deleteCloudAccount.error, accountEmail)}
+                    </Text>
+                ) : null}
+            </View>
+        </>
     );
 };
