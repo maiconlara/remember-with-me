@@ -34,5 +34,7 @@ yarn-error.*
 google-services.json
 GoogleService-Info.plist
 
+.vercel/
+
 .firebase/
 firebase-debug.log

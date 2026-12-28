@@ -3,11 +3,14 @@ import { LoadingView } from "@/shared/components";
 import { useGetGameLevels } from "@/services";
 
 import { PhoneGame } from "@/features/games/phone";
+import { GameScene } from "@/features/games/shared";
 
 export default function PhoneGameScreen() {
     const { data: gameLevels } = useGetGameLevels();
 
-    if (!gameLevels) return <LoadingView />;
-
-    return <PhoneGame savedLevelState={gameLevels.phone} />;
+    return (
+        <GameScene gameId="phone">
+            {gameLevels ? <PhoneGame savedLevelState={gameLevels.phone} /> : <LoadingView />}
+        </GameScene>
+    );
 }

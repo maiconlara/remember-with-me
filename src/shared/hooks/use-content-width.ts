@@ -1,4 +1,4 @@
-import { useWindowDimensions } from "react-native";
+import { useGetGameScreenSize } from "./use-get-game-screen-size";
 
 const MAX_CONTENT_WIDTH = 720;
 const HORIZONTAL_PADDING = 32;
@@ -7,7 +7,7 @@ const HORIZONTAL_PADDING = 32;
  * Width available inside the centered content column, used to size game grids.
  */
 export const useContentWidth = (): number => {
-    const { width } = useWindowDimensions();
+    const { width } = useGetGameScreenSize();
     return Math.min(width - HORIZONTAL_PADDING, MAX_CONTENT_WIDTH);
 };
 

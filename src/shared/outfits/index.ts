@@ -2,6 +2,7 @@ export {
     OUTFIT_ITEMS,
     STARTING_OUTFIT,
     getOutfitItem,
+    listOutfitPictures,
     type IOutfitItem,
     type IOutfitPicture,
     type TOutfitItemId,

@@ -1,10 +1,10 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 
 import { type AccessibilityRole, type LayoutChangeEvent, View } from "react-native";
 
 import Svg, { Defs, LinearGradient, Stop, Text as SvgText } from "react-native-svg";
 
-import { useFontScale } from "@/shared/hooks";
+import { useFontScale, useGetGameScreenSize, useRememberedMeasure } from "@/shared/hooks";
 import { LETTERING_RATIOS, cn, colors, getFittingLetteringFontSize, measureLetteringWidth } from "@/shared/utils";
 
 import type { IGradientStop } from "./vertical-gradient";
@@ -29,6 +29,9 @@ interface ILetteringTextProps {
 }
 
 const LETTERING_FONT = "DynaPuff_700Bold";
+
+/** Part of the screen width that a line can always count on. */
+const SAFE_WIDTH_SCREEN_RATIO = 0.4;
 
 const ALIGNMENT_CLASS_NAMES: Record<TLetteringAlignment, string> = {
     left: "items-start",
@@ -115,7 +118,8 @@ const PaintedLettering = ({ text, fontSize, shade }: IPaintedLetteringProps) => 
  * One line of text painted like the logo of the game: thick dark outline, a
  * darker base and a shine that goes from white to gold. It fills the width of
  * its parent and shrinks the text when it would not fit. Meant for titles and
- * buttons; running text stays plain.
+ * buttons; running text stays plain. A short line is painted at once, and a
+ * long one that was never measured waits for the width of its parent.
  *
  * @param largestFontSize - Font size used when the text fits.
  * @param maxFontScale - How much the text size setting of the phone may enlarge it.
@@ -133,8 +137,15 @@ export const LetteringText = ({
     alignment = "center",
     accessibilityRole,
 }: ILetteringTextProps) => {
-    const [availableWidth, setAvailableWidth] = useState<number | null>(null);
+    const { width: screenWidth } = useGetGameScreenSize();
     const largestScaledFontSize = largestFontSize * useFontScale(maxFontScale);
+    const { measure: availableWidth, storeMeasure: setAvailableWidth } = useRememberedMeasure(
+        `lettering-${largestScaledFontSize}-${text}`,
+    );
+
+    const safeWidth = screenWidth * SAFE_WIDTH_SCREEN_RATIO;
+    const isSureToFit = measureLetteringWidth(text, largestScaledFontSize) <= safeWidth;
+    const paintedWidth = availableWidth ?? (isSureToFit ? safeWidth : null);
 
     const storeAvailableWidth = (event: LayoutChangeEvent) => setAvailableWidth(event.nativeEvent.layout.width);
 
@@ -145,12 +156,12 @@ export const LetteringText = ({
             onLayout={storeAvailableWidth}
             {...(accessibilityRole ? { accessible: true, accessibilityRole, accessibilityLabel: text } : null)}
         >
-            {availableWidth === null ? null : (
+            {paintedWidth === null ? null : (
                 <PaintedLettering
                     text={text}
                     fontSize={getFittingLetteringFontSize({
                         text,
-                        availableWidth,
+                        availableWidth: paintedWidth,
                         largestFontSize: largestScaledFontSize,
                     })}
                     shade={shade}

@@ -1,12 +1,13 @@
 import { useRef } from "react";
 
-import { type HostInstance, Text, View, useWindowDimensions } from "react-native";
+import { type HostInstance, Text, View } from "react-native";
 
 import { useMutation } from "@tanstack/react-query";
 
 import { GameModal } from "@/shared/components";
 import { Button } from "@/shared/components/ui";
-import { useCloseModalScreen } from "@/shared/hooks";
+import { useCloseModalScreen, useGetGameScreenSize, useGetTodayKey } from "@/shared/hooks";
+import { fromDateKey } from "@/shared/utils";
 
 import { useGetProgressHistory } from "@/services";
 
@@ -27,9 +28,10 @@ const WINDOW_HEIGHT_AROUND_PREVIEW = 350;
 export const ShareWeekModal = () => {
     const closeShareWeek = useCloseModalScreen();
     const shareCardRef = useRef<HostInstance>(null);
-    const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+    const { width: screenWidth, height: screenHeight } = useGetGameScreenSize();
     const { data: history = {} } = useGetProgressHistory();
-    const { currentWeekDateKeys } = getReportPeriods(new Date());
+    const todayKey = useGetTodayKey();
+    const { currentWeekDateKeys } = getReportPeriods(fromDateKey(todayKey));
 
     const shareImage = useMutation({
         mutationFn: () => {
@@ -40,8 +42,8 @@ export const ShareWeekModal = () => {
 
     const largestPreviewWidth = Math.min(
         MAX_PREVIEW_WIDTH,
-        windowWidth - WINDOW_WIDTH_AROUND_PREVIEW,
-        Math.max(MIN_PREVIEW_WIDTH, (windowHeight - WINDOW_HEIGHT_AROUND_PREVIEW) * SHARE_CARD_ASPECT_RATIO),
+        screenWidth - WINDOW_WIDTH_AROUND_PREVIEW,
+        Math.max(MIN_PREVIEW_WIDTH, (screenHeight - WINDOW_HEIGHT_AROUND_PREVIEW) * SHARE_CARD_ASPECT_RATIO),
     );
     const previewWidth = Math.floor(largestPreviewWidth / PREVIEW_WIDTH_STEP) * PREVIEW_WIDTH_STEP;
 

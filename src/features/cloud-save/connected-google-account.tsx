@@ -4,6 +4,7 @@ import type { ICloudAccount } from "@/lib";
 
 import { ArtPicture, WindowCard } from "@/shared/components";
 import { Button, TextLink } from "@/shared/components/ui";
+import { useGetTodayKey } from "@/shared/hooks";
 
 import { useGetCloudSyncStatus, useSignOutOfCloud } from "@/services";
 
@@ -26,11 +27,12 @@ const ACCOUNT_LOGO_SIZE = 32;
  */
 export const ConnectedGoogleAccount = ({ cloudAccount, onClose, onAskToDelete }: IConnectedGoogleAccountProps) => {
     const { data: syncStatus } = useGetCloudSyncStatus();
+    const todayKey = useGetTodayKey();
     const signOutOfCloud = useSignOutOfCloud();
 
     const accountTitle = cloudAccount.name ?? cloudAccount.email ?? "Conta Google";
     const accountEmail = cloudAccount.name ? cloudAccount.email : null;
-    const syncMessage = syncStatus ? describeCloudSync(syncStatus, new Date()) : null;
+    const syncMessage = syncStatus ? describeCloudSync(syncStatus, todayKey) : null;
 
     return (
         <>

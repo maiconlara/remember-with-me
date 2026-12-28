@@ -1,4 +1,4 @@
-import { LoadingView } from "@/shared/components";
+import { LoadingView, PaintedBackground } from "@/shared/components";
 
 import { useGetProgressHistory, useGetRewardTotals } from "@/services";
 
@@ -12,7 +12,9 @@ export const SessionDone = () => {
     const { data: history } = useGetProgressHistory();
     const { data: rewardTotals } = useGetRewardTotals();
 
-    if (!history || !rewardTotals) return <LoadingView />;
-
-    return <TrainingCompleted history={history} />;
+    return (
+        <PaintedBackground sceneName="scenePark">
+            {history && rewardTotals ? <TrainingCompleted history={history} /> : <LoadingView />}
+        </PaintedBackground>
+    );
 };

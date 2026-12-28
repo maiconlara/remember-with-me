@@ -1,0 +1,78 @@
+diff --git a/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt b/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt
+index e0689c97e05316b83fdf2f1b1b190dd07f899daa..814e11ee101f36a50d87a92d5513bbca1dd60198 100644
+--- a/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt
++++ b/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt
+@@ -6,6 +6,7 @@ import android.annotation.SuppressLint
+ import android.app.Activity
+ import android.content.Context
+ import android.graphics.drawable.Animatable
++import android.graphics.drawable.BitmapDrawable
+ import android.graphics.drawable.Drawable
+ import android.os.Build
+ import android.os.Handler
+@@ -30,6 +31,7 @@ import expo.modules.image.okhttp.GlideUrlWrapper
+ import expo.modules.image.records.CachePolicy
+ import expo.modules.image.records.ContentPosition
+ import expo.modules.image.records.DecodeFormat
++import expo.modules.image.records.DecodedSource
+ import expo.modules.image.records.ImageErrorEvent
+ import expo.modules.image.records.ImageLoadEvent
+ import expo.modules.image.records.ImageProgressEvent
+@@ -436,6 +438,34 @@ class ExpoImageViewWrapper(context: Context, appContext: AppContext) : ExpoView(
+     }
+   }
+ 
++  /**
++   * Draws an image that is already in memory in the same frame that asks for it. Glide hands it
++   * over from another thread, which leaves the view empty for a few frames. The view gets a
++   * drawable of its own that shares the bitmap, and is measured here because the wrapper places
++   * its children by their measured size when this runs in the middle of its layout.
++   */
++  private fun showDecodedBitmap(bitmapDrawable: BitmapDrawable) {
++    firstTarget.clear(requestManager)
++    secondTarget.clear(requestManager)
++    firstView.recycleView()
++    secondView.recycleView()
++
++    firstTarget.hasSource = true
++    firstTarget.cacheType = ImageCacheType.MEMORY
++    firstTarget.sourceWidth = -1
++    firstTarget.sourceHeight = -1
++
++    val ownDrawable = bitmapDrawable.constantState?.newDrawable() ?: bitmapDrawable
++    configureView(firstView, firstTarget, ownDrawable, false)
++
++    firstView.measure(
++      View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
++      View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
++    )
++
++    onDisplay.invoke(Unit)
++  }
++
+   private fun getBestSource(sources: List<Source>): Source? {
+     if (sources.isEmpty()) {
+       return null
+@@ -579,6 +609,22 @@ class ExpoImageViewWrapper(context: Context, appContext: AppContext) : ExpoView(
+         return@trace
+       }
+ 
++      val decodedBitmap = (bestSource as? DecodedSource)?.drawable as? BitmapDrawable
++      if (decodedBitmap != null && placeholder == null && blurRadius == null) {
++        if (sourceToLoad != loadedSource || activeView.drawable == null) {
++          showDecodedBitmap(decodedBitmap)
++        } else {
++          activeView.applyTransformationMatrix()
++        }
++
++        this.shouldRerender = false
++        loadedSource = sourceToLoad
++        loadedPlaceholder = null
++        transformationMatrixChanged = false
++        clearViewBeforeChangingSource = false
++        return@trace
++      }
++
+       val shouldRerender = sourceToLoad != loadedSource || placeholder != loadedPlaceholder || shouldRerender || (sourceToLoad == null && placeholder != null)
+       if (!shouldRerender && !shouldRerenderBecauseOfResize) {
+         // In the case where the source didn't change, but the transformation matrix has to be

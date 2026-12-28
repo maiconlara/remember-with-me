@@ -19,7 +19,10 @@ export {
 export { useGameLevel } from "./use-game-level";
 export { useGameSession, type TGameSession } from "./use-game-session";
 export { useGameAreaHeight } from "./use-game-area-height";
+export { usePreparedRounds } from "./use-prepared-rounds";
 export { GameLayout } from "./game-layout";
+export { GameScene } from "./game-scene";
 export { GameStartScreen } from "./game-start-screen";
+export { HOW_TO_PLAY_IMAGES } from "./how-to-play-picture";
 export { ResultPictures, type IResultPicture } from "./result-pictures";
 export { RoundResult } from "./round-result";

@@ -7,12 +7,20 @@ import { useContentWidth, useScheduledTimeouts } from "@/shared/hooks";
 
 import { useRecordRound } from "@/services";
 
-import { GameLayout, GameStartScreen, RoundResult, useGameAreaHeight, useGameLevel, useGameSession } from "../shared";
+import {
+    GameLayout,
+    GameStartScreen,
+    RoundResult,
+    useGameAreaHeight,
+    useGameLevel,
+    useGameSession,
+    usePreparedRounds,
+} from "../shared";
 import { MEMORY_CARD_DEPTH, MemoryCard, type TMemoryCardState } from "./memory-card";
 import { PAIRS_BOARD_FRAME, PairsBoard } from "./pairs-board";
 import { getPairsBoardLayout } from "./pairs-board-layout";
 import { PAIRS_LEVELS } from "./pairs-levels";
-import { type IPairsCard, type IPairsRound, buildPairsRound } from "./pairs-round";
+import { type IPairsCard, type IPairsRound, buildPairsRound, listPairsRoundPictures } from "./pairs-round";
 import { getPairsRoundStars } from "./pairs-stars";
 
 type TPairsPhase = "start" | "play" | "result";
@@ -50,7 +58,7 @@ export const PairsGame = ({ savedLevelState }: IPairsGameProps) => {
         canChooseLevel: !session.isTraining,
     });
     const { scheduleTimeout, clearScheduledTimeouts } = useScheduledTimeouts();
-    const { gameAreaHeight, storeGameAreaHeight } = useGameAreaHeight();
+    const { gameAreaHeight, storeGameAreaHeight } = useGameAreaHeight("pairs");
     const contentWidth = useContentWidth();
 
     const [phase, setPhase] = useState<TPairsPhase>("start");
@@ -61,6 +69,14 @@ export const PairsGame = ({ savedLevelState }: IPairsGameProps) => {
     const [attempts, setAttempts] = useState(0);
     const roundStartedAtRef = useRef(0);
 
+    const takeRound = usePreparedRounds({
+        gameId: "pairs",
+        levels: phase === "result" && round ? [level, round.level] : [level],
+        isWaitingToPlay: phase === "start" || phase === "result",
+        buildRound: buildPairsRound,
+        listRoundPictures: listPairsRoundPictures,
+    });
+
     const showLevels = () => {
         clearScheduledTimeouts();
         setPhase("start");
@@ -68,7 +84,7 @@ export const PairsGame = ({ savedLevelState }: IPairsGameProps) => {
 
     const playLevel = (levelToPlay: number) => {
         chooseLevel(levelToPlay);
-        setRound(buildPairsRound(levelToPlay));
+        setRound(takeRound(levelToPlay));
         setOpenCardIds([]);
         setMismatchedCardIds([]);
         setMatchedFigureIds([]);
@@ -174,6 +190,7 @@ export const PairsGame = ({ savedLevelState }: IPairsGameProps) => {
             subtitle={session.describeRound(round.level)}
             level={round.level}
             isTraining={session.isTraining}
+            isRoundRunning
             phaseKey={phase}
             onGoBack={session.isTraining ? session.exitGame : showLevels}
             goBackLabel={session.isTraining ? "Sair do treino" : "Voltar às fases"}

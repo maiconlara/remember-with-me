@@ -192,6 +192,7 @@ export const PhoneGame = ({ savedLevelState }: IPhoneGameProps) => {
             subtitle={session.describeRound(round.level)}
             level={round.level}
             isTraining={session.isTraining}
+            isRoundRunning
             phaseKey={phase}
             onGoBack={session.isTraining ? session.exitGame : showLevels}
             goBackLabel={session.isTraining ? "Sair do treino" : "Voltar às fases"}

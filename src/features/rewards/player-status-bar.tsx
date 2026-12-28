@@ -10,7 +10,7 @@ import {
     GoldenFrame,
     OutlinedText,
 } from "@/shared/components";
-import { useFontScale } from "@/shared/hooks";
+import { useFontScale, useRememberedMeasure } from "@/shared/hooks";
 import { cartoonLabelShadow, getFittingFontSize } from "@/shared/utils";
 
 import type { IPlayerLevel } from "./player-level";
@@ -62,7 +62,8 @@ export const PlayerStatusBar = ({
 }: IPlayerStatusBarProps) => {
     const { level, levelExperience, levelGoal } = playerLevel;
     const [firstShownLevel] = useState(level);
-    const [experienceAreaWidth, setExperienceAreaWidth] = useState<number | null>(null);
+    const { measure: experienceAreaWidth, storeMeasure: setExperienceAreaWidth } =
+        useRememberedMeasure("player-experience");
     const textFontScale = useFontScale(TEXT_MAX_FONT_SCALE);
 
     const experienceText = `${formatAmount(levelExperience)} / ${formatAmount(levelGoal)}`;

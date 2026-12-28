@@ -10,15 +10,18 @@ const resolveFalseAfter = (delayMs: number) =>
     });
 
 /**
- * Caches the art the loading screen needs (home scene and logo), so it can
- * replace the native splash screen without a blank frame.
+ * Caches the art the loading screen needs (home scene, logo and what the
+ * elephant wears), so it can replace the native splash screen without a blank
+ * frame.
  *
  * @param imageModules - Bundled images the loading screen shows.
+ * @param isEnabled - Starts loading only when `true`, once the clothes are known.
  */
-export const usePreloadLoadingScreenImages = (imageModules: number[]) =>
+export const usePreloadLoadingScreenImages = (imageModules: number[], isEnabled: boolean) =>
     useQuery({
         queryKey: QUERY_KEYS.loadingScreenImages,
         queryFn: () => Promise.race([preloadBundledImages(imageModules), resolveFalseAfter(SCREEN_IMAGES_TIMEOUT_MS)]),
+        enabled: isEnabled,
     });
 
 /**

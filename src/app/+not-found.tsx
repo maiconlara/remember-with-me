@@ -4,7 +4,6 @@ import { useRouter } from "expo-router";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ART } from "@/shared/art";
 import { ActionShelf, HangingSign, NoticeBoard, PaintedBackground } from "@/shared/components";
 import { Button } from "@/shared/components/ui";
 
@@ -20,7 +19,7 @@ export default function NotFoundScreen() {
     const signTop = insets.top + SIGN_TOP_GAP;
 
     return (
-        <PaintedBackground source={ART.scenePark}>
+        <PaintedBackground sceneName="scenePark">
             <View className="w-full max-w-[420px] flex-row self-center px-16" style={{ paddingTop: signTop }}>
                 <HangingSign title="Caminho errado" ropeLength={signTop} />
             </View>

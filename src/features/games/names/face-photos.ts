@@ -1,5 +1,8 @@
 import type { TPersonGender } from "./person-names";
 
+/** Color of the wall behind the people, under each photo while it is not drawn. */
+export const FACE_BACKDROP_COLOR = "#BFB7AB";
+
 /**
  * Portraits of fictitious people, generated for the app, split by gender.
  */

@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { View, useWindowDimensions } from "react-native";
+import { View } from "react-native";
 
-import { getGridCellWidth, useContentWidth } from "@/shared/hooks";
+import { getGridCellWidth, useContentWidth, useGetGameScreenSize } from "@/shared/hooks";
 
 import { useGetGameLevels } from "@/services";
 
@@ -24,18 +24,18 @@ const MIN_WIDTH_FOR_ONE_ROW = 640;
  */
 export const GamesMenu = () => {
     const { data: gameLevels } = useGetGameLevels();
-    const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+    const { width: screenWidth, height: screenHeight } = useGetGameScreenSize();
     const contentWidth = useContentWidth();
     const [contentAreaHeight, setContentAreaHeight] = useState<number | null>(null);
 
-    const isWideAndShort = windowWidth > windowHeight && contentWidth >= MIN_WIDTH_FOR_ONE_ROW;
+    const isWideAndShort = screenWidth > screenHeight && contentWidth >= MIN_WIDTH_FOR_ONE_ROW;
     const columns = isWideAndShort ? GAME_ORDER.length : 2;
     const cardWidth = getGridCellWidth(contentWidth, columns, COLUMN_GAP, MAX_CARD_WIDTH);
     const coverHeight = getCoverHeight({
         cardWidth,
         rows: GAME_ORDER.length / columns,
         rowGap: ROW_GAP,
-        availableHeight: contentAreaHeight ?? windowHeight - ESTIMATED_CHROME_HEIGHT,
+        availableHeight: contentAreaHeight ?? screenHeight - ESTIMATED_CHROME_HEIGHT,
     });
 
     return (

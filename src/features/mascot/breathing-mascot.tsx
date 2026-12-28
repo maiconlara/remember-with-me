@@ -1,3 +1,5 @@
+import { useIsFocused } from "expo-router";
+
 import Animated, { type CSSAnimationKeyframes, useReducedMotion } from "react-native-reanimated";
 
 import { type IMascotProps, Mascot } from "./mascot";
@@ -10,10 +12,12 @@ const BREATH: CSSAnimationKeyframes = {
 
 /**
  * Full body of the elephant, breathing slowly with its feet on the ground. It
- * stands still on phones set to reduce motion.
+ * stands still on phones set to reduce motion and while its screen is behind
+ * another one, so the phone does not spend effort on what nobody sees.
  */
 export const BreathingMascot = (mascotProps: IMascotProps) => {
     const isMotionReduced = useReducedMotion();
+    const isScreenInFront = useIsFocused();
 
     return (
         <Animated.View
@@ -26,6 +30,7 @@ export const BreathingMascot = (mascotProps: IMascotProps) => {
                           animationDuration: "3200ms",
                           animationIterationCount: "infinite",
                           animationTimingFunction: "ease-in-out",
+                          animationPlayState: isScreenInFront ? "running" : "paused",
                       },
             ]}
         >

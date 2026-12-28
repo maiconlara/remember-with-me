@@ -14,6 +14,7 @@ export const QUERY_KEYS = {
     loadingScreenImages: ["preloaded-images", "loading-screen"],
     screenImages: ["preloaded-images", "screens"],
     gameImages: ["preloaded-images", "games"],
+    preparedRounds: ["prepared-rounds"],
 } as const;
 
 export const queryClient = new QueryClient({

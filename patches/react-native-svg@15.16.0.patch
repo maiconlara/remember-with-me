@@ -1,0 +1,60 @@
+diff --git a/android/src/main/java/com/horcrux/svg/TSpanView.java b/android/src/main/java/com/horcrux/svg/TSpanView.java
+index b6e0a3892eb5416b1badf447d4f8c4e4baef828c..46310b39683453c144e5f42937dbc1ec746d9399 100644
+--- a/android/src/main/java/com/horcrux/svg/TSpanView.java
++++ b/android/src/main/java/com/horcrux/svg/TSpanView.java
+@@ -42,6 +42,7 @@ import com.facebook.react.bridge.ReadableMap;
+ import com.facebook.react.views.text.ReactFontManager;
+ import java.text.Bidi;
+ import java.util.ArrayList;
++import java.util.concurrent.ConcurrentHashMap;
+ import javax.annotation.Nullable;
+ 
+ @SuppressLint("ViewConstructor")
+@@ -53,6 +54,10 @@ class TSpanView extends TextView {
+   private static final String OTF = ".otf";
+   private static final String TTF = ".ttf";
+ 
++  /** Fonts already opened from the assets of the app, which never change while it runs. */
++  private static final ConcurrentHashMap<String, Typeface> assetTypefaces =
++      new ConcurrentHashMap<>();
++
+   private Path mCachedPath;
+   @Nullable String mContent;
+   private TextPathView textPath;
+@@ -1142,6 +1147,14 @@ class TSpanView extends TextView {
+     Typeface typeface = null;
+     int weight = font.absoluteFontWeight;
+     final String fontFamily = font.fontFamily;
++    final String assetTypefaceKey =
++        fontFamily + "|" + weight + "|" + style + "|" + font.fontVariationSettings;
++    final Typeface openedTypeface = assetTypefaces.get(assetTypefaceKey);
++    if (openedTypeface != null) {
++      applyTypefaceToPaint(paint, font, openedTypeface);
++      return;
++    }
++
+     if (fontFamily != null && fontFamily.length() > 0) {
+       String otfpath = FONTS + fontFamily + OTF;
+       String ttfpath = FONTS + fontFamily + TTF;
+@@ -1172,6 +1185,7 @@ class TSpanView extends TextView {
+       }
+     }
+ 
++    final boolean isAssetTypeface = typeface != null;
+     if (typeface == null) {
+       try {
+         typeface = ReactFontManager.getInstance().getTypeface(fontFamily, style, assets);
+@@ -1183,6 +1197,13 @@ class TSpanView extends TextView {
+       typeface = Typeface.create(typeface, weight, isItalic);
+     }
+ 
++    if (isAssetTypeface) {
++      assetTypefaces.put(assetTypefaceKey, typeface);
++    }
++    applyTypefaceToPaint(paint, font, typeface);
++  }
++
++  private void applyTypefaceToPaint(Paint paint, FontData font, @Nullable Typeface typeface) {
+     paint.setLinearText(true);
+     paint.setSubpixelText(true);
+     paint.setTypeface(typeface);

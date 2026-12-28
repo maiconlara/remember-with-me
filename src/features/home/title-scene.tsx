@@ -1,11 +1,12 @@
 import { type ReactNode, useState } from "react";
 
-import { type LayoutChangeEvent, StyleSheet, View, useWindowDimensions } from "react-native";
+import { type LayoutChangeEvent, StyleSheet, View } from "react-native";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ART } from "@/shared/art";
-import { BundledImage } from "@/shared/components";
+import { BundledImage, SceneColorFill } from "@/shared/components";
+import { useGetGameScreenSize } from "@/shared/hooks";
 
 import { useGetOutfits } from "@/services";
 
@@ -36,10 +37,10 @@ const SCENE_SEAM_OVERLAP = 1;
 export const TitleScene = ({ header, renderBoard, renderBottomBar, onLayout }: ITitleSceneProps) => {
     const { wornOutfit } = useGetOutfits();
     const insets = useSafeAreaInsets();
-    const windowSize = useWindowDimensions();
+    const gameScreenSize = useGetGameScreenSize();
     const [measuredScreenSize, setMeasuredScreenSize] = useState<IScreenSize | null>(null);
 
-    const layout = getTitleSceneLayout(measuredScreenSize ?? windowSize, insets);
+    const layout = getTitleSceneLayout(measuredScreenSize ?? gameScreenSize, insets);
 
     const storeScreenSize = (event: LayoutChangeEvent) => {
         const { width, height } = event.nativeEvent.layout;
@@ -48,7 +49,8 @@ export const TitleScene = ({ header, renderBoard, renderBottomBar, onLayout }: I
     };
 
     return (
-        <View className="flex-1 bg-background" onLayout={storeScreenSize}>
+        <View className="flex-1" onLayout={storeScreenSize}>
+            <SceneColorFill sceneName="homeBackground" />
             <BundledImage
                 source={ART.pageBackground}
                 contentFit="cover"

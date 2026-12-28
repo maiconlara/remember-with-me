@@ -1,0 +1,26 @@
+diff --git a/dist/shared.js b/dist/shared.js
+index 1aadcfcb59dc5989fe92af0ee299d953edbdb321..96b260632388b9df1bff0143479eb39490bb15e1 100644
+--- a/dist/shared.js
++++ b/dist/shared.js
+@@ -98,7 +98,7 @@ function assignToTarget(parent, value, config, options = {}) {
+         if (Array.isArray(target)) {
+             switch (arrayMergeStyle) {
+                 case "push":
+-                    target.push(value);
++                    parent[prop] = [...target, value];
+             }
+         }
+         else if (typeof target === "object" &&
+diff --git a/src/shared.ts b/src/shared.ts
+index 97240c12043a0680917c0a56b7ad0129f486121b..9d28b42427df247957b30a88dcfed527d183bb33 100644
+--- a/src/shared.ts
++++ b/src/shared.ts
+@@ -157,7 +157,7 @@ export function assignToTarget(
+     if (Array.isArray(target)) {
+       switch (arrayMergeStyle) {
+         case "push":
+-          target.push(value);
++          parent[prop] = [...target, value];
+       }
+     } else if (
+       typeof target === "object" &&

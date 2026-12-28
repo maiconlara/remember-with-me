@@ -1,6 +1,8 @@
 import { Text, View } from "react-native";
 
 import { NoticeBoard } from "@/shared/components";
+import { useGetTodayKey } from "@/shared/hooks";
+import { fromDateKey } from "@/shared/utils";
 
 import { Mascot, type TMascotPose, useGetHatRoomRatio } from "@/features/mascot";
 
@@ -55,7 +57,9 @@ const getWeekMessage = (daysPlayed: number, trainingStreak: number): IWeekMessag
  */
 export const WeekBoard = ({ history, periods }: IWeekBoardProps) => {
     const daysPlayed = countDaysPlayed(history, periods.currentWeekDateKeys);
-    const { pose, title, detail } = getWeekMessage(daysPlayed, countTrainingStreak(history, new Date()));
+    const todayKey = useGetTodayKey();
+    const trainingStreak = countTrainingStreak(history, fromDateKey(todayKey));
+    const { pose, title, detail } = getWeekMessage(daysPlayed, trainingStreak);
     const hatRoom = MASCOT_SIZE * useGetHatRoomRatio(pose);
 
     return (

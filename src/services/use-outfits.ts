@@ -5,16 +5,20 @@ import {
     QUERY_KEYS,
     buyOutfitItem,
     getSavedOutfits,
+    preloadBundledImages,
     queryClient,
     requestCloudSync,
     takeOffOutfitItem,
     wearOutfitItem,
 } from "@/lib";
 
+import { listOutfitPictures } from "@/shared/outfits";
+
 import { useGetRewardTotals } from "./use-rewards";
 
 const storeSavedOutfits = (savedOutfits: TSavedOutfits) => {
     queryClient.setQueryData(QUERY_KEYS.outfits, savedOutfits);
+    void preloadBundledImages(listOutfitPictures(savedOutfits.wornOutfit));
     requestCloudSync();
 };
 

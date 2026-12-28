@@ -37,7 +37,7 @@ export const TrainingGameIntro = ({ gameId, trainingGameLabel, onStart, onExit }
     const storeBoardTop = (event: LayoutChangeEvent) => setBoardTop(event.nativeEvent.layout.y);
 
     return (
-        <View className="flex-1 bg-background">
+        <View className="flex-1">
             <PlankWall />
             <BundledImage
                 source={ART[GAME_CATALOG[gameId].cover]}

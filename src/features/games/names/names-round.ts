@@ -111,6 +111,8 @@ const buildOptions = ({ person, people, optionCount, hasSimilarNames }: IBuildOp
     return shuffle([person.name, ...distractors]);
 };
 
+export const listNamesRoundPictures = ({ people }: INamesRound): number[] => people.map(({ photo }) => photo);
+
 /**
  * Creates a fresh round of the names game: new names, a different photo for
  * each person and the questions in a different order from the study screen.

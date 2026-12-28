@@ -1,11 +1,9 @@
-import { Platform } from "react-native";
-
 import { Asset } from "expo-asset";
 import { type AudioPlayer, type AudioStatus, createAudioPlayer } from "expo-audio";
 
 import { setGameAudioModeOnce } from "./game-audio-mode";
 
-interface ISoundEffectOptions {
+export interface ISoundEffectOptions {
     soundFile: number;
     name: string;
     playerCount: number;
@@ -84,7 +82,7 @@ export const createSoundEffect = ({
         const player = createAudioPlayer({ uri: soundUri });
         player.volume = getPlayerVolume();
         player.addListener("playbackStatusUpdate", (status: AudioStatus) => {
-            if (!status.error || Platform.OS === "web") return;
+            if (!status.error) return;
             replaceFailedPlayer(player, soundUri, status.error);
         });
         return player;

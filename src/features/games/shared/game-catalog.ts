@@ -1,4 +1,4 @@
-import type { TArtName } from "@/shared/art";
+import type { TArtName, TSceneName } from "@/shared/art";
 
 import { NAMES_LEVELS } from "../names/names-levels";
 import { PAIRS_LEVELS } from "../pairs/pairs-levels";
@@ -18,7 +18,7 @@ interface IRecordSentence {
 interface IGameCatalogEntry {
     title: string;
     cover: TArtName;
-    scene: TArtName;
+    scene: TSceneName;
     howToPlaySteps: readonly string[];
     pathname: TGamePathname;
     maxLevel: number;

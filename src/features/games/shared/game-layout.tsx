@@ -1,14 +1,12 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, type Ref, useState } from "react";
 
-import { type LayoutChangeEvent, ScrollView, View } from "react-native";
+import { type LayoutChangeEvent, ScrollView, type ScrollViewInstance, View } from "react-native";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ART } from "@/shared/art";
-import { ActionShelf, PaintedBackground } from "@/shared/components";
-import { useAndroidBackPress } from "@/shared/hooks";
+import { ActionShelf } from "@/shared/components";
+import { useAndroidBackPress, useSilenceMusicDuringRound } from "@/shared/hooks";
 
-import { GAME_CATALOG } from "./game-catalog";
 import { GameHeader } from "./game-header";
 import { HowToPlayModal } from "./how-to-play-modal";
 
@@ -17,7 +15,9 @@ interface IGameLayoutProps {
     subtitle: string;
     level: number;
     isTraining: boolean;
+    isRoundRunning: boolean;
     phaseKey: string;
+    scrollViewRef?: Ref<ScrollViewInstance>;
     onGoBack: () => void;
     goBackLabel: string;
     children: ReactNode;
@@ -31,12 +31,13 @@ const CONTENT_PADDING_TOP = 10;
 const CONTENT_PADDING_BOTTOM = 14;
 
 /**
- * Frame of the screens where a game is played: its painted room, the wooden
- * sign on top, the content in the middle, which scrolls when it does not fit,
- * and at the bottom the shelf with the main button or a panel such as the keys
- * of the phone. The question mark opens how to play over it all, and going
- * back closes it first.
+ * Frame of the screens where a game is played: the wooden sign on top, the
+ * content in the middle, which scrolls when it does not fit, and at the bottom
+ * the shelf with the main button or a panel such as the keys of the phone. The
+ * question mark opens how to play over it all, and going back closes it first.
  *
+ * @param isRoundRunning - Whether a round is being played, which happens in
+ *             silence, without the background music.
  * @param phaseKey - Changes with each part of the round, so a new one never
  *             starts scrolled down.
  * @param onContentAreaHeightChange - Receives the height the content can use
@@ -48,7 +49,9 @@ export const GameLayout = ({
     subtitle,
     level,
     isTraining,
+    isRoundRunning,
     phaseKey,
+    scrollViewRef,
     onGoBack,
     goBackLabel,
     children,
@@ -68,12 +71,13 @@ export const GameLayout = ({
     const closeHelp = () => changeHelpOpen(false);
 
     useAndroidBackPress(isHelpOpen ? closeHelp : onGoBack);
+    useSilenceMusicDuringRound(isRoundRunning);
 
     const reportContentAreaHeight = (event: LayoutChangeEvent) =>
         onContentAreaHeightChange?.(event.nativeEvent.layout.height - CONTENT_PADDING_TOP - contentPaddingBottom);
 
     return (
-        <PaintedBackground source={ART[GAME_CATALOG[gameId].scene]}>
+        <View className="flex-1">
             <View className="flex-1" importantForAccessibility={isHelpOpen ? "no-hide-descendants" : "auto"}>
                 <GameHeader
                     gameId={gameId}
@@ -85,6 +89,7 @@ export const GameLayout = ({
 
                 <ScrollView
                     key={phaseKey}
+                    ref={scrollViewRef}
                     className="flex-1"
                     contentContainerStyle={{
                         flexGrow: 1,
@@ -105,6 +110,6 @@ export const GameLayout = ({
             {isHelpOpen ? (
                 <HowToPlayModal gameId={gameId} level={level} hasStarGoals={!isTraining} onClose={closeHelp} />
             ) : null}
-        </PaintedBackground>
+        </View>
     );
 };

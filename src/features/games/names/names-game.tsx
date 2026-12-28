@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 
+import type { ScrollViewInstance } from "react-native";
+
 import { BundledImage, type TProgressDotState } from "@/shared/components";
 import { Button } from "@/shared/components/ui";
 import { useScheduledTimeouts } from "@/shared/hooks";
@@ -15,10 +17,12 @@ import {
     useGameAreaHeight,
     useGameLevel,
     useGameSession,
+    usePreparedRounds,
 } from "../shared";
+import { FACE_BACKDROP_COLOR } from "./face-photos";
 import { NAMES_LEVELS } from "./names-levels";
 import { NamesQuestion } from "./names-question";
-import { type INamesRound, buildNamesRound } from "./names-round";
+import { type INamesRound, buildNamesRound, listNamesRoundPictures } from "./names-round";
 import { getNamesRoundStars } from "./names-stars";
 import { NamesStudy } from "./names-study";
 
@@ -51,15 +55,26 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
         canChooseLevel: !session.isTraining,
     });
     const { scheduleTimeout, clearScheduledTimeouts } = useScheduledTimeouts();
-    const { gameAreaHeight, storeGameAreaHeight } = useGameAreaHeight();
 
     const [phase, setPhase] = useState<TNamesPhase>("start");
     const [round, setRound] = useState<INamesRound | null>(null);
     const [questionIndex, setQuestionIndex] = useState(0);
     const [answers, setAnswers] = useState<INamesAnswer[]>([]);
+    const isWaitingToContinue = phase === "recall" && answers[questionIndex]?.isCorrect === false;
+    const hasShelf = phase === "study" || isWaitingToContinue;
+    const { gameAreaHeight, storeGameAreaHeight } = useGameAreaHeight(hasShelf ? "names-with-shelf" : "names");
     const roundStartedAtRef = useRef(0);
     const questionShownAtRef = useRef(0);
     const responseMsSumRef = useRef(0);
+    const scrollViewRef = useRef<ScrollViewInstance>(null);
+
+    const takeRound = usePreparedRounds({
+        gameId: "names",
+        levels: phase === "result" && round ? [level, round.level] : [level],
+        isWaitingToPlay: phase === "start" || phase === "result",
+        buildRound: buildNamesRound,
+        listRoundPictures: listNamesRoundPictures,
+    });
 
     const showLevels = () => {
         clearScheduledTimeouts();
@@ -68,7 +83,7 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
 
     const playLevel = (levelToPlay: number) => {
         chooseLevel(levelToPlay);
-        setRound(buildNamesRound(levelToPlay));
+        setRound(takeRound(levelToPlay));
         setQuestionIndex(0);
         setAnswers([]);
         setPhase("study");
@@ -101,7 +116,13 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
                 <BundledImage
                     source={photo}
                     contentFit="cover"
-                    style={{ flex: 1, borderRadius: RESULT_PHOTO_SIZE / 2, borderWidth: 3, borderColor: "#4A2511" }}
+                    style={{
+                        flex: 1,
+                        borderRadius: RESULT_PHOTO_SIZE / 2,
+                        borderWidth: 3,
+                        borderColor: "#4A2511",
+                        backgroundColor: FACE_BACKDROP_COLOR,
+                    }}
                     accessible={false}
                 />
             ),
@@ -156,6 +177,7 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
         }
 
         setQuestionIndex(questionIndex + 1);
+        scrollViewRef.current?.scrollTo({ y: 0, animated: false });
         questionShownAtRef.current = Date.now();
     };
 
@@ -177,8 +199,6 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
         return dotIndex === questionIndex ? "current" : "pending";
     };
 
-    const isWaitingToContinue = phase === "recall" && currentAnswer?.isCorrect === false;
-
     const goForward = () => {
         if (phase === "study") finishStudy();
         else goToNextQuestion(answers);
@@ -190,11 +210,13 @@ export const NamesGame = ({ savedLevelState }: INamesGameProps) => {
             subtitle={session.describeRound(round.level)}
             level={round.level}
             isTraining={session.isTraining}
-            phaseKey={phase === "study" ? "study" : `question-${questionIndex}`}
+            isRoundRunning
+            phaseKey={phase}
+            scrollViewRef={scrollViewRef}
             onGoBack={session.isTraining ? session.exitGame : showLevels}
             goBackLabel={session.isTraining ? "Sair do treino" : "Voltar às fases"}
             shelf={
-                phase === "study" || isWaitingToContinue ? (
+                hasShelf ? (
                     <Button
                         onPress={goForward}
                         testID={phase === "study" ? "names-finish-study" : "names-next-question"}

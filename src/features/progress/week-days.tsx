@@ -4,7 +4,7 @@ import { type LayoutChangeEvent, Text, View } from "react-native";
 
 import { AnswerBadge } from "@/shared/components";
 import { useFontScale } from "@/shared/hooks";
-import { fromDateKey, getFittingFontSize, getWeekdayShortName, toDateKey } from "@/shared/utils";
+import { fromDateKey, getFittingFontSize, getWeekdayShortName } from "@/shared/utils";
 
 import { hasPlayedOn } from "./progress-metrics";
 
@@ -26,7 +26,7 @@ const DAY_LABEL_MAX_FONT_SCALE = 1.2;
 export const WeekDays = ({ history, dateKeys }: IWeekDaysProps) => {
     const [rowWidth, setRowWidth] = useState<number | null>(null);
     const fontScale = useFontScale(DAY_LABEL_MAX_FONT_SCALE);
-    const todayKey = toDateKey(new Date());
+    const todayKey = dateKeys[dateKeys.length - 1];
 
     const getDayLabel = (dateKey: string) =>
         dateKey === todayKey ? "Hoje" : getWeekdayShortName(fromDateKey(dateKey));

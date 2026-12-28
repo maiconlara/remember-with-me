@@ -3,11 +3,14 @@ import { LoadingView } from "@/shared/components";
 import { useGetGameLevels } from "@/services";
 
 import { PairsGame } from "@/features/games/pairs";
+import { GameScene } from "@/features/games/shared";
 
 export default function PairsGameScreen() {
     const { data: gameLevels } = useGetGameLevels();
 
-    if (!gameLevels) return <LoadingView />;
-
-    return <PairsGame savedLevelState={gameLevels.pairs} />;
+    return (
+        <GameScene gameId="pairs">
+            {gameLevels ? <PairsGame savedLevelState={gameLevels.pairs} /> : <LoadingView />}
+        </GameScene>
+    );
 }
