@@ -21,14 +21,16 @@ Tudo foi pensado para quem tem pouca familiaridade com tecnologia: botões grand
 
 <table>
   <tr>
-    <td align="center"><img src="store/google-play/phone/01-home.png" alt="Tela inicial" width="250" /><br /><sub>Tela inicial</sub></td>
-    <td align="center"><img src="store/google-play/phone/02-games.png" alt="Escolha do jogo" width="250" /><br /><sub>Escolha do jogo</sub></td>
-    <td align="center"><img src="store/google-play/phone/03-shopping.png" alt="Lista de compras" width="250" /><br /><sub>Lista de compras</sub></td>
+    <td align="center"><img src="store/google-play/phone/01-home.png" alt="Tela inicial" width="200" /><br /><sub>Tela inicial</sub></td>
+    <td align="center"><img src="store/google-play/phone/02-games.png" alt="Escolha do jogo" width="200" /><br /><sub>Escolha do jogo</sub></td>
+    <td align="center"><img src="store/google-play/phone/03-names.png" alt="Nomes e rostos" width="200" /><br /><sub>Nomes e rostos</sub></td>
+    <td align="center"><img src="store/google-play/phone/04-shopping.png" alt="Lista de compras" width="200" /><br /><sub>Lista de compras</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="store/google-play/phone/04-names.png" alt="Nomes e rostos" width="250" /><br /><sub>Nomes e rostos</sub></td>
-    <td align="center"><img src="store/google-play/phone/05-progress.png" alt="Progresso da semana" width="250" /><br /><sub>Progresso da semana</sub></td>
-    <td align="center"><img src="store/google-play/phone/06-share.png" alt="Imagem para compartilhar" width="250" /><br /><sub>Imagem para compartilhar</sub></td>
+    <td align="center"><img src="store/google-play/phone/05-victory.png" alt="Vitória" width="200" /><br /><sub>Vitória</sub></td>
+    <td align="center"><img src="store/google-play/phone/06-shop.png" alt="Loja do elefante" width="200" /><br /><sub>Loja do elefante</sub></td>
+    <td align="center"><img src="store/google-play/phone/07-progress.png" alt="Progresso da semana" width="200" /><br /><sub>Progresso da semana</sub></td>
+    <td align="center"><img src="store/google-play/phone/08-share.png" alt="Imagem para compartilhar" width="200" /><br /><sub>Imagem para compartilhar</sub></td>
   </tr>
 </table>
 
@@ -37,6 +39,10 @@ Tudo foi pensado para quem tem pouca familiaridade com tecnologia: botões grand
 ### Treino do dia
 
 O quadro **Treino de hoje**, na tela inicial, monta uma sessão de cerca de 10 minutos que passa pelos quatro jogos em sequência: 2 rodadas de Nomes e rostos, 2 de Lista de compras, 3 de Número de telefone e 2 de Jogo da memória. O quadro mostra quais jogos já foram feitos, e quem para no meio continua de onde parou no mesmo dia. Ao terminar, o dia fica marcado como feito na tela inicial e no Progresso, e um baú dá 40 amendoins, uma vez por dia.
+
+### Lembrete do treino
+
+No fim do treino, o jogo pergunta se a pessoa quer um lembrete, e só para de perguntar quando ela responde. Quem aceita recebe um aviso do celular às 12h, só nos dias em que o treino ainda não foi feito. Quem avisa é o próprio celular, sem internet. A escolha pode mudar a qualquer momento nos Ajustes, e lá o jogo também diz quando o celular está bloqueando os avisos. O lembrete não existe na versão web nem no Expo Go.
 
 ### Os quatro jogos
 
@@ -125,7 +131,9 @@ O login não aparece na versão web nem no Expo Go, que não têm o Firebase. Ne
 
 ### Ajustes
 
-A aba com a engrenagem abre os **Ajustes**, com dois controles deslizantes: um para o volume da música de fundo e outro para os sons do jogo (os botões e os prêmios). A música começa baixa para não atrapalhar, toca mesmo com o celular no silencioso e pode ser desligada levando o controle até o fim. A mesma janela avisa que o jogo não é um tratamento médico e não faz diagnóstico.
+A aba com a engrenagem abre os **Ajustes**, com dois controles deslizantes: um para o volume da música de fundo e outro para os sons do jogo (os botões e os prêmios). Abaixo deles ficam a chave do lembrete das 12h, a conta Google e os links **Privacidade**, **Créditos** e **Zerar jogo**.
+
+A música começa baixa para não atrapalhar, toca mesmo com o celular no silencioso e pode ser desligada levando o controle até o fim.
 
 A música toca nos menus, na escolha da fase e no resultado. Durante a rodada ela fica muda, para não atrapalhar quem está memorizando: some aos poucos quando a rodada começa e volta devagar, de onde parou, depois que o resultado aparece.
 
@@ -150,7 +158,8 @@ O histórico pode ser apagado a qualquer momento em **Zerar jogo**, nos Ajustes,
 | Dados salvos no aparelho   | AsyncStorage, lido e gravado pelo TanStack Query                                                                                                               |
 | Login e cópia do progresso | Firebase Authentication e Cloud Firestore ([React Native Firebase](https://rnfirebase.io)), com [Google Sign-In](https://react-native-google-signin.github.io) |
 | Builds para as lojas       | [EAS Build](https://docs.expo.dev/build/introduction/), com um build de desenvolvimento no lugar do Expo Go                                                    |
-| Música                     | expo-audio                                                                                                                                                     |
+| Música e sons              | expo-audio                                                                                                                                                     |
+| Lembrete das 12h           | expo-notifications                                                                                                                                             |
 | Imagem para compartilhar   | react-native-view-shot e expo-sharing no celular, html2canvas-pro na web                                                                                       |
 | Ícones                     | Lucide                                                                                                                                                         |
 | Versão web                 | React Native Web                                                                                                                                               |
@@ -186,7 +195,7 @@ Outros comandos:
 O jogo no navegador fica em `https://lembracomigo.maiconlara.com.br`, em um projeto da Vercel chamado `lembra-comigo`. O projeto está ligado a este repositório:
 
 - **Push ou merge na `main`:** a Vercel monta o jogo e publica no endereço oficial.
-- **Push em outra branch ou pull request:** a Vercel cria um endereço de teste e deixa o oficial como está.
+- **Push em outra branch ou pull request:** a Vercel cria um endereço de teste e deixa o oficial como está. O endereço de teste só abre para quem entra na conta da Vercel dona do projeto.
 
 O jeito de montar (instalação, comando e pasta final) fica no `vercel.json`, na raiz do projeto. Nenhuma chave é necessária, porque a versão web não tem login.
 
@@ -195,6 +204,18 @@ Para publicar sem passar pelo GitHub, de qualquer computador, entre na sua conta
 No computador, o jogo aparece no meio da janela, com a largura de um celular grande, sobre tábuas da mesma madeira da barra de baixo. O navegador só libera o som depois de um toque, então a tela de abertura termina em um botão **Jogar**, e a música começa nele. O título, os ícones, as tábuas e a imagem que aparece ao mandar o link ficam em `src/app/+html.tsx` e na pasta `public/`.
 
 > No Expo Go, a tela de abertura é a do próprio Expo Go. A tela de abertura do app (fundo pêssego com a logo) só aparece num build instalado.
+
+### Correções em bibliotecas
+
+A pasta `patches/` guarda mudanças pequenas em três bibliotecas, e o `pnpm install` aplica todas sozinho:
+
+| Biblioteca                 | O que a correção faz                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `expo-image`               | No Android, desenha na hora uma imagem que já está na memória. Sem ela, a imagem entra em uma fila e o fundo pode aparecer antes dela. |
+| `react-native-svg`         | No Android, guarda as fontes já abertas, para os títulos pintados não abrirem o arquivo da fonte toda vez.                             |
+| `react-native-css-interop` | Na web, faz a cor de um cartão voltar ao normal quando ele deixa de ser o escolhido.                                                   |
+
+O `expo-image` vem compilado de fábrica, então a correção só vale porque o `package.json` manda compilar essa biblioteca junto com o app (`expo.autolinking.android.buildFromSource`). As duas correções do Android só entram em um build novo. Ao atualizar uma dessas bibliotecas, confira se a correção ainda é necessária.
 
 ## Login e cópia do progresso (Firebase)
 
@@ -231,7 +252,7 @@ O `eas init` liga o projeto à sua conta da Expo. No `eas credentials`, escolha 
 eas env:set --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --visibility secret --environment development --environment preview --environment production
 ```
 
-Baixe o arquivo e rode o `eas env:set` de novo sempre que cadastrar uma SHA-1 nova. O `app.config.ts` usa a variável `GOOGLE_SERVICES_JSON` nos builds do EAS e o arquivo da raiz no seu computador, e lê dele o código do cliente web do Google, que o login precisa. Sem o arquivo, o app funciona como antes, sem o cartão de login.
+Baixe o arquivo e rode o `eas env:set` de novo sempre que cadastrar uma SHA-1 nova. O `app.config.ts` usa a variável `GOOGLE_SERVICES_JSON` nos builds do EAS e o arquivo da raiz no seu computador, e lê dele o código do cliente web do Google, que o login precisa. Sem o arquivo, o jogo funciona inteiro, só sem o login.
 
 5. Trave a chave de API no app. A chave vai dentro do APK, então quem baixar o app consegue tirá-la de lá. No Google Cloud do projeto, em **APIs e serviços > Credenciais**, abra a **Android key (auto created by Firebase)**, marque **Apps Android** em **Restrições do aplicativo** e adicione o pacote `br.com.lembracomigo` com cada SHA-1 cadastrada no Firebase. Mantenha a lista de APIs que o Firebase já deixou marcada. A mudança leva até cinco minutos para valer, e a partir daí a chave só funciona dentro do app assinado com uma dessas chaves.
 
@@ -278,14 +299,15 @@ Antes do primeiro envio, registre um app da Web nas configurações do projeto d
 
 ```text
 src/
-├── app/          Telas, uma por rota do Expo Router (início, jogos, treino, progresso, ajustes)
-├── features/     Cada parte do app: home, games, games-menu, mascot, rewards, shop, session, progress, settings, cloud-save
+├── app/          Telas, uma por rota do Expo Router (início, jogos, treino, progresso, loja, ajustes)
+├── features/     Cada parte do app: home, main-tabs, games-menu, games, session, daily-reminder, rewards, shop, mascot, progress, settings, cloud-save
 ├── shared/       Componentes, ilustrações, hooks e utilitários usados em vários lugares
 ├── services/     Hooks do TanStack Query que leem e gravam os dados
 ├── lib/          Armazenamento no aparelho, cópia na nuvem, música de fundo, sons, vibração e pré-carregamento de imagens
 ├── providers/    Inicialização do app e tela de carregamento
 ├── assets/       Arte, fotos dos rostos, ilustrações, fontes, marca e música
 └── @types/       Tipos globais do jogo, do progresso e dos ajustes
+patches/          Correções em bibliotecas, aplicadas pelo pnpm
 public/           Ícones, fundo de tábuas e imagem do link, só da versão web
 site/             Página inicial, política de privacidade e página para apagar a conta (Firebase Hosting)
 store/            Imagens para a App Store, o Google Play e redes sociais, e os textos do Google Play
@@ -300,13 +322,15 @@ A pasta `store/` tem as imagens nos tamanhos que cada loja pede:
 | App Store, iPhone 6,9"        | `store/app-store/iphone-6.9/` (6 telas)          | 1290 x 2796 |
 | App Store, iPad 13"           | `store/app-store/ipad-13/` (3 telas)             | 2064 x 2752 |
 | App Store, ícone              | `store/app-store/icon-1024.png`                  | 1024 x 1024 |
-| Google Play, celular          | `store/google-play/phone/` (6 telas)             | 1080 x 1920 |
+| Google Play, celular          | `store/google-play/phone/` (8 telas)             | 1080 x 1920 |
 | Google Play, arte de destaque | `store/google-play/feature-graphic-1024x500.png` | 1024 x 500  |
 | Google Play, ícone            | `store/google-play/icon-512.png`                 | 512 x 512   |
 | Prévia de link                | `store/social/link-preview-1200x630.png`         | 1200 x 630  |
 
+> As telas da App Store ainda são do visual antigo do jogo e precisam ser refeitas antes do lançamento no iPhone.
+
 ## Créditos
 
-Jogo desenvolvido por [Maicon Lara](https://www.instagram.com/maiconlara1/), assets por Google Gemini.
+Jogo desenvolvido por [Maicon Lara](https://www.instagram.com/maiconlara1/), com ilustrações feitas no Google Gemini. As figuras dos objetos são do [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), da Microsoft.
 
 A música de fundo é uma faixa gratuita (`src/assets/audio/cyberwave-orchestra-puzzle-game-loop.mp3`). O som dos botões (`src/assets/audio/tap-bloop.wav`), o da chuva de amendoins (`src/assets/audio/peanut-shower.wav`) e o de subir de nível (`src/assets/audio/level-up.wav`) foram criados para o jogo. Na chuva, cada amendoim tem o seu "bloop", um pouco mais agudo que o anterior, no instante em que cai no contador, então os tempos do arquivo e de `src/features/rewards/peanut-shower-timing.ts` precisam mudar juntos. O som dos botões tem silêncio no final de propósito: sons com menos de 1 segundo, deixados prontos para tocar, saem mudos no Android.
